@@ -7,12 +7,16 @@ Kotlin and Java.
 
 ## Install
 
-Build it from a checkout of the repository. It is not published on
-crates.io.
-
 ```sh
-cargo install --locked --path crates/geirs
+# Prebuilt binary, macOS and Linux
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+# Prebuilt binary, Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+# From crates.io, with Rust 1.97 or later
+cargo install --locked geirs
 ```
+
+The documentation is at [geirshq.com](https://geirshq.com).
 
 ## Quick start
 

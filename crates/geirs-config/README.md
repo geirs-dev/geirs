@@ -28,5 +28,5 @@ for target in &config.targets {
 ```
 
 This is an internal crate of geirs. Its API follows the generator's needs and
-can change between versions. To get the tool, install the CLI from the
-repository: `cargo install --locked --path crates/geirs`.
+can change between versions. To get the tool, install the CLI:
+`cargo install --locked geirs`.

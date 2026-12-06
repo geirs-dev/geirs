@@ -6,7 +6,10 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
-publish = false
+homepage.workspace = true
+exclude.workspace = true
+keywords = ["openapi", "codegen", "client", "generator", "sdk"]
+categories = ["command-line-utilities", "development-tools", "web-programming::http-client"]
 
 [[bin]]
 name = "geirs"

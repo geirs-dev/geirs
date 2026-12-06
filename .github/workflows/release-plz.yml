@@ -2,9 +2,10 @@
 # to main:
 #   - `release-pr` opens or updates the release PR: the next version and its
 #     CHANGELOG.md section, built from the squash-merge subjects;
-#   - `release` runs once that PR is merged: it tags `vX.Y.Z` and creates
-#     the GitHub release with the section as its body. Nothing goes to
-#     crates.io (`publish = false` in release-plz.toml).
+#   - `release` runs once that PR is merged: it publishes the crates to
+#     crates.io (secret CARGO_REGISTRY_TOKEN), tags `vX.Y.Z`, creates the
+#     GitHub release as a draft, then dispatches release.yml on that tag to
+#     attach the binaries and publish the draft.
 # A PR opened with GITHUB_TOKEN does not trigger other workflows: run CI on
 # the release PR by closing and reopening it, or with workflow_dispatch.
 # Actions are pinned by commit SHA (the tag is in the comment).
@@ -22,6 +23,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      # Dispatches release.yml: a tag pushed with GITHUB_TOKEN triggers no workflow.
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,10 +33,22 @@ jobs:
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" --profile minimal
       - uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
+        id: release-plz
         with:
           command: release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+      - name: Build the release binaries
+        if: steps.release-plz.outputs.releases_created == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASES: ${{ steps.release-plz.outputs.releases }}
+        run: |
+          tag=$(jq -r '.[] | select(.package_name == "geirs") | .tag' <<< "$RELEASES")
+          if [ -n "$tag" ]; then
+            gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$tag" -f tag="$tag"
+          fi
 
   release-pr:
     name: release PR

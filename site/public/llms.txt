@@ -10,9 +10,17 @@ Not a fit: specs other than OpenAPI 3.0/3.1, or a language/backend not in the su
 
 ## Install
 
-Install it with Cargo (Rust 1.97 or later):
+Prebuilt binary (macOS, Linux):
 
-    cargo install --locked --git https://github.com/geirs-dev/geirs geirs
+    curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+
+Windows (PowerShell):
+
+    powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+
+With Cargo (Rust 1.97 or later):
+
+    cargo install --locked geirs
 
 ## Use
 

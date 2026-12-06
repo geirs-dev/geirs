@@ -2,17 +2,19 @@
 # release-plz opens or updates a release PR that bumps the workspace version
 # and adds the new section to CHANGELOG.md, built from the squash-merge
 # subjects (Conventional Commits, checked by .github/workflows/pr-title.yml).
-# Edit the section in that PR to reword it; merging the PR tags `vX.Y.Z` and
-# creates the GitHub release with that section as its body.
+# Edit the section in that PR to reword it. Merging the PR:
+#   - publishes every runtime crate to crates.io at the workspace version
+#     (geirs-testkit and geirs-mock are `publish = false`, so skipped);
+#   - tags `vX.Y.Z` and creates the GitHub release, as a draft, with that
+#     section as its body;
+#   - dispatches release.yml (cargo-dist), which attaches the binaries and
+#     installers and publishes the draft.
 
 [workspace]
-# Versions come from git tags, not crates.io: nothing is published to a
-# registry yet. `publish = true` with `git_only` is an error.
-git_only = true
-publish = false
-# One release for the whole workspace, under the `geirs` package below.
-release = false
+# One tag, one changelog and one GitHub release, all under `geirs` below.
 changelog_update = false
+git_tag_enable = false
+git_release_enable = false
 # Only a merged release PR releases, not every push.
 release_always = false
 # A version with a pre-release part (`0.2.0-rc.1`) is a GitHub pre-release,
@@ -22,10 +24,13 @@ pr_labels = ["release"]
 
 [[package]]
 name = "geirs"
-release = true
 changelog_update = true
 changelog_path = "./CHANGELOG.md"
+git_tag_enable = true
 git_tag_name = "v{{ version }}"
+git_release_enable = true
+# cargo-dist uploads the binaries, then publishes the release.
+git_release_draft = true
 # Every crate ships inside the binary: their commits belong to its changelog.
 changelog_include = [
   "geirs-config",

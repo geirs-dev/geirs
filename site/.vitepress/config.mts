@@ -13,8 +13,8 @@ const changelogFile = fileURLToPath(new URL('../../CHANGELOG.md', import.meta.ur
 // as they are so they are never copied. The source directory is therefore
 // the repository root, with everything but `site/` and `docs/` excluded.
 //
-// The site is not deployed (nothing is published for now); SITE_BASE sets
-// the base path if it ever is (for example /geirs/ on GitHub Pages).
+// GitHub Pages serves it (.github/workflows/site.yml). SITE_BASE is the
+// base path: `/` on the custom domain, `/geirs/` on geirs-dev.github.io.
 const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8')
 const version = /^## \[(\d+\.\d+\.\d+[^\]]*)\]/m.exec(changelog)?.[1] ?? ''
 const playgroundDir = fileURLToPath(new URL('../playground/data/', import.meta.url))
@@ -124,6 +124,7 @@ export default defineConfig({
     'site/playground.md': 'playground.md',
   },
   cleanUrls: true,
+  sitemap: { hostname: 'https://geirshq.com' },
   // docs/templates.md links to the internals pages, which the site omits
   // but GitHub still serves.
   ignoreDeadLinks: [/^\.\/(ir|writing-a-plugin)$/],

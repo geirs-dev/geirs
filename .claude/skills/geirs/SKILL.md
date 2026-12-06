@@ -13,14 +13,18 @@ that geirs can generate.
 
 ## Install
 
-geirs is not published: there are no crates and no release binaries. Build it
-with Rust 1.97 or later:
+Each release ships prebuilt binaries and is on crates.io:
 
 ```bash
-cargo install --locked --git https://github.com/geirs-dev/geirs geirs
-# or, from a checkout of geirs-dev/geirs:
-cargo install --locked --path crates/geirs
+# Prebuilt binary, macOS and Linux
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+# Prebuilt binary, Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+# From crates.io, with Rust 1.97 or later
+cargo install --locked geirs
 ```
+
+From a checkout of geirs-dev/geirs: `cargo install --locked --path crates/geirs`.
 
 ## Quickstart
 

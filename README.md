@@ -19,19 +19,22 @@ Kotlin and Java. The output is plain source code:
 - **No silent gaps.** When geirs cannot generate part of a spec, it stops
   with an error instead of leaving that part out.
 
-> geirs is pre-1.0 and not published yet. Build it from source, and expect
-> the generated API to change between minor versions (see the
-> [changelog](CHANGELOG.md)).
+> geirs is pre-1.0: expect the generated API to change between minor
+> versions (see the [changelog](CHANGELOG.md)).
 
 ## Install
 
-You need Rust 1.97 or later.
-
 ```bash
-cargo install --locked --git https://github.com/geirs-dev/geirs geirs
+# Prebuilt binary, macOS and Linux
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+# Prebuilt binary, Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+# From crates.io, with Rust 1.97 or later
+cargo install --locked geirs
 ```
 
-From a checkout, use `cargo install --locked --path crates/geirs`.
+From a checkout, use `cargo install --locked --path crates/geirs`. The
+documentation is at [geirshq.com](https://geirshq.com).
 
 ## Quickstart
 
