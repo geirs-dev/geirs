@@ -34,7 +34,7 @@ cargo install --locked geirs
 ```
 
 From a checkout, use `cargo install --locked --path crates/geirs`. The
-documentation is at [geirshq.com](https://geirshq.com).
+documentation is at [geirshq.dev](https://geirshq.dev).
 
 ## Quickstart
 

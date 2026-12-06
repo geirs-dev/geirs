@@ -15,7 +15,7 @@ npm run build     # .vitepress/dist
 
 `.github/workflows/site.yml` builds it on every change to `site/` or
 `docs/`, so a broken page fails the PR, and deploys it to GitHub Pages
-(geirshq.com) on every push to `main`. `SITE_BASE` sets the base path for a
+(geirshq.dev) on every push to `main`. `SITE_BASE` sets the base path for a
 build served under a sub-path (`SITE_BASE=/geirs/`); the workflow takes it
 from the Pages settings.
 
