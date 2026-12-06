@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-geirs is pre-1.0 and not published. Only the latest commit on `main` is
-supported. Fixes land on `main`. There are no backports.
+geirs is pre-1.0. Only the latest release is supported. Fixes land on
+`main` and ship in the next release. There are no backports.
 
 ## Reporting a vulnerability
 

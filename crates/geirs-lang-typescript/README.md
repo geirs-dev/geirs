@@ -61,4 +61,4 @@ const payload: CreatePagePayload = CreatePagePayload.parse(form); // type and sc
 Color.Red;                                                         // enum members ride on the schema
 ```
 
-This plugin is compiled into the `geirs` command-line tool. It is not published. Use it through `geirs.toml`, not as a library. Its API can change between versions.
+This plugin is compiled into the `geirs` command-line tool. Use it through `geirs.toml`, not as a library. Its API can change between versions.

@@ -14,9 +14,10 @@ npm run build     # .vitepress/dist
 ```
 
 `.github/workflows/site.yml` builds it on every change to `site/` or
-`docs/`, so a broken page fails the PR. **This site is not deployed.** To
-read it, run `npm run dev`, or `npm run build && npm run preview`. To deploy
-it under a sub-path, build with `SITE_BASE=/geirs/`.
+`docs/`, so a broken page fails the PR, and deploys it to GitHub Pages
+(geirshq.com) on every push to `main`. `SITE_BASE` sets the base path for a
+build served under a sub-path (`SITE_BASE=/geirs/`); the workflow takes it
+from the Pages settings.
 
 Every page renders inside `Shell.vue` (header with the latest released version,
 linked to the changelog, and footer). The landing page uses `layout: landing`

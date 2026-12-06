@@ -2,11 +2,12 @@
 members = ["cargo:."]
 
 # Config for 'dist' (cargo-dist): release binaries of the `geirs` CLI.
+# After editing, run `dist generate` to re-create .github/workflows/release.yml.
 #
-# Not in use: nothing is published for now (no GitHub releases, no crates;
-# every crate is `publish = false`). To release again: drop `publish = false`
-# from crates/geirs/Cargo.toml (dist skips unpublished packages) and run
-# `dist generate` to re-create .github/workflows/release.yml.
+# release-plz owns the tag and the release notes: it pushes `vX.Y.Z`, creates
+# the GitHub release as a draft, then dispatches release.yml for that tag. A
+# tag pushed with GITHUB_TOKEN would not trigger a tag-push workflow, hence
+# the dispatch. dist builds, uploads to the draft and publishes it.
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
 cargo-dist-version = "0.34.0"
@@ -20,3 +21,7 @@ targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-da
 install-path = "CARGO_HOME"
 # Whether to install an updater program
 install-updater = false
+# Run on workflow_dispatch (from release-plz) instead of on tag push.
+dispatch-releases = true
+# Upload to the draft release release-plz created instead of creating one.
+create-release = false

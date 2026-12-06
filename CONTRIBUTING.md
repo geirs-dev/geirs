@@ -179,10 +179,10 @@ the CLI and `docs/config.md`.
   `geirs.toml` schema, the round-trip and conformance formats) change only
   with an agreed design; a change to the IR bumps `IR_VERSION` and updates
   every plugin in the same pull request.
-- Nothing is published to a registry for now (every crate is
-  `publish = false`, the site is not deployed). Releases are git tags and
-  GitHub releases made by release-plz ([Releases](#releases)). Do not add a
-  publish or deploy step.
+- A release ([Releases](#releases)) publishes the runtime crates to
+  crates.io, tags `vX.Y.Z` and creates the GitHub release with prebuilt
+  binaries. `geirs-testkit` and `geirs-mock` stay `publish = false`. The
+  site deploys to GitHub Pages from `main`.
 - **Writing**: prose uses American spelling (serialize, behavior, color,
   canceled). This covers docs, ADRs, the site, code comments, the CLI's
   messages and the comments and docs of generated code. Names from code
@@ -228,10 +228,18 @@ pull request open on `main`. That pull request:
   Features, Bug fixes and Performance. Each pull request gets one line,
   grouped by scope, with its author, its link and the issues it closes.
 
-Reword the section in that pull request if needed. Merging it tags
-`vX.Y.Z` and creates the GitHub release, with the section as its body. A
-version with a pre-release part (`0.2.0-rc.1`) becomes a GitHub
-pre-release.
+Reword the section in that pull request if needed. Merging it:
+
+- publishes every runtime crate to crates.io at the new version (the
+  `CARGO_REGISTRY_TOKEN` secret);
+- tags `vX.Y.Z` and creates the GitHub release as a draft, with the section
+  as its body;
+- runs `release.yml` (cargo-dist) on that tag, which attaches the binaries
+  and the shell and PowerShell installers, then publishes the release.
+
+A version with a pre-release part (`0.2.0-rc.1`) becomes a GitHub
+pre-release. After changing `dist-workspace.toml`, run `dist generate` to
+re-create `release.yml`.
 
 ## AI-assisted contributions
 
