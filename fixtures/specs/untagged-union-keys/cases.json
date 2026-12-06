@@ -1,0 +1,81 @@
+[
+  {"type": "TextOrSummary", "cases": [
+    {"name": "fit:an_unknown_key_is_ignored", "json": {"total": 1, "new": 2}, "expect": "roundtrip", "encoded": {"total": 1}},
+    {"name": "fit:the_only_object_variant_needs_its_keys", "json": {"new": 2}, "expect": "decode_error"},
+    {"name": "fit:a_null_required_key_rules_the_variant_out", "json": {"total": null}, "expect": "decode_error"}
+  ]},
+  {"type": "TextOrLogin", "cases": [
+    {"name": "fit:an_object_with_a_write_only_key", "json": {"user": "a", "password": "p"}, "expect": "roundtrip"}
+  ]},
+  {"type": "Plain", "cases": [
+    {"name": "fit:a_tie_keeps_the_first_variant_that_decodes", "json": {"data": {"x": 1}}, "expect": "roundtrip"},
+    {"name": "fit:the_first_variant_fails_so_the_next_decodes", "json": {"data": {"y": 1}}, "expect": "roundtrip"},
+    {"name": "fit:an_unknown_nested_key_is_ignored", "json": {"data": {"y": 1, "new": 2}}, "expect": "roundtrip", "encoded": {"data": {"y": 1}}},
+    {"name": "fit:a_null_nested_key_rules_a_variant_out", "json": {"data": {"x": null, "y": 1}}, "expect": "roundtrip", "encoded": {"data": {"y": 1}}},
+    {"name": "fit:no_variant_has_its_nested_keys", "json": {"data": {}}, "expect": "decode_error"},
+    {"name": "fit:no_variant_has_its_keys", "json": {}, "expect": "decode_error"}
+  ]},
+  {"type": "Items", "cases": [
+    {"name": "fit:every_item_needs_the_keys_of_one_variant", "json": {"data": [{"y": 1}, null]}, "expect": "roundtrip"},
+    {"name": "fit:items_of_both_variants", "json": {"data": [{"x": 1}, {"y": 1}]}, "expect": "decode_error"},
+    {"name": "fit:an_empty_array_keeps_the_first_variant", "json": {"data": []}, "expect": "roundtrip"}
+  ]},
+  {"type": "Values", "cases": [
+    {"name": "fit:map_values_decide", "json": {"data": {"k": {"y": 1}}}, "expect": "roundtrip"},
+    {"name": "fit:a_map_value_of_no_variant", "json": {"data": {"k": {}}}, "expect": "decode_error"}
+  ]},
+  {"type": "Pos", "cases": [
+    {"name": "fit:tuple_positions_decide", "json": {"data": [1, {"y": 1}]}, "expect": "roundtrip"},
+    {"name": "fit:a_tuple_position_of_no_variant", "json": {"data": [1, {}]}, "expect": "decode_error"}
+  ]},
+  {"type": "Extra", "cases": [
+    {"name": "fit:extra_properties_decide", "json": {"data": {"id": 1, "k": {"y": 1}}}, "expect": "roundtrip"},
+    {"name": "fit:an_extra_property_of_no_variant", "json": {"data": {"k": {}}}, "expect": "decode_error"}
+  ]},
+  {"type": "Opt", "cases": [
+    {"name": "fit:a_tie_keeps_the_first_variant", "json": {"data": {"f": 1}}, "expect": "roundtrip"},
+    {"name": "fit:an_empty_object_fits_the_first_variant", "json": {"data": {}}, "expect": "roundtrip"}
+  ]},
+  {"type": "Lists", "cases": [
+    {"name": "fit:an_array_of_the_first_variant", "json": [{"f": 1}], "expect": "roundtrip"},
+    {"name": "fit:an_empty_array", "json": [], "expect": "roundtrip"},
+    {"name": "fit:a_value_that_is_not_an_array", "json": {"f": 1}, "expect": "decode_error"}
+  ]},
+  {"type": "Chain", "cases": [
+    {"name": "fit:a_recursive_property_decides", "json": {"data": {"x": 1, "next": {"x": 1}}}, "expect": "roundtrip"},
+    {"name": "fit:a_recursive_property_of_no_variant", "json": {"data": {"x": 1, "next": {}}}, "expect": "decode_error"}
+  ]},
+  {"type": "Dirs", "cases": [
+    {"name": "fit:a_recursive_map", "json": {"data": {"a": {"b": {}}}}, "expect": "roundtrip"}
+  ]},
+  {"type": "Internal", "cases": [
+    {"name": "fit:an_internal_variant_without_data", "json": {"data": {"type": "two"}}, "expect": "roundtrip"},
+    {"name": "fit:an_internal_payload_decides", "json": {"data": {"type": "one", "y": 1}}, "expect": "roundtrip"},
+    {"name": "fit:an_internal_payload_of_no_variant", "json": {"data": {"type": "one"}}, "expect": "decode_error"}
+  ]},
+  {"type": "External", "cases": [
+    {"name": "fit:an_external_payload_decides", "json": {"data": {"one": {"y": 1}}}, "expect": "roundtrip"},
+    {"name": "fit:an_external_scalar_payload", "json": {"data": {"two": 1}}, "expect": "roundtrip"},
+    {"name": "fit:an_external_payload_of_no_variant", "json": {"data": {"one": {}}}, "expect": "decode_error"}
+  ]},
+  {"type": "Adjacent", "cases": [
+    {"name": "fit:an_adjacent_content_decides", "json": {"data": {"t": "one", "c": {"y": 1}}}, "expect": "roundtrip"},
+    {"name": "fit:an_adjacent_scalar_content", "json": {"data": {"t": "two", "c": 1}}, "expect": "roundtrip"},
+    {"name": "fit:an_adjacent_content_of_no_variant", "json": {"data": {"t": "one", "c": {}}}, "expect": "decode_error"}
+  ]},
+  {"type": "Nulls", "cases": [
+    {"name": "fit:null_in_a_key_that_cannot_be_null", "json": {"n": null, "j": null, "q": null}, "expect": "decode_error"},
+    {"name": "fit:the_other_variant", "json": {"z": 1}, "expect": "roundtrip"}
+  ]},
+  {"type": "Tie", "cases": [
+    {"name": "fit:more_known_keys_win", "json": {"v": 1, "b": 2}, "expect": "roundtrip"},
+    {"name": "fit:a_tie_keeps_the_first_variant", "json": {"v": 1, "next": {"v": 2, "b": 3}}, "expect": "roundtrip"}
+  ]},
+  {"type": "Link", "cases": [
+    {"name": "fit:a_recursive_tuple_decides", "json": {"data": [{"x": 1}, [[{"x": 1}, []]]]}, "expect": "roundtrip"},
+    {"name": "fit:a_recursive_tuple_of_no_variant", "json": {"data": [{"x": 1}, [[{}, []]]]}, "expect": "decode_error"}
+  ]},
+  {"type": "Rec", "cases": [
+    {"name": "fit:a_key_after_a_recursive_property_decides", "json": {"next": {"data": {"y": 1}}, "data": {"y": 1}}, "expect": "roundtrip"}
+  ]}
+]

@@ -1,0 +1,15 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-SECURITY-UNDEFINED",
+      "severity": "error",
+      "message": "security scheme `nope` is not declared in `components.securitySchemes`",
+      "location": "#/paths/~1a/get/security/0"
+    }
+  ],
+  "ir": null
+}

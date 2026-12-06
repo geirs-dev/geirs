@@ -1,0 +1,39 @@
+{# geirs:template kotlin/build.gradle.kts.jinja v2 #}
+{#- View: versions (bool: plugin versions in `plugins {}`, standalone
+    builds), kotlin (Kotlin Gradle plugin version), serialization
+    (kotlinx-serialization-json version), jvm_target (`JVM_11`),
+    java_version (`VERSION_11`), explicit_api (bool), dependencies
+    (`group:artifact:version` of the backends' `api` dependencies). -#}
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+{% if versions %}
+    kotlin("jvm") version "{{ kotlin }}"
+    kotlin("plugin.serialization") version "{{ kotlin }}"
+{% else %}
+    kotlin("jvm")
+    kotlin("plugin.serialization")
+{% endif %}
+    `java-library`
+}
+
+java {
+    sourceCompatibility = JavaVersion.{{ java_version }}
+    targetCompatibility = JavaVersion.{{ java_version }}
+}
+
+kotlin {
+{% if explicit_api %}
+    explicitApi()
+{% endif %}
+    compilerOptions {
+        jvmTarget.set(JvmTarget.{{ jvm_target }})
+    }
+}
+
+dependencies {
+    api("org.jetbrains.kotlinx:kotlinx-serialization-json:{{ serialization }}")
+{% for d in dependencies %}
+    api("{{ d }}")
+{% endfor %}
+}

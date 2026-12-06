@@ -1,0 +1,230 @@
+# The API of tests/node/schema.test.ts: request bodies checked by the zod
+# and valibot schemas before they are sent (validation = "on").
+openapi: 3.1.0
+info: {title: schema behaviour, version: "1.0.0"}
+paths:
+  /things:
+    post:
+      operationId: create_thing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Thing"}
+      responses:
+        "204": {description: done}
+    put:
+      operationId: put_thing
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Thing"}
+      responses:
+        "204": {description: done}
+  /things/batch:
+    post:
+      operationId: create_things
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 2
+              items: {$ref: "#/components/schemas/Thing"}
+      responses:
+        "204": {description: done}
+  /results:
+    post:
+      operationId: create_result
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Result"}
+      responses:
+        "204": {description: done}
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/UploadForm"}
+      responses:
+        "204": {description: done}
+components:
+  schemas:
+    Thing:
+      type: object
+      required: [display_name, shape]
+      properties:
+        display_name: {type: string, minLength: 2, maxLength: 20}
+        code: {type: string, pattern: "^[A-Z]{3}$"}
+        count: {type: integer, format: int32, minimum: 1, maximum: 10}
+        tags:
+          type: array
+          uniqueItems: true
+          items: {type: string, pattern: "^[a-z]+$"}
+        shape: {$ref: "#/components/schemas/Shape"}
+        color: {$ref: "#/components/schemas/Color"}
+    Color:
+      x-geirs-open: true
+      type: string
+      enum: [red, green]
+    Shape:
+      oneOf:
+        - $ref: "#/components/schemas/Circle"
+        - $ref: "#/components/schemas/Square"
+      discriminator:
+        propertyName: kind
+        mapping:
+          circle: "#/components/schemas/Circle"
+          square: "#/components/schemas/Square"
+    Circle:
+      type: object
+      required: [kind, radius]
+      properties:
+        kind: {type: string}
+        radius: {type: number, exclusiveMinimum: 0}
+    Square:
+      type: object
+      required: [kind, side]
+      properties:
+        kind: {type: string}
+        side: {type: number, minimum: 1}
+    UploadForm:
+      type: object
+      required: [file, title]
+      properties:
+        file: {type: string, format: binary}
+        title: {type: string, minLength: 1}
+    # Untagged unions with overlapping variants: `parse` keeps the best fit.
+    Result:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Detailed"
+    Reversed:
+      anyOf:
+        - $ref: "#/components/schemas/Detailed"
+        - $ref: "#/components/schemas/Summary"
+    SummaryOrMap:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: object
+          additionalProperties: {type: integer}
+    Holder:
+      type: object
+      properties:
+        result: {$ref: "#/components/schemas/MaybeResult"}
+    MaybeResult:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Detailed"
+        - type: "null"
+    NullableVariant:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/MaybeDetailed"
+    MaybeDetailed:
+      anyOf:
+        - $ref: "#/components/schemas/Detailed"
+        - type: "null"
+    Nested:
+      anyOf:
+        - $ref: "#/components/schemas/SummaryOrZed"
+        - $ref: "#/components/schemas/Detailed"
+    SummaryOrZed:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Zed"
+    Tie:
+      anyOf:
+        - $ref: "#/components/schemas/Left"
+        - $ref: "#/components/schemas/Right"
+    ReversedTie:
+      anyOf:
+        - $ref: "#/components/schemas/Right"
+        - $ref: "#/components/schemas/Left"
+    # The variants below are not spelled in TypeScript as they are in JSON.
+    TotalOrExtras:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Extras"
+    KindOrShape:
+      anyOf:
+        - $ref: "#/components/schemas/Kind"
+        - $ref: "#/components/schemas/OpenShape"
+    TagOrEvent:
+      anyOf:
+        - $ref: "#/components/schemas/Tag"
+        - $ref: "#/components/schemas/Event"
+    Summary:
+      type: object
+      required: [total_count]
+      properties:
+        total_count: {type: integer, minimum: 0}
+    Detailed:
+      type: object
+      required: [total_count, email_count]
+      properties:
+        total_count: {type: integer}
+        email_count: {type: integer, minimum: 0}
+    Zed:
+      type: object
+      required: [total_count, zed]
+      properties:
+        total_count: {type: integer}
+        zed: {type: integer}
+        email_count: {type: integer}
+    Left:
+      type: object
+      required: [id]
+      properties:
+        id: {type: integer}
+        left: {type: integer}
+    Right:
+      type: object
+      required: [id]
+      properties:
+        id: {type: integer}
+        right: {type: integer}
+    Extras:
+      type: object
+      required: [total_count]
+      properties:
+        total_count: {type: integer}
+      additionalProperties: {type: integer}
+    Kind:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+    OpenShape:
+      x-geirs-open: true
+      oneOf:
+        - $ref: "#/components/schemas/Circle"
+        - $ref: "#/components/schemas/Square"
+      discriminator:
+        propertyName: kind
+        mapping:
+          circle: "#/components/schemas/Circle"
+          square: "#/components/schemas/Square"
+    Tag:
+      type: object
+      required: [tag]
+      properties:
+        tag: {type: string}
+    Event:
+      oneOf:
+        - type: object
+          required: [Opened]
+          properties:
+            Opened: {type: string}
+          additionalProperties: false
+        - type: object
+          required: [Closed]
+          properties:
+            Closed: {type: integer}
+          additionalProperties: false

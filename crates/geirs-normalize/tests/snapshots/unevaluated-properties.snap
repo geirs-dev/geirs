@@ -1,0 +1,359 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`unevaluatedItems` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/Fixed/unevaluatedItems"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "unevaluatedProperties",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Base": {
+        "name": {
+          "original": "Base",
+          "words": [
+            "base"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Base",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          }
+        ]
+      },
+      "Extension": {
+        "name": {
+          "original": "Extension",
+          "words": [
+            "extension"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Extension",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "note",
+            "name": {
+              "original": "note",
+              "words": [
+                "note"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Extension/properties/note"
+          }
+        ]
+      },
+      "Closed": {
+        "name": {
+          "original": "Closed",
+          "words": [
+            "closed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Closed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          },
+          {
+            "wire_name": "note",
+            "name": {
+              "original": "note",
+              "words": [
+                "note"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Extension/properties/note"
+          }
+        ]
+      },
+      "Typed": {
+        "name": {
+          "original": "Typed",
+          "words": [
+            "typed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Typed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "primitive",
+          "type": "integer",
+          "bits": 64,
+          "signed": true
+        }
+      },
+      "Open": {
+        "name": {
+          "original": "Open",
+          "words": [
+            "open"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Open",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "primitive",
+          "type": "json_value"
+        }
+      },
+      "Plain": {
+        "name": {
+          "original": "Plain",
+          "words": [
+            "plain"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Plain",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Plain/properties/id"
+          }
+        ]
+      },
+      "Fixed": {
+        "name": {
+          "original": "Fixed",
+          "words": [
+            "fixed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Fixed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Fixed/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/Fixed/prefixItems/1"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Base",
+      "Extension",
+      "Closed",
+      "Typed",
+      "Open",
+      "Plain",
+      "Fixed"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tuples",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Fixed"
+      ]
+    },
+    {
+      "feature": "additional_properties",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Open",
+        "#/components/schemas/Typed"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Fixed",
+        "#/components/schemas/Typed"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Open"
+      ]
+    }
+  ]
+}

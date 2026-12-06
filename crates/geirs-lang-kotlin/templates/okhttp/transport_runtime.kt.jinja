@@ -1,0 +1,634 @@
+{# geirs:template okhttp/transport_runtime.kt.jinja v1 #}
+{#- View: package, n (client names), multipart and form (body helpers),
+    stream, sse, lines and event_union (stream and event helpers). -#}
+package {{ package }}
+
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+{% if stream %}
+import kotlinx.coroutines.flow.flowOn
+{% endif %}
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+{% if multipart %}
+import okhttp3.RequestBody.Companion.toRequestBody
+{% endif %}
+
+/** The helpers below build the requests of the operations. They are not part of the API. */
+internal object {{ n.GeirsWire }} {
+    enum class Style { SIMPLE, LABEL, MATRIX, FORM, SPACE_DELIMITED, PIPE_DELIMITED, DEEP_OBJECT }
+
+    enum class Place { HEADER, QUERY, COOKIE }
+
+    /** The methods OkHttp sends only with a body (an empty one when the operation has none). */
+    val BODY_METHODS: Set<String> = setOf("POST", "PUT", "PATCH", "PROPPATCH", "REPORT")
+
+    class Credential(val place: Place, val name: String, val value: String)
+
+    /** A response read whole. */
+{% if stream %}
+    class Raw(
+        val code: Int,
+        val headers: okhttp3.Headers,
+        val body: ByteArray,
+        /** The response of a stream, still open (`body` is empty). */
+        val live: Live? = null,
+    ) {
+{% else %}
+    class Raw(val code: Int, val headers: okhttp3.Headers, val body: ByteArray) {
+{% endif %}
+        /** The body as text, in the charset of its `Content-Type` (UTF-8 by default). */
+        fun text(): String {
+            val charset = headers["Content-Type"]?.toMediaTypeOrNull()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
+            return String(body, charset)
+        }
+    }
+
+    /** Header fields in order; names are compared without regard to case. */
+    class Fields {
+        val list: MutableList<Pair<String, String>> = mutableListOf()
+
+        fun get(name: String): String? = list.firstOrNull { it.first.equals(name, ignoreCase = true) }?.second
+
+        /** Sets the field `name`, replacing every field of that name (any case). */
+        fun set(name: String, value: String) {
+            list.removeAll { it.first.equals(name, ignoreCase = true) }
+            list.add(name to value)
+        }
+    }
+
+    /** A member of an object parameter, as text. */
+    class Member(val key: String, val value: String)
+
+    class Builder(val method: String) {
+        val path: StringBuilder = StringBuilder()
+        val query: MutableList<String> = mutableListOf()
+        val headers: Fields = Fields()
+        val cookies: MutableList<String> = mutableListOf()
+        private var body: ByteArray? = null
+        private var contentType: String? = null
+{% if multipart %}
+        private var multipart: MutableList<okhttp3.MultipartBody.Part>? = null
+{% endif %}
+
+        fun addPath(literal: String) {
+            path.append(literal)
+        }
+
+        fun setBody(data: ByteArray, contentType: String) {
+            body = data
+            this.contentType = contentType
+        }
+
+        /** The body and its default `Content-Type`, or `null` without a body. */
+        fun finishBody(): Pair<ByteArray, String>? {
+{% if multipart %}
+            val parts = multipart
+            if (parts != null) {
+                val boundary = "geirs-" + java.util.UUID.randomUUID()
+                if (parts.isEmpty()) {
+                    // OkHttp refuses a multipart body without parts.
+                    return "--$boundary--\r\n".encodeToByteArray() to "multipart/form-data; boundary=$boundary"
+                }
+                val built = okhttp3.MultipartBody.Builder(boundary).setType(okhttp3.MultipartBody.FORM)
+                for (part in parts) {
+                    built.addPart(part)
+                }
+                val buffer = okio.Buffer()
+                built.build().writeTo(buffer)
+                return buffer.readByteArray() to "multipart/form-data; boundary=$boundary"
+            }
+{% endif %}
+            val data = body ?: return null
+            return data to (contentType ?: "application/octet-stream")
+        }
+
+        fun addQuery(name: String, value: String, allowReserved: Boolean) {
+            query.add(escapeQuery(name, false) + "=" + escapeQuery(value, allowReserved))
+        }
+
+        fun queryArray(name: String, items: List<String>, style: Style, explode: Boolean, allowReserved: Boolean) {
+            if (items.isEmpty()) {
+                return
+            }
+            if (explode) {
+                for (item in items) {
+                    addQuery(name, item, allowReserved)
+                }
+                return
+            }
+            query.add(escapeQuery(name, false) + "=" + joinQuery(items, queryDelimiter(style), allowReserved))
+        }
+
+        fun queryObject(name: String, pairs: List<Member>, style: Style, explode: Boolean, allowReserved: Boolean) {
+            if (pairs.isEmpty()) {
+                return
+            }
+            if (style == Style.DEEP_OBJECT) {
+                for (pair in pairs) {
+                    addQuery(name + "[" + pair.key + "]", pair.value, allowReserved)
+                }
+            } else if (explode) {
+                for (pair in pairs) {
+                    addQuery(pair.key, pair.value, allowReserved)
+                }
+            } else {
+                query.add(escapeQuery(name, false) + "=" + joinQuery(flatten(pairs), queryDelimiter(style), allowReserved))
+            }
+        }
+
+        fun pathScalar(style: Style, name: String, text: String) {
+            when (style) {
+                Style.LABEL -> path.append('.').append(escapePath(text))
+                Style.MATRIX -> {
+                    path.append(';').append(escapePath(name))
+                    if (text.isNotEmpty()) {
+                        path.append('=').append(escapePath(text))
+                    }
+                }
+                else -> path.append(escapePath(text))
+            }
+        }
+
+        fun pathArray(style: Style, name: String, items: List<String>, explode: Boolean) {
+            when {
+                style == Style.LABEL -> path.append('.').append(joinPath(items, if (explode) "." else ","))
+                style == Style.MATRIX && explode -> for (item in items) {
+                    path.append(';').append(escapePath(name)).append('=').append(escapePath(item))
+                }
+                style == Style.MATRIX -> path.append(';').append(escapePath(name)).append('=').append(joinPath(items, ","))
+                else -> path.append(joinPath(items, ","))
+            }
+        }
+
+        fun pathObject(style: Style, name: String, pairs: List<Member>, explode: Boolean) {
+            fun assigned(separator: String): String =
+                pairs.joinToString(separator) { escapePath(it.key) + "=" + escapePath(it.value) }
+            when {
+                style == Style.LABEL && explode -> path.append('.').append(assigned("."))
+                style == Style.LABEL -> path.append('.').append(joinPath(flatten(pairs), ","))
+                style == Style.MATRIX && explode -> path.append(';').append(assigned(";"))
+                style == Style.MATRIX -> path.append(';').append(escapePath(name)).append('=').append(joinPath(flatten(pairs), ","))
+                explode -> path.append(assigned(","))
+                else -> path.append(joinPath(flatten(pairs), ","))
+            }
+        }
+
+        fun addCookie(name: String, value: String) {
+            cookies.add("$name=$value")
+        }
+
+        fun cookieArray(name: String, items: List<String>, explode: Boolean) {
+            if (explode) {
+                for (item in items) {
+                    addCookie(name, item)
+                }
+            } else if (items.isNotEmpty()) {
+                addCookie(name, items.joinToString(","))
+            }
+        }
+
+        fun cookieObject(name: String, pairs: List<Member>, explode: Boolean) {
+            if (explode) {
+                for (pair in pairs) {
+                    addCookie(pair.key, pair.value)
+                }
+            } else if (pairs.isNotEmpty()) {
+                addCookie(name, flatten(pairs).joinToString(","))
+            }
+        }
+{% if multipart %}
+
+        /** Adds one part of a multipart/form-data body; `contentType` falls back to none. */
+        fun part(name: String, fileName: String?, contentType: String?, content: ByteArray) {
+            val body = content.toRequestBody(contentType?.toMediaTypeOrNull())
+            startMultipart().add(okhttp3.MultipartBody.Part.createFormData(name, fileName?.takeIf { it.isNotEmpty() }, body))
+        }
+
+        /** Makes the body a multipart/form-data one, even without parts. */
+        fun startMultipart(): MutableList<okhttp3.MultipartBody.Part> =
+            multipart ?: mutableListOf<okhttp3.MultipartBody.Part>().also { multipart = it }
+{% endif %}
+    }
+
+    fun flatten(pairs: List<Member>): List<String> = pairs.flatMap { listOf(it.key, it.value) }
+
+    fun headerArray(items: List<String>): String = items.joinToString(",")
+
+    fun headerObject(pairs: List<Member>, explode: Boolean): String =
+        if (explode) pairs.joinToString(",") { it.key + "=" + it.value } else flatten(pairs).joinToString(",")
+
+    fun queryDelimiter(style: Style): String = when (style) {
+        Style.SPACE_DELIMITED -> "%20"
+        Style.PIPE_DELIMITED -> "%7C"
+        else -> ","
+    }
+
+    private const val HEX = "0123456789ABCDEF"
+
+    private fun isHex(byte: Int): Boolean =
+        byte in 0x30..0x39 || byte in 0x41..0x46 || byte in 0x61..0x66
+
+    private fun isUnreserved(byte: Int): Boolean =
+        byte in 0x41..0x5A || byte in 0x61..0x7A || byte in 0x30..0x39 ||
+            byte == 0x2D || byte == 0x2E || byte == 0x5F || byte == 0x7E
+
+    /** Percent-encodes the UTF-8 bytes of `text` except those `keep` accepts. */
+    private inline fun encode(text: String, keep: (bytes: ByteArray, index: Int) -> Boolean): String {
+        val bytes = text.encodeToByteArray()
+        val out = StringBuilder(bytes.size)
+        for (index in bytes.indices) {
+            val byte = bytes[index].toInt() and 0xFF
+            if (keep(bytes, index)) {
+                out.append(byte.toChar())
+            } else {
+                out.append('%').append(HEX[byte shr 4]).append(HEX[byte and 0x0F])
+            }
+        }
+        return out.toString()
+    }
+
+    /**
+     * Percent-encodes `text` for a query string. With `allowReserved`, the
+     * reserved characters of RFC 3986 and existing `%XX` escapes are kept.
+     */
+    fun escapeQuery(text: String, allowReserved: Boolean): String = encode(text) { bytes, index ->
+        val byte = bytes[index].toInt() and 0xFF
+        when {
+            isUnreserved(byte) -> true
+            !allowReserved -> false
+            "-._~:/?[]@!$&'()*+,;=".indexOf(byte.toChar()) >= 0 -> true
+            else -> byte == 0x25 && index + 2 < bytes.size &&
+                isHex(bytes[index + 1].toInt()) && isHex(bytes[index + 2].toInt())
+        }
+    }
+
+    /** Percent-encodes `text` for one path segment. */
+    fun escapePath(text: String): String = encode(text) { bytes, index ->
+        val byte = bytes[index].toInt() and 0xFF
+        isUnreserved(byte) || "$&+=:@".indexOf(byte.toChar()) >= 0
+    }
+
+    fun joinQuery(items: List<String>, separator: String, allowReserved: Boolean): String =
+        items.joinToString(separator) { escapeQuery(it, allowReserved) }
+
+    fun joinPath(items: List<String>, separator: String): String = items.joinToString(separator) { escapePath(it) }
+
+    /**
+     * The members of a JSON object as text, in order: strings as they are,
+     * other values as JSON. `null` members are left out.
+     */
+    fun objectPairs(json: String): List<Member> {
+        val scanner = Scanner(json)
+        scanner.skipSpace()
+        scanner.expect('{')
+        val pairs = mutableListOf<Member>()
+        scanner.skipSpace()
+        if (scanner.peek() == '}') {
+            return pairs
+        }
+        while (true) {
+            scanner.skipSpace()
+            val key = jsonString(scanner.value()) ?: throw IllegalArgumentException("expected a string key in $json")
+            scanner.skipSpace()
+            scanner.expect(':')
+            val raw = scanner.value()
+            val text = jsonString(raw)
+            if (text != null) {
+                pairs.add(Member(key, text))
+            } else if (raw != "null") {
+                pairs.add(Member(key, raw))
+            }
+            scanner.skipSpace()
+            if (scanner.peek() == ',') {
+                scanner.index++
+            } else {
+                scanner.expect('}')
+                return pairs
+            }
+        }
+    }
+
+    /** The text of a JSON string literal, or `null` for another value. */
+    fun jsonString(literal: String): String? {
+        if (literal.length < 2 || literal[0] != '"' || literal[literal.length - 1] != '"') {
+            return null
+        }
+        val out = StringBuilder(literal.length)
+        var i = 1
+        while (i < literal.length - 1) {
+            val c = literal[i]
+            if (c != '\\') {
+                out.append(c)
+                i++
+                continue
+            }
+            when (val e = literal[i + 1]) {
+                'u' -> {
+                    out.append(literal.substring(i + 2, i + 6).toInt(16).toChar())
+                    i += 6
+                    continue
+                }
+                'b' -> out.append('\b')
+                'f' -> out.append('\u000C')
+                'n' -> out.append('\n')
+                'r' -> out.append('\r')
+                't' -> out.append('\t')
+                else -> out.append(e)
+            }
+            i += 2
+        }
+        return out.toString()
+    }
+
+    private class Scanner(val text: String) {
+        var index = 0
+
+        fun peek(): Char? = if (index < text.length) text[index] else null
+
+        fun skipSpace() {
+            while (index < text.length && text[index].isWhitespace()) {
+                index++
+            }
+        }
+
+        fun expect(c: Char) {
+            if (peek() != c) {
+                throw IllegalArgumentException("expected '$c' at $index in a JSON object: $text")
+            }
+            index++
+        }
+
+        /** Skips one JSON value and returns its text. */
+        fun value(): String {
+            skipSpace()
+            val start = index
+            var depth = 0
+            var inString = false
+            while (index < text.length) {
+                val c = text[index]
+                if (inString) {
+                    if (c == '\\') {
+                        index++
+                    } else if (c == '"') {
+                        inString = false
+                        if (depth == 0) {
+                            index++
+                            return text.substring(start, index)
+                        }
+                    }
+                } else {
+                    when (c) {
+                        '"' -> inString = true
+                        '{', '[' -> depth++
+                        '}', ']' -> {
+                            if (depth == 0) {
+                                return text.substring(start, index)
+                            }
+                            depth--
+                            if (depth == 0) {
+                                index++
+                                return text.substring(start, index)
+                            }
+                        }
+                        ',', ':', ' ', '\t', '\n', '\r' -> if (depth == 0) {
+                            return text.substring(start, index)
+                        }
+                    }
+                }
+                index++
+            }
+            if (depth == 0 && !inString && index > start) {
+                return text.substring(start, index)
+            }
+            throw IllegalArgumentException("unterminated JSON value at $start: $text")
+        }
+    }
+{% if form %}
+
+    /** An application/x-www-form-urlencoded body, in order. */
+    fun formEncode(pairs: List<Member>): ByteArray {
+        fun component(text: String): String = encode(text) { bytes, index -> isUnreserved(bytes[index].toInt() and 0xFF) }.replace("%20", "+")
+        return pairs.joinToString("&") { component(it.key) + "=" + component(it.value) }.encodeToByteArray()
+    }
+{% endif %}
+
+    /** The bytes of a response body (nullable in OkHttp 4, never `null` in OkHttp 5). */
+    private fun bytesOf(body: okhttp3.ResponseBody?): ByteArray = body?.bytes() ?: ByteArray(0)
+
+    /**
+     * Enqueues `call` and suspends until its response has been read whole (on
+     * OkHttp's threads, never the caller's). Canceling the coroutine cancels
+     * the call.
+     */
+{% if stream %}
+    suspend fun await(call: okhttp3.Call, streamed: ((Int) -> Boolean)?): Raw = suspendCancellableCoroutine { continuation ->
+{% else %}
+    suspend fun await(call: okhttp3.Call): Raw = suspendCancellableCoroutine { continuation ->
+{% endif %}
+        continuation.invokeOnCancellation { call.cancel() }
+        call.enqueue(
+            object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    continuation.resumeWithException(e)
+                }
+
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+{% if stream %}
+                    if (streamed != null && streamed(response.code)) {
+                        if (continuation.isActive) {
+                            continuation.resume(Raw(response.code, response.headers, ByteArray(0), Live(call, response)))
+                        } else {
+                            response.close()
+                        }
+                        return
+                    }
+{% endif %}
+                    val raw = try {
+                        response.use { Raw(it.code, it.headers, bytesOf(it.body)) }
+                    } catch (e: java.io.IOException) {
+                        continuation.resumeWithException(e)
+                        return
+                    }
+                    continuation.resume(raw)
+                }
+            },
+        )
+    }
+{% if stream %}
+
+    /** The source of a response body (nullable in OkHttp 4, never `null` in OkHttp 5). */
+    private fun sourceOf(body: okhttp3.ResponseBody?): okio.BufferedSource? = body?.source()
+
+    /** A response whose body is read as a stream: closing the response ends the call. */
+    class Live(val call: okhttp3.Call, val response: okhttp3.Response)
+
+    /**
+     * A cold flow over the open response of `raw`: it is collected once, reads
+     * the body on the IO dispatcher, and closes the response when it
+     * completes, fails or is canceled (canceling also cancels the call).
+     */
+    fun <R> streamOf(raw: Raw, read: suspend kotlinx.coroutines.flow.FlowCollector<R>.(okio.BufferedSource) -> Unit): kotlinx.coroutines.flow.Flow<R> {
+        val live = checkNotNull(raw.live)
+        val taken = java.util.concurrent.atomic.AtomicBoolean(false)
+        return kotlinx.coroutines.flow.flow {
+            check(taken.compareAndSet(false, true)) { "the response stream can be collected only once" }
+            val cancel = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.invokeOnCompletion {
+                if (it != null) {
+                    live.call.cancel()
+                }
+            }
+            try {
+                val source = sourceOf(live.response.body)
+                if (source != null) {
+                    this.read(source)
+                }
+            } finally {
+                cancel?.dispose()
+                live.response.close()
+            }
+        }.flowOn(kotlinx.coroutines.Dispatchers.IO)
+    }
+{% if lines %}
+
+    /** The items of a JSON-lines response: blank lines are skipped, a leading record separator and a trailing CR trimmed. */
+    fun <T> lines(raw: Raw, decode: (String) -> T): {{ n.JsonLines }}<T> = {{ n.JsonLines }}(streamOf(raw) { source ->
+        while (true) {
+            val line = source.readUtf8Line() ?: break
+            val text = line.trimEnd('\r').trimStart('\u001E')
+            if (text.isBlank()) {
+                continue
+            }
+            val item = try {
+                decode(text)
+            } catch (e: Exception) {
+                throw {{ n.DecodeException }}(raw.code, raw.headers, text.encodeToByteArray(), e)
+            }
+            emit(item)
+        }
+    }, raw.code, raw.headers)
+{% endif %}
+{% if sse %}
+
+    /** What an event stream has seen so far; written by the reading coroutine, read from any thread. */
+    class SseState {
+        @Volatile var lastEventId: String? = null
+        @Volatile var retry: Long? = null
+    }
+
+    /** One dispatched event, before its data is decoded. */
+    class RawEvent(val event: String, val data: String, val id: String?, val retry: Long?)
+
+    /** Parses a `text/event-stream` body as the WHATWG specification says (no reconnection). */
+    class SseReader(private val source: okio.BufferedSource, private val state: SseState) {
+        private var idBuffer: String? = null
+        private var first = true
+
+        /** The next line (the end of a line is LF, CRLF or CR), `null` at the end of the stream. */
+        private fun line(): String? {
+            val end = source.indexOfElement(EOL)
+            if (end < 0) {
+                return null
+            }
+            val text = source.readUtf8(end)
+            if (source.readByte() == '\r'.code.toByte() && source.request(1) && source.buffer[0] == '\n'.code.toByte()) {
+                source.skip(1)
+            }
+            return if (first) text.removePrefix("\uFEFF").also { first = false } else text
+        }
+
+        /** The next event, `null` at the end of the stream (an incomplete last event is dropped). */
+        fun next(): RawEvent? {
+            val data = StringBuilder()
+            var event = ""
+            var retry: Long? = null
+            while (true) {
+                val line = line() ?: return null
+                if (line.isEmpty()) {
+                    // The last event ID is taken from the buffer at every blank line, even when the block has no data.
+                    idBuffer?.let { state.lastEventId = it }
+                    if (data.isEmpty()) {
+                        event = ""
+                        retry = null
+                        continue
+                    }
+                    data.setLength(data.length - 1)
+                    return RawEvent(event.ifEmpty { "message" }, data.toString(), state.lastEventId, retry)
+                }
+                if (line.startsWith(':')) {
+                    continue
+                }
+                val colon = line.indexOf(':')
+                val field = if (colon < 0) line else line.substring(0, colon)
+                val value = if (colon < 0) "" else line.substring(colon + 1).removePrefix(" ")
+                when (field) {
+                    "event" -> event = value
+                    "data" -> data.append(value).append('\n')
+                    "id" -> if ('\u0000' !in value) {
+                        idBuffer = value
+                    }
+                    "retry" -> if (value.isNotEmpty() && value.all { it in '0'..'9' }) {
+                        value.toLongOrNull()?.let {
+                            retry = it
+                            state.retry = it
+                        }
+                    }
+                }
+            }
+        }
+
+        private companion object {
+            val EOL: okio.ByteString = okio.ByteString.of(13, 10)
+        }
+    }
+
+    /**
+     * The events of an event-stream response, `data` decoded by `decode(event, data)`;
+     * a failure to decode is a [{{ n.DecodeException }}] that ends the flow.
+     */
+    fun <T> events(raw: Raw, decode: (String, String) -> T): {{ n.EventStream }}<T> {
+        val state = SseState()
+        val flow = streamOf<{{ n.SseEvent }}<T>>(raw) { source ->
+            val reader = SseReader(source, state)
+            while (true) {
+                val e = reader.next() ?: break
+                val data = try {
+                    decode(e.event, e.data)
+                } catch (x: Exception) {
+                    throw {{ n.DecodeException }}(raw.code, raw.headers, e.data.encodeToByteArray(), x)
+                }
+                emit({{ n.SseEvent }}(e.event, data, e.id, e.retry))
+            }
+        }
+        return {{ n.EventStream }}(flow, raw.code, raw.headers, state)
+    }
+{% if event_union %}
+
+    /**
+     * The JSON object of a named event: `{"event": name, "data": ...}`, `data` as
+     * the event's declaration says (`json`: the data as it is, so it must be one
+     * JSON value or the decoder fails, `text`: the raw string, `none`: absent);
+     * an event the API does not name gets the raw string.
+     */
+    fun eventObject(name: String, data: String, kinds: Map<String, String>): String = when (kinds[name]) {
+        "json" -> "{\"event\":" + quoted(name) + ",\"data\":" + data + "}"
+        "none" -> "{\"event\":" + quoted(name) + "}"
+        else -> "{\"event\":" + quoted(name) + ",\"data\":" + quoted(data) + "}"
+    }
+
+    private fun quoted(text: String): String {
+        val out = StringBuilder("\"")
+        for (c in text) {
+            when {
+                c == '"' -> out.append("\\\"")
+                c == '\\' -> out.append("\\\\")
+                c < ' ' -> out.append("\\u").append(c.code.toString(16).padStart(4, '0'))
+                else -> out.append(c)
+            }
+        }
+        return out.append('"').toString()
+    }
+{% endif %}
+{% endif %}
+{% endif %}
+}

@@ -1,0 +1,3 @@
+[filter]
+# Keep the deprecated create_thing: this fixture is about docs and defaults.
+deprecated_operations = "keep"

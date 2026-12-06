@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Mixed: {enum: [a, 1]}
+    Bools: {type: boolean, enum: [true]}
+    Floats: {type: number, enum: [1.5, 2.5]}
+    Mismatch: {type: integer, enum: [a, b]}

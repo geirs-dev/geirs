@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Ext:
+      oneOf:
+        - {type: object, required: [A], properties: {A: {type: string}}}
+        - {type: object, required: [B], properties: {B: {type: string}}}
+    Extended:
+      description: An externally tagged union cannot be extended.
+      allOf:
+        - $ref: "#/components/schemas/Ext"
+        - {type: object, properties: {extra: {type: string}}}
+    TwoUnions:
+      allOf:
+        - $ref: "#/components/schemas/Ext"
+        - oneOf: [{type: object, required: [C], properties: {C: {type: string}}}, {type: object, required: [D], properties: {D: {type: string}}}]

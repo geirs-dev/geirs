@@ -1,0 +1,11 @@
+# A URL and a path that leaves the spec's directory: neither is followed.
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    A:
+      type: object
+      properties:
+        url: {$ref: "https://example.com/schemas.yaml#/components/schemas/B"}
+        outside: {$ref: "../../outside.yaml#/components/schemas/C"}

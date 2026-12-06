@@ -1,0 +1,11 @@
+{# geirs:template serde/alias.rs.jinja v1 #}
+{#- View: name, doc, target (Rust type), allow_deprecated (bool: the target is
+    deprecated). Recursive aliases are emitted as
+    newtype structs by serde/struct.rs.jinja instead. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+pub type {{ name }} = {{ target }};

@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    Pet:
+      discriminator: {propertyName: kind}
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+    Cat:
+      allOf:
+        - $ref: '#/components/schemas/Pet'
+        - type: object
+          properties:
+            kind: {type: string}
+    Dog:
+      allOf:
+        - $ref: '#/components/schemas/Pet'
+        - type: object
+          properties:
+            kind: {type: string}
+    Vehicle:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+        wheels: {type: integer}
+      discriminator: {propertyName: kind}
+      oneOf:
+        - $ref: '#/components/schemas/Car'
+    Car:
+      allOf:
+        - $ref: '#/components/schemas/Vehicle'
+        - type: object
+          properties:
+            seats: {type: integer}
+    Bike:
+      allOf:
+        - $ref: '#/components/schemas/Vehicle'
+        - type: object
+          properties:
+            gears: {type: integer}

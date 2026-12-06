@@ -1,0 +1,521 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "recursion",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Node": {
+        "name": {
+          "original": "Node",
+          "words": [
+            "node"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Node",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Node",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "value",
+            "name": {
+              "original": "value",
+              "words": [
+                "value"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Node/properties/value"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Node"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Node/properties/next"
+          }
+        ]
+      },
+      "Tree": {
+        "name": {
+          "original": "Tree",
+          "words": [
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "children"
+            },
+            "target": "Tree",
+            "through_collection": true
+          },
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "index"
+            },
+            "target": "Tree",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "children",
+            "name": {
+              "original": "children",
+              "words": [
+                "children"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Tree"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Tree/properties/children"
+          },
+          {
+            "wire_name": "index",
+            "name": {
+              "original": "index",
+              "words": [
+                "index"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "Tree"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Tree/properties/index"
+          }
+        ]
+      },
+      "A": {
+        "name": {
+          "original": "A",
+          "words": [
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/A",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "b"
+            },
+            "target": "B",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "B"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/A/properties/b"
+          }
+        ]
+      },
+      "B": {
+        "name": {
+          "original": "B",
+          "words": [
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/B",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "a"
+            },
+            "target": "A",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "A"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/B/properties/a"
+          },
+          {
+            "wire_name": "leaf",
+            "name": {
+              "original": "leaf",
+              "words": [
+                "leaf"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Leaf"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/B/properties/leaf"
+          }
+        ]
+      },
+      "Leaf": {
+        "name": {
+          "original": "Leaf",
+          "words": [
+            "leaf"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Leaf",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Leaf/properties/x"
+          }
+        ]
+      },
+      "Expr": {
+        "name": {
+          "original": "Expr",
+          "words": [
+            "expr"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Expr",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "variant",
+              "tag_value": "add"
+            },
+            "target": "ExprAdd",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "kind"
+        },
+        "variants": [
+          {
+            "tag_value": "lit",
+            "name": {
+              "original": "lit",
+              "words": [
+                "lit"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ExprLit"
+            }
+          },
+          {
+            "tag_value": "add",
+            "name": {
+              "original": "add",
+              "words": [
+                "add"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ExprAdd"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ExprLit": {
+        "name": {
+          "original": "ExprLit",
+          "words": [
+            "expr",
+            "lit"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Expr/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "value",
+            "name": {
+              "original": "value",
+              "words": [
+                "value"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Expr/oneOf/0/properties/value"
+          }
+        ]
+      },
+      "ExprAdd": {
+        "name": {
+          "original": "ExprAdd",
+          "words": [
+            "expr",
+            "add"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Expr/oneOf/1",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "left"
+            },
+            "target": "Expr",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "right"
+            },
+            "target": "Expr",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "left",
+            "name": {
+              "original": "left",
+              "words": [
+                "left"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Expr"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Expr/oneOf/1/properties/left"
+          },
+          {
+            "wire_name": "right",
+            "name": {
+              "original": "right",
+              "words": [
+                "right"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Expr"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Expr/oneOf/1/properties/right"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Node",
+      "Tree",
+      "A",
+      "B",
+      "Leaf",
+      "Expr"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Expr"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 6,
+      "sources": [
+        "#/components/schemas/A",
+        "#/components/schemas/B",
+        "#/components/schemas/Expr",
+        "#/components/schemas/Expr/oneOf/1",
+        "#/components/schemas/Node"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Tree/properties/index"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/B/properties/a"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Expr/oneOf/0/properties/value"
+      ]
+    }
+  ]
+}

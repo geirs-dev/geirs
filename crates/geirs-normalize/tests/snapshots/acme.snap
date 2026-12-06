@@ -1,0 +1,6807 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `TrackerMessageShipmentScan` is already taken by `TrackerMessageShipmentScan`; using `TrackerMessageShipmentScanVariant`",
+      "location": "#/components/schemas/TrackerMessage/oneOf/0"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "Acme API",
+      "version": "0.1.0",
+      "description": "A synthetic warehouse and shipping API: the acceptance spec of the corpus.",
+      "openapi_version": "3.1.0",
+      "servers": [
+        {
+          "url": "https://acme.example/api",
+          "description": "Production"
+        }
+      ],
+      "tags": [
+        {
+          "name": "Warehouses",
+          "description": "Sites that hold stock."
+        },
+        {
+          "name": "Operators",
+          "description": "Who works where."
+        },
+        {
+          "name": "Zones",
+          "description": "Delivery zones."
+        },
+        {
+          "name": "Shipments",
+          "description": "Parcels leaving a warehouse."
+        },
+        {
+          "name": "Events",
+          "description": "The shipment event log."
+        },
+        {
+          "name": "Carriers",
+          "description": "Delivery companies."
+        },
+        {
+          "name": "Tracking",
+          "description": "Public tracking, no sign-in."
+        }
+      ]
+    },
+    "types": {
+      "AnyValue": {
+        "name": {
+          "original": "AnyValue",
+          "words": [
+            "any",
+            "value"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AnyValue",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "json_value"
+        }
+      },
+      "Attributes": {
+        "name": {
+          "original": "Attributes",
+          "words": [
+            "attributes"
+          ]
+        },
+        "doc": {
+          "description": "Free-form site attributes."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Attributes",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "json_value"
+          }
+        }
+      },
+      "Carrier": {
+        "name": {
+          "original": "Carrier",
+          "words": [
+            "carrier"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Carrier",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Carrier/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Carrier/properties/name"
+          },
+          {
+            "wire_name": "credential",
+            "name": {
+              "original": "credential",
+              "words": [
+                "credential"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "CarrierCredential"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Carrier/properties/credential"
+          },
+          {
+            "wire_name": "service_levels",
+            "name": {
+              "original": "service_levels",
+              "words": [
+                "service",
+                "levels"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Carrier/properties/service_levels"
+          }
+        ]
+      },
+      "CarrierCredential": {
+        "name": {
+          "original": "CarrierCredential",
+          "words": [
+            "carrier",
+            "credential"
+          ]
+        },
+        "doc": {
+          "description": "Which credential is set, without its secret."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/CarrierCredential",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "kind"
+        },
+        "variants": [
+          {
+            "tag_value": "none",
+            "name": {
+              "original": "none",
+              "words": [
+                "none"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          },
+          {
+            "tag_value": "api_key",
+            "name": {
+              "original": "api_key",
+              "words": [
+                "api",
+                "key"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "CarrierCredentialApiKey"
+            }
+          },
+          {
+            "tag_value": "oauth",
+            "name": {
+              "original": "oauth",
+              "words": [
+                "oauth"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "CarrierCredentialOauth"
+            }
+          }
+        ],
+        "open": false
+      },
+      "CreateShipmentPayload": {
+        "name": {
+          "original": "CreateShipmentPayload",
+          "words": [
+            "create",
+            "shipment",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/CreateShipmentPayload",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateShipmentPayload/properties/warehouse_id"
+          },
+          {
+            "wire_name": "ship_date",
+            "name": {
+              "original": "ship_date",
+              "words": [
+                "ship",
+                "date"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateShipmentPayload/properties/ship_date"
+          },
+          {
+            "wire_name": "package",
+            "name": {
+              "original": "package",
+              "words": [
+                "package"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PackageSpec"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateShipmentPayload/properties/package"
+          },
+          {
+            "wire_name": "contents",
+            "name": {
+              "original": "contents",
+              "words": [
+                "contents"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "PackageContent"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateShipmentPayload/properties/contents"
+          },
+          {
+            "wire_name": "notes",
+            "name": {
+              "original": "notes",
+              "words": [
+                "notes"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/CreateShipmentPayload/properties/notes"
+          }
+        ]
+      },
+      "CreateWarehousePayload": {
+        "name": {
+          "original": "CreateWarehousePayload",
+          "words": [
+            "create",
+            "warehouse",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/CreateWarehousePayload",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "min_length": 1
+            },
+            "source": "#/components/schemas/CreateWarehousePayload/properties/name"
+          },
+          {
+            "wire_name": "description",
+            "name": {
+              "original": "description",
+              "words": [
+                "description"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/CreateWarehousePayload/properties/description"
+          },
+          {
+            "wire_name": "region",
+            "name": {
+              "original": "region",
+              "words": [
+                "region"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Region"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateWarehousePayload/properties/region"
+          },
+          {
+            "wire_name": "location",
+            "name": {
+              "original": "location",
+              "words": [
+                "location"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "GeoPoint"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CreateWarehousePayload/properties/location"
+          }
+        ]
+      },
+      "DeliveryConfirmation": {
+        "name": {
+          "original": "DeliveryConfirmation",
+          "words": [
+            "delivery",
+            "confirmation"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DeliveryConfirmation",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "outcome",
+            "name": {
+              "original": "outcome",
+              "words": [
+                "outcome"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DeliveryOutcome"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/DeliveryConfirmation/properties/outcome"
+          },
+          {
+            "wire_name": "on_time_score",
+            "name": {
+              "original": "on_time_score",
+              "words": [
+                "on",
+                "time",
+                "score"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 32
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/DeliveryConfirmation/properties/on_time_score"
+          }
+        ]
+      },
+      "DeliveryOutcome": {
+        "name": {
+          "original": "DeliveryOutcome",
+          "words": [
+            "delivery",
+            "outcome"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DeliveryOutcome",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "delivered",
+            "name": {
+              "original": "delivered",
+              "words": [
+                "delivered"
+              ]
+            }
+          },
+          {
+            "value": "refused",
+            "name": {
+              "original": "refused",
+              "words": [
+                "refused"
+              ]
+            }
+          },
+          {
+            "value": "absent",
+            "name": {
+              "original": "absent",
+              "words": [
+                "absent"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "DeliveryReport": {
+        "name": {
+          "original": "DeliveryReport",
+          "words": [
+            "delivery",
+            "report"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DeliveryReport",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "outcome",
+            "name": {
+              "original": "outcome",
+              "words": [
+                "outcome"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DeliveryOutcome"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/DeliveryReport/properties/outcome"
+          },
+          {
+            "wire_name": "signature_png",
+            "name": {
+              "original": "signature_png",
+              "words": [
+                "signature",
+                "png"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "byte"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/DeliveryReport/properties/signature_png"
+          }
+        ]
+      },
+      "ExportFormat": {
+        "name": {
+          "original": "ExportFormat",
+          "words": [
+            "export",
+            "format"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExportFormat",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "csv",
+            "name": {
+              "original": "csv",
+              "words": [
+                "csv"
+              ]
+            }
+          },
+          {
+            "value": "tsv",
+            "name": {
+              "original": "tsv",
+              "words": [
+                "tsv"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "GeoPoint": {
+        "name": {
+          "original": "GeoPoint",
+          "words": [
+            "geo",
+            "point"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/GeoPoint",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "lat",
+            "name": {
+              "original": "lat",
+              "words": [
+                "lat"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/GeoPoint/properties/lat"
+          },
+          {
+            "wire_name": "lon",
+            "name": {
+              "original": "lon",
+              "words": [
+                "lon"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/GeoPoint/properties/lon"
+          }
+        ]
+      },
+      "HazardousItem": {
+        "name": {
+          "original": "HazardousItem",
+          "words": [
+            "hazardous",
+            "item"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/HazardousItem",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "sku",
+            "name": {
+              "original": "sku",
+              "words": [
+                "sku"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/HazardousItem/properties/sku"
+          },
+          {
+            "wire_name": "un_number",
+            "name": {
+              "original": "un_number",
+              "words": [
+                "un",
+                "number"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "pattern": "^UN[0-9]{4}$"
+            },
+            "source": "#/components/schemas/HazardousItem/properties/un_number"
+          },
+          {
+            "wire_name": "quantity",
+            "name": {
+              "original": "quantity",
+              "words": [
+                "quantity"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 1
+            },
+            "source": "#/components/schemas/HazardousItem/properties/quantity"
+          }
+        ]
+      },
+      "ImportReport": {
+        "name": {
+          "original": "ImportReport",
+          "words": [
+            "import",
+            "report"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ImportReport",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": true,
+            "source": "#/components/schemas/ImportReport/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportReport/properties/name"
+          },
+          {
+            "wire_name": "shipments",
+            "name": {
+              "original": "shipments",
+              "words": [
+                "shipments"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/ImportReport/properties/shipments"
+          },
+          {
+            "wire_name": "source",
+            "name": {
+              "original": "source",
+              "words": [
+                "source"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ManifestFormat"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportReport/properties/source"
+          },
+          {
+            "wire_name": "warnings",
+            "name": {
+              "original": "warnings",
+              "words": [
+                "warnings"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "ImportWarning"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportReport/properties/warnings"
+          }
+        ]
+      },
+      "ImportShipmentsPayload": {
+        "name": {
+          "original": "ImportShipmentsPayload",
+          "words": [
+            "import",
+            "shipments",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ImportShipmentsPayload",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportShipmentsPayload/properties/content"
+          },
+          {
+            "wire_name": "format",
+            "name": {
+              "original": "format",
+              "words": [
+                "format"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ManifestFormat"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportShipmentsPayload/properties/format"
+          },
+          {
+            "wire_name": "dry_run",
+            "name": {
+              "original": "dry_run",
+              "words": [
+                "dry",
+                "run"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "default": false,
+            "source": "#/components/schemas/ImportShipmentsPayload/properties/dry_run"
+          }
+        ]
+      },
+      "ImportWarning": {
+        "name": {
+          "original": "ImportWarning",
+          "words": [
+            "import",
+            "warning"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ImportWarning",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "code",
+            "name": {
+              "original": "code",
+              "words": [
+                "code"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ImportWarning/properties/code"
+          },
+          {
+            "wire_name": "count",
+            "name": {
+              "original": "count",
+              "words": [
+                "count"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/ImportWarning/properties/count"
+          },
+          {
+            "wire_name": "detail",
+            "name": {
+              "original": "detail",
+              "words": [
+                "detail"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "AnyValue"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ImportWarning/properties/detail"
+          }
+        ]
+      },
+      "LabelRequest": {
+        "name": {
+          "original": "LabelRequest",
+          "words": [
+            "label",
+            "request"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/LabelRequest",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "ids",
+            "name": {
+              "original": "ids",
+              "words": [
+                "ids"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "max_items": 500
+            },
+            "source": "#/components/schemas/LabelRequest/properties/ids"
+          }
+        ]
+      },
+      "LegOperation": {
+        "name": {
+          "original": "LegOperation",
+          "words": [
+            "leg",
+            "operation"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/LegOperation",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "leg_split",
+            "name": {
+              "original": "leg_split",
+              "words": [
+                "leg",
+                "split"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "LegOperationLegSplit"
+            }
+          },
+          {
+            "tag_value": "leg_merge",
+            "name": {
+              "original": "leg_merge",
+              "words": [
+                "leg",
+                "merge"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "LegOperationLegMerge"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ManifestFormat": {
+        "name": {
+          "original": "ManifestFormat",
+          "words": [
+            "manifest",
+            "format"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ManifestFormat",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "csv",
+            "name": {
+              "original": "csv",
+              "words": [
+                "csv"
+              ]
+            }
+          },
+          {
+            "value": "markdown",
+            "name": {
+              "original": "markdown",
+              "words": [
+                "markdown"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "ManifestUploadForm": {
+        "name": {
+          "original": "ManifestUploadForm",
+          "words": [
+            "manifest",
+            "upload",
+            "form"
+          ]
+        },
+        "doc": {
+          "description": "The multipart fields of `import_manifest`."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ManifestUploadForm",
+        "usage": {
+          "json": false,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "file",
+            "name": {
+              "original": "file",
+              "words": [
+                "file"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "binary"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ManifestUploadForm/properties/file"
+          },
+          {
+            "wire_name": "dry_run",
+            "name": {
+              "original": "dry_run",
+              "words": [
+                "dry",
+                "run"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/ManifestUploadForm/properties/dry_run"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/ManifestUploadForm/properties/name"
+          }
+        ]
+      },
+      "NearbyWarehouse": {
+        "name": {
+          "original": "NearbyWarehouse",
+          "words": [
+            "nearby",
+            "warehouse"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NearbyWarehouse",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NearbyWarehouse/properties/warehouse_id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NearbyWarehouse/properties/name"
+          },
+          {
+            "wire_name": "distance_km",
+            "name": {
+              "original": "distance_km",
+              "words": [
+                "distance",
+                "km"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 32
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NearbyWarehouse/properties/distance_km"
+          },
+          {
+            "wire_name": "hours",
+            "name": {
+              "original": "hours",
+              "words": [
+                "hours"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/NearbyWarehouse/properties/hours"
+          }
+        ]
+      },
+      "NearbyWarehouses": {
+        "name": {
+          "original": "NearbyWarehouses",
+          "words": [
+            "nearby",
+            "warehouses"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NearbyWarehouses",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "warehouses",
+            "name": {
+              "original": "warehouses",
+              "words": [
+                "warehouses"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "NearbyWarehouse"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NearbyWarehouses/properties/warehouses"
+          }
+        ]
+      },
+      "OperatorAssignment": {
+        "name": {
+          "original": "OperatorAssignment",
+          "words": [
+            "operator",
+            "assignment"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OperatorAssignment",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "operator_id",
+            "name": {
+              "original": "operator_id",
+              "words": [
+                "operator",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignment/properties/operator_id"
+          },
+          {
+            "wire_name": "role",
+            "name": {
+              "original": "role",
+              "words": [
+                "role"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OperatorRole"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignment/properties/role"
+          },
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignment/properties/warehouse_id"
+          },
+          {
+            "wire_name": "assigned_by",
+            "name": {
+              "original": "assigned_by",
+              "words": [
+                "assigned",
+                "by"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignment/properties/assigned_by"
+          },
+          {
+            "wire_name": "assigned_at",
+            "name": {
+              "original": "assigned_at",
+              "words": [
+                "assigned",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignment/properties/assigned_at"
+          }
+        ]
+      },
+      "OperatorAssignmentPayload": {
+        "name": {
+          "original": "OperatorAssignmentPayload",
+          "words": [
+            "operator",
+            "assignment",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OperatorAssignmentPayload",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "operator_id",
+            "name": {
+              "original": "operator_id",
+              "words": [
+                "operator",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignmentPayload/properties/operator_id"
+          },
+          {
+            "wire_name": "role",
+            "name": {
+              "original": "role",
+              "words": [
+                "role"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OperatorRole"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorAssignmentPayload/properties/role"
+          },
+          {
+            "wire_name": "shift",
+            "name": {
+              "original": "shift",
+              "words": [
+                "shift"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Shift"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/OperatorAssignmentPayload/properties/shift"
+          }
+        ]
+      },
+      "OperatorRef": {
+        "name": {
+          "original": "OperatorRef",
+          "words": [
+            "operator",
+            "ref"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OperatorRef",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorRef/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OperatorRef/properties/name"
+          }
+        ]
+      },
+      "OperatorRole": {
+        "name": {
+          "original": "OperatorRole",
+          "words": [
+            "operator",
+            "role"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OperatorRole",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "picker",
+            "name": {
+              "original": "picker",
+              "words": [
+                "picker"
+              ]
+            }
+          },
+          {
+            "value": "driver",
+            "name": {
+              "original": "driver",
+              "words": [
+                "driver"
+              ]
+            }
+          },
+          {
+            "value": "supervisor",
+            "name": {
+              "original": "supervisor",
+              "words": [
+                "supervisor"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "PackageContent": {
+        "name": {
+          "original": "PackageContent",
+          "words": [
+            "package",
+            "content"
+          ]
+        },
+        "doc": {
+          "description": "One line of a packing list."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PackageContent",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "item",
+            "name": {
+              "original": "item",
+              "words": [
+                "item"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "StockItem"
+            }
+          },
+          {
+            "tag_value": "hazardous",
+            "name": {
+              "original": "hazardous",
+              "words": [
+                "hazardous"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "HazardousItem"
+            }
+          }
+        ],
+        "open": false
+      },
+      "PackageSpec": {
+        "name": {
+          "original": "PackageSpec",
+          "words": [
+            "package",
+            "spec"
+          ]
+        },
+        "doc": {
+          "description": "How the shipment is packed."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PackageSpec",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "box",
+            "name": {
+              "original": "box",
+              "words": [
+                "box"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "PackageSpecBox"
+            }
+          },
+          {
+            "tag_value": "pallet",
+            "name": {
+              "original": "pallet",
+              "words": [
+                "pallet"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "PackageSpecPallet"
+            }
+          },
+          {
+            "tag_value": "envelope",
+            "name": {
+              "original": "envelope",
+              "words": [
+                "envelope"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Pagination": {
+        "name": {
+          "original": "Pagination",
+          "words": [
+            "pagination"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pagination",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "page",
+            "name": {
+              "original": "page",
+              "words": [
+                "page"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Pagination/properties/page"
+          },
+          {
+            "wire_name": "per_page",
+            "name": {
+              "original": "per_page",
+              "words": [
+                "per",
+                "page"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Pagination/properties/per_page"
+          },
+          {
+            "wire_name": "total_items",
+            "name": {
+              "original": "total_items",
+              "words": [
+                "total",
+                "items"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Pagination/properties/total_items"
+          }
+        ]
+      },
+      "Region": {
+        "name": {
+          "original": "Region",
+          "words": [
+            "region"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Region",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "north",
+            "name": {
+              "original": "north",
+              "words": [
+                "north"
+              ]
+            }
+          },
+          {
+            "value": "south",
+            "name": {
+              "original": "south",
+              "words": [
+                "south"
+              ]
+            }
+          },
+          {
+            "value": "east",
+            "name": {
+              "original": "east",
+              "words": [
+                "east"
+              ]
+            }
+          },
+          {
+            "value": "west",
+            "name": {
+              "original": "west",
+              "words": [
+                "west"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "RouteOperation": {
+        "name": {
+          "original": "RouteOperation",
+          "words": [
+            "route",
+            "operation"
+          ]
+        },
+        "doc": {
+          "description": "An edit to a delivery route, sent over the route planner's socket."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/RouteOperation",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "category"
+        },
+        "variants": [
+          {
+            "tag_value": "stop",
+            "name": {
+              "original": "stop",
+              "words": [
+                "stop"
+              ]
+            },
+            "payload": {
+              "kind": "union",
+              "id": "StopOperation"
+            }
+          },
+          {
+            "tag_value": "leg",
+            "name": {
+              "original": "leg",
+              "words": [
+                "leg"
+              ]
+            },
+            "payload": {
+              "kind": "union",
+              "id": "LegOperation"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Shift": {
+        "name": {
+          "original": "Shift",
+          "words": [
+            "shift"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shift",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "day",
+            "name": {
+              "original": "day",
+              "words": [
+                "day"
+              ]
+            }
+          },
+          {
+            "value": "night",
+            "name": {
+              "original": "night",
+              "words": [
+                "night"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "Shipment": {
+        "name": {
+          "original": "Shipment",
+          "words": [
+            "shipment"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shipment",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/id"
+          },
+          {
+            "wire_name": "tracking_code",
+            "name": {
+              "original": "tracking_code",
+              "words": [
+                "tracking",
+                "code"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/tracking_code"
+          },
+          {
+            "wire_name": "status",
+            "name": {
+              "original": "status",
+              "words": [
+                "status"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ShipmentStatus"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/status"
+          },
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/warehouse_id"
+          },
+          {
+            "wire_name": "ship_date",
+            "name": {
+              "original": "ship_date",
+              "words": [
+                "ship",
+                "date"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/ship_date"
+          },
+          {
+            "wire_name": "weight_grams",
+            "name": {
+              "original": "weight_grams",
+              "words": [
+                "weight",
+                "grams"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Shipment/properties/weight_grams"
+          },
+          {
+            "wire_name": "package",
+            "name": {
+              "original": "package",
+              "words": [
+                "package"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PackageSpec"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/package"
+          },
+          {
+            "wire_name": "contents",
+            "name": {
+              "original": "contents",
+              "words": [
+                "contents"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "PackageContent"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/contents"
+          },
+          {
+            "wire_name": "carrier",
+            "name": {
+              "original": "carrier",
+              "words": [
+                "carrier"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Carrier"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Shipment/properties/carrier"
+          },
+          {
+            "wire_name": "notes",
+            "name": {
+              "original": "notes",
+              "words": [
+                "notes"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Shipment/properties/notes"
+          },
+          {
+            "wire_name": "created_at",
+            "name": {
+              "original": "created_at",
+              "words": [
+                "created",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shipment/properties/created_at"
+          },
+          {
+            "wire_name": "metadata",
+            "name": {
+              "original": "metadata",
+              "words": [
+                "metadata"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "json_value"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "doc": {
+              "description": "Integration-defined values."
+            },
+            "source": "#/components/schemas/Shipment/properties/metadata"
+          }
+        ]
+      },
+      "ShipmentError": {
+        "name": {
+          "original": "ShipmentError",
+          "words": [
+            "shipment",
+            "error"
+          ]
+        },
+        "doc": {
+          "description": "Shipment errors"
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ShipmentError",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "external"
+        },
+        "variants": [
+          {
+            "tag_value": "Conflict",
+            "name": {
+              "original": "Conflict",
+              "words": [
+                "conflict"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "The shipment changed meanwhile."
+            }
+          },
+          {
+            "tag_value": "NotFound",
+            "name": {
+              "original": "NotFound",
+              "words": [
+                "not",
+                "found"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "No shipment with this id."
+            }
+          },
+          {
+            "tag_value": "Unauthorized",
+            "name": {
+              "original": "Unauthorized",
+              "words": [
+                "unauthorized"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "Not allowed."
+            }
+          }
+        ],
+        "open": false
+      },
+      "ShipmentList": {
+        "name": {
+          "original": "ShipmentList",
+          "words": [
+            "shipment",
+            "list"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ShipmentList",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "items",
+            "name": {
+              "original": "items",
+              "words": [
+                "items"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Shipment"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ShipmentList/properties/items"
+          },
+          {
+            "wire_name": "pagination",
+            "name": {
+              "original": "pagination",
+              "words": [
+                "pagination"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Pagination"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ShipmentList/properties/pagination"
+          }
+        ]
+      },
+      "ShipmentStatus": {
+        "name": {
+          "original": "ShipmentStatus",
+          "words": [
+            "shipment",
+            "status"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ShipmentStatus",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "pending",
+            "name": {
+              "original": "pending",
+              "words": [
+                "pending"
+              ]
+            }
+          },
+          {
+            "value": "in_transit",
+            "name": {
+              "original": "in_transit",
+              "words": [
+                "in",
+                "transit"
+              ]
+            }
+          },
+          {
+            "value": "delivered",
+            "name": {
+              "original": "delivered",
+              "words": [
+                "delivered"
+              ]
+            }
+          },
+          {
+            "value": "cancelled",
+            "name": {
+              "original": "cancelled",
+              "words": [
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "StatusEvent": {
+        "name": {
+          "original": "StatusEvent",
+          "words": [
+            "status",
+            "event"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/StatusEvent",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/StatusEvent/properties/shipment_id"
+          },
+          {
+            "wire_name": "status",
+            "name": {
+              "original": "status",
+              "words": [
+                "status"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ShipmentStatus"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/StatusEvent/properties/status"
+          }
+        ]
+      },
+      "StockItem": {
+        "name": {
+          "original": "StockItem",
+          "words": [
+            "stock",
+            "item"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/StockItem",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "sku",
+            "name": {
+              "original": "sku",
+              "words": [
+                "sku"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/StockItem/properties/sku"
+          },
+          {
+            "wire_name": "quantity",
+            "name": {
+              "original": "quantity",
+              "words": [
+                "quantity"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 1
+            },
+            "source": "#/components/schemas/StockItem/properties/quantity"
+          }
+        ]
+      },
+      "StopOperation": {
+        "name": {
+          "original": "StopOperation",
+          "words": [
+            "stop",
+            "operation"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/StopOperation",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "stop_add",
+            "name": {
+              "original": "stop_add",
+              "words": [
+                "stop",
+                "add"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "StopOperationStopAdd"
+            }
+          },
+          {
+            "tag_value": "stop_remove",
+            "name": {
+              "original": "stop_remove",
+              "words": [
+                "stop",
+                "remove"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "StopOperationStopRemove"
+            }
+          }
+        ],
+        "open": false
+      },
+      "TrackerMessage": {
+        "name": {
+          "original": "TrackerMessage",
+          "words": [
+            "tracker",
+            "message"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TrackerMessage",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "op"
+        },
+        "variants": [
+          {
+            "tag_value": "shipment:scan",
+            "name": {
+              "original": "shipment:scan",
+              "words": [
+                "shipment",
+                "scan"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "TrackerMessageShipmentScanVariant"
+            }
+          },
+          {
+            "tag_value": "shipment:status",
+            "name": {
+              "original": "shipment:status",
+              "words": [
+                "shipment",
+                "status"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "TrackerMessageShipmentStatus"
+            }
+          }
+        ],
+        "open": false
+      },
+      "TrackerMessageShipmentScan": {
+        "name": {
+          "original": "TrackerMessageShipmentScan",
+          "words": [
+            "tracker",
+            "message",
+            "shipment",
+            "scan"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TrackerMessageShipmentScan",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackerMessageShipmentScan/properties/shipment_id"
+          },
+          {
+            "wire_name": "location",
+            "name": {
+              "original": "location",
+              "words": [
+                "location"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "GeoPoint"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackerMessageShipmentScan/properties/location"
+          },
+          {
+            "wire_name": "at",
+            "name": {
+              "original": "at",
+              "words": [
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackerMessageShipmentScan/properties/at"
+          }
+        ]
+      },
+      "TrackingInfo": {
+        "name": {
+          "original": "TrackingInfo",
+          "words": [
+            "tracking",
+            "info"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TrackingInfo",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "code",
+            "name": {
+              "original": "code",
+              "words": [
+                "code"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackingInfo/properties/code"
+          },
+          {
+            "wire_name": "status",
+            "name": {
+              "original": "status",
+              "words": [
+                "status"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ShipmentStatus"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackingInfo/properties/status"
+          },
+          {
+            "wire_name": "last_scan_at",
+            "name": {
+              "original": "last_scan_at",
+              "words": [
+                "last",
+                "scan",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/TrackingInfo/properties/last_scan_at"
+          },
+          {
+            "wire_name": "eta",
+            "name": {
+              "original": "eta",
+              "words": [
+                "eta"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/TrackingInfo/properties/eta"
+          }
+        ]
+      },
+      "UpdateWarehousePayload": {
+        "name": {
+          "original": "UpdateWarehousePayload",
+          "words": [
+            "update",
+            "warehouse",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/UpdateWarehousePayload",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/UpdateWarehousePayload/properties/name"
+          },
+          {
+            "wire_name": "description",
+            "name": {
+              "original": "description",
+              "words": [
+                "description"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/UpdateWarehousePayload/properties/description"
+          },
+          {
+            "wire_name": "region",
+            "name": {
+              "original": "region",
+              "words": [
+                "region"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Region"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/UpdateWarehousePayload/properties/region"
+          },
+          {
+            "wire_name": "capacity",
+            "name": {
+              "original": "capacity",
+              "words": [
+                "capacity"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "optional",
+            "nullable": true,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/UpdateWarehousePayload/properties/capacity"
+          },
+          {
+            "wire_name": "attributes",
+            "name": {
+              "original": "attributes",
+              "words": [
+                "attributes"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Attributes"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/UpdateWarehousePayload/properties/attributes"
+          }
+        ]
+      },
+      "Warehouse": {
+        "name": {
+          "original": "Warehouse",
+          "words": [
+            "warehouse"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Warehouse",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/name"
+          },
+          {
+            "wire_name": "description",
+            "name": {
+              "original": "description",
+              "words": [
+                "description"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/description"
+          },
+          {
+            "wire_name": "region",
+            "name": {
+              "original": "region",
+              "words": [
+                "region"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Region"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/region"
+          },
+          {
+            "wire_name": "location",
+            "name": {
+              "original": "location",
+              "words": [
+                "location"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "GeoPoint"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/location"
+          },
+          {
+            "wire_name": "capacity",
+            "name": {
+              "original": "capacity",
+              "words": [
+                "capacity"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Warehouse/properties/capacity"
+          },
+          {
+            "wire_name": "bay_counts",
+            "name": {
+              "original": "bay_counts",
+              "words": [
+                "bay",
+                "counts"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 32,
+                "signed": false
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "doc": {
+              "description": "Pallet bays per aisle."
+            },
+            "constraints": {
+              "items": {
+                "minimum": 0
+              }
+            },
+            "source": "#/components/schemas/Warehouse/properties/bay_counts"
+          },
+          {
+            "wire_name": "dock_temperatures",
+            "name": {
+              "original": "dock_temperatures",
+              "words": [
+                "dock",
+                "temperatures"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "float",
+                "bits": 32
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "doc": {
+              "description": "Celsius, one per dock."
+            },
+            "source": "#/components/schemas/Warehouse/properties/dock_temperatures"
+          },
+          {
+            "wire_name": "manager",
+            "name": {
+              "original": "manager",
+              "words": [
+                "manager"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OperatorRef"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Warehouse/properties/manager"
+          },
+          {
+            "wire_name": "attributes",
+            "name": {
+              "original": "attributes",
+              "words": [
+                "attributes"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Attributes"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/attributes"
+          },
+          {
+            "wire_name": "created_at",
+            "name": {
+              "original": "created_at",
+              "words": [
+                "created",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/created_at"
+          },
+          {
+            "wire_name": "updated_at",
+            "name": {
+              "original": "updated_at",
+              "words": [
+                "updated",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Warehouse/properties/updated_at"
+          }
+        ]
+      },
+      "WarehouseError": {
+        "name": {
+          "original": "WarehouseError",
+          "words": [
+            "warehouse",
+            "error"
+          ]
+        },
+        "doc": {
+          "description": "Warehouse errors"
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/WarehouseError",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "external"
+        },
+        "variants": [
+          {
+            "tag_value": "Conflict",
+            "name": {
+              "original": "Conflict",
+              "words": [
+                "conflict"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "tag_value": "NotFound",
+            "name": {
+              "original": "NotFound",
+              "words": [
+                "not",
+                "found"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "tag_value": "Unauthorized",
+            "name": {
+              "original": "Unauthorized",
+              "words": [
+                "unauthorized"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "open": false
+      },
+      "WarehouseList": {
+        "name": {
+          "original": "WarehouseList",
+          "words": [
+            "warehouse",
+            "list"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/WarehouseList",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "objects",
+            "name": {
+              "original": "objects",
+              "words": [
+                "objects"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Warehouse"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/WarehouseList/properties/objects"
+          },
+          {
+            "wire_name": "pagination",
+            "name": {
+              "original": "pagination",
+              "words": [
+                "pagination"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Pagination"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/WarehouseList/properties/pagination"
+          }
+        ]
+      },
+      "Zone": {
+        "name": {
+          "original": "Zone",
+          "words": [
+            "zone"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Zone",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/Zone/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Zone/properties/name"
+          },
+          {
+            "wire_name": "color",
+            "name": {
+              "original": "color",
+              "words": [
+                "color"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "pattern": "^#[0-9A-F]{6}$"
+            },
+            "source": "#/components/schemas/Zone/properties/color"
+          },
+          {
+            "wire_name": "postcodes",
+            "name": {
+              "original": "postcodes",
+              "words": [
+                "postcodes"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Zone/properties/postcodes"
+          }
+        ]
+      },
+      "CarrierCredentialApiKey": {
+        "name": {
+          "original": "CarrierCredentialApiKey",
+          "words": [
+            "carrier",
+            "credential",
+            "api",
+            "key"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/CarrierCredential/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "extra_keys",
+            "name": {
+              "original": "extra_keys",
+              "words": [
+                "extra",
+                "keys"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/CarrierCredential/oneOf/1/properties/extra_keys"
+          }
+        ]
+      },
+      "CarrierCredentialOauth": {
+        "name": {
+          "original": "CarrierCredentialOauth",
+          "words": [
+            "carrier",
+            "credential",
+            "oauth"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/CarrierCredential/oneOf/2",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "expires_at",
+            "name": {
+              "original": "expires_at",
+              "words": [
+                "expires",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/CarrierCredential/oneOf/2/properties/expires_at"
+          }
+        ]
+      },
+      "LegOperationLegSplit": {
+        "name": {
+          "original": "LegOperationLegSplit",
+          "words": [
+            "leg",
+            "operation",
+            "leg",
+            "split"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/LegOperation/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "leg",
+            "name": {
+              "original": "leg",
+              "words": [
+                "leg"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/LegOperation/oneOf/0/properties/leg"
+          },
+          {
+            "wire_name": "at_km",
+            "name": {
+              "original": "at_km",
+              "words": [
+                "at",
+                "km"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/LegOperation/oneOf/0/properties/at_km"
+          }
+        ]
+      },
+      "LegOperationLegMerge": {
+        "name": {
+          "original": "LegOperationLegMerge",
+          "words": [
+            "leg",
+            "operation",
+            "leg",
+            "merge"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/LegOperation/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "leg",
+            "name": {
+              "original": "leg",
+              "words": [
+                "leg"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/LegOperation/oneOf/1/properties/leg"
+          }
+        ]
+      },
+      "PackageSpecBox": {
+        "name": {
+          "original": "PackageSpecBox",
+          "words": [
+            "package",
+            "spec",
+            "box"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/PackageSpec/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "width_cm",
+            "name": {
+              "original": "width_cm",
+              "words": [
+                "width",
+                "cm"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/PackageSpec/oneOf/0/properties/width_cm"
+          },
+          {
+            "wire_name": "height_cm",
+            "name": {
+              "original": "height_cm",
+              "words": [
+                "height",
+                "cm"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/PackageSpec/oneOf/0/properties/height_cm"
+          },
+          {
+            "wire_name": "depth_cm",
+            "name": {
+              "original": "depth_cm",
+              "words": [
+                "depth",
+                "cm"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/PackageSpec/oneOf/0/properties/depth_cm"
+          }
+        ]
+      },
+      "PackageSpecPallet": {
+        "name": {
+          "original": "PackageSpecPallet",
+          "words": [
+            "package",
+            "spec",
+            "pallet"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/PackageSpec/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "stackable",
+            "name": {
+              "original": "stackable",
+              "words": [
+                "stackable"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PackageSpec/oneOf/1/properties/stackable"
+          }
+        ]
+      },
+      "StopOperationStopAdd": {
+        "name": {
+          "original": "StopOperationStopAdd",
+          "words": [
+            "stop",
+            "operation",
+            "stop",
+            "add"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/StopOperation/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/StopOperation/oneOf/0/properties/shipment_id"
+          },
+          {
+            "wire_name": "pos",
+            "name": {
+              "original": "pos",
+              "words": [
+                "pos"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/StopOperation/oneOf/0/properties/pos"
+          }
+        ]
+      },
+      "StopOperationStopRemove": {
+        "name": {
+          "original": "StopOperationStopRemove",
+          "words": [
+            "stop",
+            "operation",
+            "stop",
+            "remove"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/StopOperation/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "pos",
+            "name": {
+              "original": "pos",
+              "words": [
+                "pos"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "presence": "required",
+            "nullable": false,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/components/schemas/StopOperation/oneOf/1/properties/pos"
+          }
+        ]
+      },
+      "TrackerMessageShipmentScanVariant": {
+        "name": {
+          "original": "TrackerMessageShipmentScanVariant",
+          "words": [
+            "tracker",
+            "message",
+            "shipment",
+            "scan",
+            "variant"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/TrackerMessage/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "TrackerMessageShipmentScan"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackerMessage/oneOf/0/properties/data"
+          }
+        ]
+      },
+      "TrackerMessageShipmentStatus": {
+        "name": {
+          "original": "TrackerMessageShipmentStatus",
+          "words": [
+            "tracker",
+            "message",
+            "shipment",
+            "status"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/TrackerMessage/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "StatusEvent"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TrackerMessage/oneOf/1/properties/data"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "list_warehouses",
+        "name": {
+          "original": "list_warehouses",
+          "words": [
+            "list",
+            "warehouses"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/warehouses",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "page",
+            "name": {
+              "original": "page",
+              "words": [
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1warehouses/get/parameters/0"
+          },
+          {
+            "wire_name": "per_page",
+            "name": {
+              "original": "per_page",
+              "words": [
+                "per",
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "source": "#/paths/~1warehouses/get/parameters/1"
+          },
+          {
+            "wire_name": "filter",
+            "name": {
+              "original": "filter",
+              "words": [
+                "filter"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "deep_object",
+            "explode": true,
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "json_value"
+              }
+            },
+            "doc": {
+              "description": "Bracket filter, e.g. `filter[region]=north`."
+            },
+            "source": "#/paths/~1warehouses/get/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "WarehouseList"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "A page of warehouses"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 401
+            },
+            "doc": {
+              "description": "Not signed in"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "List warehouses"
+        },
+        "source": "#/paths/~1warehouses/get"
+      },
+      {
+        "id": "create_warehouse",
+        "name": {
+          "original": "create_warehouse",
+          "words": [
+            "create",
+            "warehouse"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/warehouses",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "CreateWarehousePayload"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Warehouse"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Created"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 409
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "WarehouseError"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Name taken"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 422
+            },
+            "doc": {
+              "description": "Invalid payload"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Create a warehouse"
+        },
+        "source": "#/paths/~1warehouses/post"
+      },
+      {
+        "id": "find_nearby_warehouses",
+        "name": {
+          "original": "find_nearby_warehouses",
+          "words": [
+            "find",
+            "nearby",
+            "warehouses"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/warehouses/nearby",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/nearby"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "lat",
+            "name": {
+              "original": "lat",
+              "words": [
+                "lat"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "doc": {
+              "description": "Latitude in degrees."
+            },
+            "constraints": {
+              "minimum": -90,
+              "maximum": 90
+            },
+            "source": "#/paths/~1warehouses~1nearby/get/parameters/0"
+          },
+          {
+            "wire_name": "lon",
+            "name": {
+              "original": "lon",
+              "words": [
+                "lon"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "doc": {
+              "description": "Longitude in degrees."
+            },
+            "constraints": {
+              "minimum": -180,
+              "maximum": 180
+            },
+            "source": "#/paths/~1warehouses~1nearby/get/parameters/1"
+          },
+          {
+            "wire_name": "radius_km",
+            "name": {
+              "original": "radius_km",
+              "words": [
+                "radius",
+                "km"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 32
+            },
+            "nullable": true,
+            "doc": {
+              "description": "Search radius."
+            },
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1warehouses~1nearby/get/parameters/2"
+          },
+          {
+            "wire_name": "limit",
+            "name": {
+              "original": "limit",
+              "words": [
+                "limit"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "nullable": true,
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1warehouses~1nearby/get/parameters/3"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "NearbyWarehouses"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Closest first"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 400
+            },
+            "doc": {
+              "description": "Bad coordinates"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Warehouses around a point"
+        },
+        "source": "#/paths/~1warehouses~1nearby/get"
+      },
+      {
+        "id": "get_warehouse",
+        "name": {
+          "original": "get_warehouse",
+          "words": [
+            "get",
+            "warehouse"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/warehouses/{warehouse_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Warehouse"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The warehouse"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 403
+            },
+            "doc": {
+              "description": "No access"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "One warehouse"
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}/get"
+      },
+      {
+        "id": "update_warehouse",
+        "name": {
+          "original": "update_warehouse",
+          "words": [
+            "update",
+            "warehouse"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "patch",
+        "path": {
+          "template": "/warehouses/{warehouse_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}/patch/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "UpdateWarehousePayload"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Warehouse"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Updated"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No such warehouse"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Update a warehouse",
+          "description": "Fields left out are unchanged; `null` clears an optional field."
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}/patch"
+      },
+      {
+        "id": "delete_warehouse",
+        "name": {
+          "original": "delete_warehouse",
+          "words": [
+            "delete",
+            "warehouse"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "delete",
+        "path": {
+          "template": "/warehouses/{warehouse_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}/delete/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "Deleted"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 422
+            },
+            "doc": {
+              "description": "Still holds stock"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Delete a warehouse"
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}/delete"
+      },
+      {
+        "id": "get_warehouse_handbook",
+        "name": {
+          "original": "get_warehouse_handbook",
+          "words": [
+            "get",
+            "warehouse",
+            "handbook"
+          ]
+        },
+        "tags": [
+          "Warehouses"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/warehouses/{warehouse_id}/handbook",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            },
+            {
+              "kind": "literal",
+              "value": "/handbook"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}~1handbook/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/markdown",
+                "kind": {
+                  "kind": "text"
+                }
+              }
+            ],
+            "doc": {
+              "description": "Markdown"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No handbook"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "The site handbook"
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}~1handbook/get"
+      },
+      {
+        "id": "assign_operator",
+        "name": {
+          "original": "assign_operator",
+          "words": [
+            "assign",
+            "operator"
+          ]
+        },
+        "tags": [
+          "Operators"
+        ],
+        "method": "put",
+        "path": {
+          "template": "/warehouses/{warehouse_id}/operators",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            },
+            {
+              "kind": "literal",
+              "value": "/operators"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/put/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "OperatorAssignmentPayload"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "OperatorAssignment"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The assignment"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 403
+            },
+            "doc": {
+              "description": "No access"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Assign an operator"
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/put"
+      },
+      {
+        "id": "remove_operator",
+        "name": {
+          "original": "remove_operator",
+          "words": [
+            "remove",
+            "operator"
+          ]
+        },
+        "tags": [
+          "Operators"
+        ],
+        "method": "delete",
+        "path": {
+          "template": "/warehouses/{warehouse_id}/operators",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/warehouses/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "warehouse_id"
+            },
+            {
+              "kind": "literal",
+              "value": "/operators"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Warehouse id"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/delete/parameters/0"
+          },
+          {
+            "wire_name": "role",
+            "name": {
+              "original": "role",
+              "words": [
+                "role"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "OperatorRole"
+            },
+            "doc": {
+              "description": "Role to remove."
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/delete/parameters/1"
+          },
+          {
+            "wire_name": "operator_id",
+            "name": {
+              "original": "operator_id",
+              "words": [
+                "operator",
+                "id"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/delete/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "Removed"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 403
+            },
+            "doc": {
+              "description": "No access"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Remove an operator"
+        },
+        "source": "#/paths/~1warehouses~1{warehouse_id}~1operators/delete"
+      },
+      {
+        "id": "get_zone",
+        "name": {
+          "original": "get_zone",
+          "words": [
+            "get",
+            "zone"
+          ]
+        },
+        "tags": [
+          "Zones"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/zones/{zone_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/zones/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "zone_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "zone_id",
+            "name": {
+              "original": "zone_id",
+              "words": [
+                "zone",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "doc": {
+              "description": "Zone number"
+            },
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1zones~1{zone_id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Zone"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The zone"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No such zone"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "One delivery zone"
+        },
+        "source": "#/paths/~1zones~1{zone_id}/get"
+      },
+      {
+        "id": "delete_zone",
+        "name": {
+          "original": "delete_zone",
+          "words": [
+            "delete",
+            "zone"
+          ]
+        },
+        "tags": [
+          "Zones"
+        ],
+        "method": "delete",
+        "path": {
+          "template": "/zones/{zone_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/zones/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "zone_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "zone_id",
+            "name": {
+              "original": "zone_id",
+              "words": [
+                "zone",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": false
+            },
+            "doc": {
+              "description": "Zone number"
+            },
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1zones~1{zone_id}/delete/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "Deleted"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No such zone"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Delete a zone"
+        },
+        "source": "#/paths/~1zones~1{zone_id}/delete"
+      },
+      {
+        "id": "list_shipments",
+        "name": {
+          "original": "list_shipments",
+          "words": [
+            "list",
+            "shipments"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/shipments",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "page",
+            "name": {
+              "original": "page",
+              "words": [
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "constraints": {
+              "minimum": 0
+            },
+            "source": "#/paths/~1shipments/get/parameters/0"
+          },
+          {
+            "wire_name": "per_page",
+            "name": {
+              "original": "per_page",
+              "words": [
+                "per",
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "constraints": {
+              "minimum": 0,
+              "maximum": 100
+            },
+            "source": "#/paths/~1shipments/get/parameters/1"
+          },
+          {
+            "wire_name": "delivered",
+            "name": {
+              "original": "delivered",
+              "words": [
+                "delivered"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "nullable": true,
+            "source": "#/paths/~1shipments/get/parameters/2"
+          },
+          {
+            "wire_name": "warehouse_id",
+            "name": {
+              "original": "warehouse_id",
+              "words": [
+                "warehouse",
+                "id"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "nullable": true,
+            "source": "#/paths/~1shipments/get/parameters/3"
+          },
+          {
+            "wire_name": "status",
+            "name": {
+              "original": "status",
+              "words": [
+                "status"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "ShipmentStatus"
+            },
+            "nullable": true,
+            "source": "#/paths/~1shipments/get/parameters/4"
+          },
+          {
+            "wire_name": "since",
+            "name": {
+              "original": "since",
+              "words": [
+                "since"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "nullable": true,
+            "source": "#/paths/~1shipments/get/parameters/5"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ShipmentList"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "A page of shipments"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "List shipments"
+        },
+        "source": "#/paths/~1shipments/get"
+      },
+      {
+        "id": "create_shipment",
+        "name": {
+          "original": "create_shipment",
+          "words": [
+            "create",
+            "shipment"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "CreateShipmentPayload"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Shipment"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Created"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 422
+            },
+            "doc": {
+              "description": "Invalid payload"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Create a shipment"
+        },
+        "source": "#/paths/~1shipments/post"
+      },
+      {
+        "id": "import_shipments",
+        "name": {
+          "original": "import_shipments",
+          "words": [
+            "import",
+            "shipments"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments/import",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/import"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "ImportShipmentsPayload"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ImportReport"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Dry run: nothing written"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ImportReport"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Imported"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 400
+            },
+            "doc": {
+              "description": "Unreadable manifest"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Import shipments from a text manifest"
+        },
+        "source": "#/paths/~1shipments~1import/post"
+      },
+      {
+        "id": "import_manifest",
+        "name": {
+          "original": "import_manifest",
+          "words": [
+            "import",
+            "manifest"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments/import/manifest",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/import/manifest"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "id": "ManifestUploadForm",
+                "parts": [
+                  {
+                    "wire_name": "file",
+                    "name": {
+                      "original": "file",
+                      "words": [
+                        "file"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "binary"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "dry_run",
+                    "name": {
+                      "original": "dry_run",
+                      "words": [
+                        "dry",
+                        "run"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "bool"
+                    },
+                    "presence": "optional",
+                    "nullable": true
+                  },
+                  {
+                    "wire_name": "name",
+                    "name": {
+                      "original": "name",
+                      "words": [
+                        "name"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "optional",
+                    "nullable": true
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ImportReport"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Dry run: nothing written"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ImportReport"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Imported"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 400
+            },
+            "doc": {
+              "description": "Unreadable file"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Import a manifest file"
+        },
+        "source": "#/paths/~1shipments~1import~1manifest/post"
+      },
+      {
+        "id": "print_labels",
+        "name": {
+          "original": "print_labels",
+          "words": [
+            "print",
+            "labels"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments/labels",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/labels"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "LabelRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/pdf",
+                "kind": {
+                  "kind": "binary"
+                }
+              }
+            ],
+            "doc": {
+              "description": "A PDF"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 422
+            },
+            "doc": {
+              "description": "Too many labels"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Shipping labels as one PDF"
+        },
+        "source": "#/paths/~1shipments~1labels/post"
+      },
+      {
+        "id": "get_shipment",
+        "name": {
+          "original": "get_shipment",
+          "words": [
+            "get",
+            "shipment"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/shipments/{shipment_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "shipment_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Shipment id"
+            },
+            "source": "#/paths/~1shipments~1{shipment_id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Shipment"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The shipment"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No such shipment"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "One shipment"
+        },
+        "source": "#/paths/~1shipments~1{shipment_id}/get"
+      },
+      {
+        "id": "cancel_shipment",
+        "name": {
+          "original": "cancel_shipment",
+          "words": [
+            "cancel",
+            "shipment"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments/{shipment_id}/cancel",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "shipment_id"
+            },
+            {
+              "kind": "literal",
+              "value": "/cancel"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Shipment id"
+            },
+            "source": "#/paths/~1shipments~1{shipment_id}~1cancel/post/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Shipment"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Cancelled"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ShipmentError"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "No such shipment"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Cancel a shipment"
+        },
+        "source": "#/paths/~1shipments~1{shipment_id}~1cancel/post"
+      },
+      {
+        "id": "confirm_delivery",
+        "name": {
+          "original": "confirm_delivery",
+          "words": [
+            "confirm",
+            "delivery"
+          ]
+        },
+        "tags": [
+          "Shipments"
+        ],
+        "method": "post",
+        "path": {
+          "template": "/shipments/{shipment_id}/delivery",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shipments/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "shipment_id"
+            },
+            {
+              "kind": "literal",
+              "value": "/delivery"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "shipment_id",
+            "name": {
+              "original": "shipment_id",
+              "words": [
+                "shipment",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Shipment id"
+            },
+            "source": "#/paths/~1shipments~1{shipment_id}~1delivery/post/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "DeliveryReport"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "DeliveryConfirmation"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Recorded"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 400
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ShipmentError"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Invalid report"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "ShipmentError"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "No such shipment"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Confirm a delivery"
+        },
+        "source": "#/paths/~1shipments~1{shipment_id}~1delivery/post"
+      },
+      {
+        "id": "export_events",
+        "name": {
+          "original": "export_events",
+          "words": [
+            "export",
+            "events"
+          ]
+        },
+        "tags": [
+          "Events"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/events/export",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/events/export"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "from",
+            "name": {
+              "original": "from",
+              "words": [
+                "from"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "nullable": true,
+            "doc": {
+              "description": "Start, inclusive (RFC 3339)."
+            },
+            "source": "#/paths/~1events~1export/get/parameters/0"
+          },
+          {
+            "wire_name": "to",
+            "name": {
+              "original": "to",
+              "words": [
+                "to"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "nullable": true,
+            "source": "#/paths/~1events~1export/get/parameters/1"
+          },
+          {
+            "wire_name": "format",
+            "name": {
+              "original": "format",
+              "words": [
+                "format"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "ExportFormat"
+            },
+            "nullable": true,
+            "source": "#/paths/~1events~1export/get/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/csv",
+                "kind": {
+                  "kind": "text"
+                }
+              }
+            ],
+            "doc": {
+              "description": "The events as CSV"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 400
+            },
+            "doc": {
+              "description": "Unusable range"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Shipment events for a date range"
+        },
+        "source": "#/paths/~1events~1export/get"
+      },
+      {
+        "id": "list_carriers",
+        "name": {
+          "original": "list_carriers",
+          "words": [
+            "list",
+            "carriers"
+          ]
+        },
+        "tags": [
+          "Carriers"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/carriers",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/carriers"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "named",
+                      "id": "Carrier"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The carriers"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "Every carrier"
+        },
+        "source": "#/paths/~1carriers/get"
+      },
+      {
+        "id": "get_carrier",
+        "name": {
+          "original": "get_carrier",
+          "words": [
+            "get",
+            "carrier"
+          ]
+        },
+        "tags": [
+          "Carriers"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/carriers/{carrier_id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/carriers/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "carrier_id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "carrier_id",
+            "name": {
+              "original": "carrier_id",
+              "words": [
+                "carrier",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Carrier id"
+            },
+            "source": "#/paths/~1carriers~1{carrier_id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Carrier"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The carrier"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "No such carrier"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "summary": "One carrier"
+        },
+        "source": "#/paths/~1carriers~1{carrier_id}/get"
+      },
+      {
+        "id": "track_shipment",
+        "name": {
+          "original": "track_shipment",
+          "words": [
+            "track",
+            "shipment"
+          ]
+        },
+        "tags": [
+          "Tracking"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/track/{code}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/track/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "code"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "code",
+            "name": {
+              "original": "code",
+              "words": [
+                "code"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "Tracking code"
+            },
+            "source": "#/paths/~1track~1{code}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "TrackingInfo"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "Where the parcel is"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "doc": {
+              "description": "Unknown code"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": []
+          }
+        ],
+        "doc": {
+          "summary": "Public tracking page data"
+        },
+        "source": "#/paths/~1track~1{code}/get"
+      }
+    ],
+    "unreached_components": [
+      "LegOperation",
+      "RouteOperation",
+      "StatusEvent",
+      "StopOperation",
+      "TrackerMessage",
+      "TrackerMessageShipmentScan"
+    ],
+    "security_schemes": [
+      {
+        "id": "session_cookie",
+        "name": {
+          "original": "session_cookie",
+          "words": [
+            "session",
+            "cookie"
+          ]
+        },
+        "kind": {
+          "type": "api_key",
+          "wire_name": "__Secure-acme.session_token",
+          "location": "cookie"
+        },
+        "doc": {
+          "description": "Session cookie."
+        },
+        "source": "#/components/securitySchemes/session_cookie"
+      }
+    ]
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 7,
+      "sources": [
+        "#/paths/~1shipments/post",
+        "#/paths/~1shipments~1import/post",
+        "#/paths/~1shipments~1labels/post",
+        "#/paths/~1shipments~1{shipment_id}~1delivery/post",
+        "#/paths/~1warehouses/post"
+      ]
+    },
+    {
+      "feature": "multipart_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1shipments~1import~1manifest/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 23,
+      "sources": [
+        "#/paths/~1carriers/get",
+        "#/paths/~1carriers~1{carrier_id}/get",
+        "#/paths/~1shipments/get",
+        "#/paths/~1shipments/post",
+        "#/paths/~1shipments~1import/post"
+      ]
+    },
+    {
+      "feature": "binary_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1shipments~1labels/post"
+      ]
+    },
+    {
+      "feature": "text_response",
+      "count": 2,
+      "sources": [
+        "#/paths/~1events~1export/get",
+        "#/paths/~1warehouses~1{warehouse_id}~1handbook/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 13,
+      "sources": [
+        "#/paths/~1carriers~1{carrier_id}/get/parameters/0",
+        "#/paths/~1shipments~1{shipment_id}/get/parameters/0",
+        "#/paths/~1shipments~1{shipment_id}~1cancel/post/parameters/0",
+        "#/paths/~1shipments~1{shipment_id}~1delivery/post/parameters/0",
+        "#/paths/~1track~1{code}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 18,
+      "sources": [
+        "#/paths/~1events~1export/get/parameters/0",
+        "#/paths/~1events~1export/get/parameters/1",
+        "#/paths/~1events~1export/get/parameters/2",
+        "#/paths/~1shipments/get/parameters/0",
+        "#/paths/~1shipments/get/parameters/1"
+      ]
+    },
+    {
+      "feature": "deep_object_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1warehouses/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "object_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1warehouses/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "api_key_cookie",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/session_cookie"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 7,
+      "sources": [
+        "#/components/schemas/DeliveryOutcome",
+        "#/components/schemas/ExportFormat",
+        "#/components/schemas/ManifestFormat",
+        "#/components/schemas/OperatorRole",
+        "#/components/schemas/Region"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 7,
+      "sources": [
+        "#/components/schemas/CarrierCredential",
+        "#/components/schemas/LegOperation",
+        "#/components/schemas/PackageContent",
+        "#/components/schemas/PackageSpec",
+        "#/components/schemas/RouteOperation"
+      ]
+    },
+    {
+      "feature": "tagged_union_external",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/ShipmentError",
+        "#/components/schemas/WarehouseError"
+      ]
+    },
+    {
+      "feature": "nested_union",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/RouteOperation"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Attributes",
+        "#/components/schemas/Shipment/properties/metadata",
+        "#/paths/~1warehouses/get"
+      ]
+    },
+    {
+      "feature": "required_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ImportReport/properties/id"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 17,
+      "sources": [
+        "#/components/schemas/CarrierCredential/oneOf/2/properties/expires_at",
+        "#/components/schemas/CreateShipmentPayload/properties/notes",
+        "#/components/schemas/DeliveryReport/properties/signature_png",
+        "#/components/schemas/ManifestUploadForm/properties/dry_run",
+        "#/components/schemas/ManifestUploadForm/properties/name"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 13,
+      "sources": [
+        "#/components/schemas/CarrierCredential/oneOf/2/properties/expires_at",
+        "#/components/schemas/LegOperation/oneOf/0/properties/leg",
+        "#/components/schemas/LegOperation/oneOf/1/properties/leg",
+        "#/components/schemas/Pagination/properties/page",
+        "#/components/schemas/Pagination/properties/per_page"
+      ]
+    },
+    {
+      "feature": "unsigned_integers",
+      "count": 26,
+      "sources": [
+        "#/components/schemas/HazardousItem/properties/quantity",
+        "#/components/schemas/ImportReport/properties/shipments",
+        "#/components/schemas/ImportWarning/properties/count",
+        "#/components/schemas/LegOperation/oneOf/0/properties/leg",
+        "#/components/schemas/LegOperation/oneOf/1/properties/leg"
+      ]
+    },
+    {
+      "feature": "float32",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/DeliveryConfirmation/properties/on_time_score",
+        "#/components/schemas/NearbyWarehouse/properties/distance_km",
+        "#/components/schemas/Warehouse/properties/dock_temperatures",
+        "#/paths/~1warehouses~1nearby/get"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 8,
+      "sources": [
+        "#/components/schemas/OperatorAssignment/properties/assigned_at",
+        "#/components/schemas/Shipment/properties/created_at",
+        "#/components/schemas/TrackerMessageShipmentScan/properties/at",
+        "#/components/schemas/TrackingInfo/properties/last_scan_at",
+        "#/components/schemas/Warehouse/properties/created_at"
+      ]
+    },
+    {
+      "feature": "date",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/CreateShipmentPayload/properties/ship_date",
+        "#/components/schemas/Shipment/properties/ship_date",
+        "#/components/schemas/TrackingInfo/properties/eta",
+        "#/paths/~1shipments/get"
+      ]
+    },
+    {
+      "feature": "uuid",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Shipment/properties/id"
+      ]
+    },
+    {
+      "feature": "base64",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/DeliveryReport/properties/signature_png"
+      ]
+    },
+    {
+      "feature": "binary_in_models",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ManifestUploadForm/properties/file"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/AnyValue",
+        "#/components/schemas/Attributes",
+        "#/components/schemas/Shipment/properties/metadata",
+        "#/paths/~1warehouses/get"
+      ]
+    },
+    {
+      "feature": "constraints",
+      "count": 33,
+      "sources": [
+        "#/components/schemas/CreateWarehousePayload/properties/name",
+        "#/components/schemas/HazardousItem/properties/quantity",
+        "#/components/schemas/HazardousItem/properties/un_number",
+        "#/components/schemas/ImportReport/properties/shipments",
+        "#/components/schemas/ImportWarning/properties/count"
+      ]
+    },
+    {
+      "feature": "form_only_types",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ManifestUploadForm"
+      ]
+    }
+  ]
+}

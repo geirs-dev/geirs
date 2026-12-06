@@ -1,0 +1,172 @@
+# Client shapes no fixture spec has (the fixtures are shared by every
+# language): bodies and parts read from a `TypedDict`, a required nullable
+# body, files in a urlencoded body, union and `any` parameters, an
+# operation that only needs mutual TLS. Type-checked by `httpx2_compile.rs`.
+openapi: 3.1.0
+info: {title: edges, version: "1"}
+paths:
+  /many-optional:
+    post:
+      operationId: many_optional
+      parameters:
+        - {name: s, in: query, schema: {type: string}}
+        - {name: n, in: query, schema: {type: integer}}
+        - {name: flag, in: query, schema: {type: boolean}}
+        - {name: when, in: header, schema: {type: string, format: date-time}}
+        - {name: colors, in: query, schema: {type: array, items: {$ref: "#/components/schemas/Color"}}}
+        - {name: maybe, in: query, schema: {type: array, items: {type: [string, "null"]}}}
+        - name: shape
+          in: query
+          schema: {$ref: "#/components/schemas/Shape"}
+        - {name: anything, in: cookie, schema: {}}
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Thing"}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {type: [array, "null"], items: {$ref: "#/components/schemas/Thing"}}
+  /many-required/{a}:
+    put:
+      operationId: many_required
+      parameters:
+        - {name: a, in: path, required: true, schema: {type: string}}
+        - {name: b, in: query, required: true, schema: {type: integer}}
+        - {name: c, in: query, required: true, schema: {type: boolean}}
+        - {name: d, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: e, in: header, required: true, schema: {type: string}}
+        - {name: f, in: cookie, required: true, schema: {type: [string, "null"]}}
+        - {name: g, in: query, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Upload"}
+      responses:
+        "201":
+          description: created
+          headers:
+            Location: {schema: {type: string}}
+        "202":
+          description: accepted
+          content:
+            text/plain:
+              schema: {type: string}
+  /optional-form:
+    post:
+      operationId: optional_form
+      parameters:
+        - {name: p1, in: query, schema: {type: string}}
+        - {name: p2, in: query, schema: {type: string}}
+        - {name: p3, in: query, schema: {type: string}}
+        - {name: p4, in: query, schema: {type: string}}
+        - {name: p5, in: query, schema: {type: string}}
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Upload"}
+      responses:
+        "204": {description: ok}
+  /nullable-body:
+    post:
+      operationId: nullable_body
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - {$ref: "#/components/schemas/Thing"}
+                - {type: "null"}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+  /urlencoded-files:
+    post:
+      operationId: urlencoded_files
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                one: {type: string, format: binary}
+                many: {type: array, items: {type: string, format: binary}}
+                meta: {$ref: "#/components/schemas/Thing"}
+                tags: {type: array, items: {$ref: "#/components/schemas/Thing"}}
+      responses:
+        "204": {description: ok}
+  /text:
+    put:
+      operationId: optional_text
+      requestBody:
+        content:
+          text/plain:
+            schema: {type: string}
+      responses:
+        "204": {description: ok}
+  /exploded:
+    get:
+      operationId: exploded
+      parameters:
+        - name: flat
+          in: query
+          schema:
+            type: object
+            properties:
+              m: {type: integer}
+              n: {type: string}
+        - {name: extra, in: query, schema: {type: object, additionalProperties: {type: string}}}
+      responses:
+        "204": {description: ok}
+  /mtls:
+    get:
+      operationId: needs_mtls
+      security:
+        - mtls: []
+        - basic: []
+      responses:
+        "204": {description: ok}
+components:
+  securitySchemes:
+    mtls: {type: mutualTLS}
+    basic: {type: http, scheme: basic}
+  schemas:
+    Color: {type: string, enum: [red, green]}
+    Thing:
+      type: object
+      properties:
+        name: {type: string}
+        id: {type: integer, readOnly: true}
+    Shape:
+      oneOf:
+        - {$ref: "#/components/schemas/Circle"}
+        - {$ref: "#/components/schemas/Square"}
+      discriminator: {propertyName: kind}
+    Circle:
+      type: object
+      required: [kind, radius]
+      properties:
+        kind: {type: string, const: circle}
+        radius: {type: number}
+    Square:
+      type: object
+      required: [kind, side]
+      properties:
+        kind: {type: string, const: square}
+        side: {type: number}
+    Upload:
+      type: object
+      required: [files]
+      properties:
+        files: {type: array, items: {type: string, format: binary}}
+        cover: {type: string, format: binary}
+        meta: {$ref: "#/components/schemas/Thing"}
+        note: {type: [string, "null"]}
+        counts: {type: array, items: {type: integer}}

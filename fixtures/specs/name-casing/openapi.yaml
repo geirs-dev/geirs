@@ -1,0 +1,48 @@
+# Names that are different word lists but one identifier once cased:
+# `a_1_b` is `a 1 b` and `A1B` is `a1 b`, both `A1B` in PascalCase and
+# `a1B` in camelCase. Uniqueness ignores word boundaries (`Name::key` is
+# `a1b` for both), so the later name gets a numeric word (`a1 b 2`, with
+# I-NAME-COLLISION) in every scope: component types, hoisted union payloads,
+# fields, enum variants and union variants. Names that only look alike
+# (`ab`, `a_c`) are left alone.
+openapi: 3.1.0
+info: {title: name-casing, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    a_1_b:
+      type: object
+      properties:
+        x: {type: string}
+    A1B:
+      type: object
+      properties:
+        y: {type: integer, format: int32}
+    Casing:
+      type: object
+      required: [a_1_b]
+      properties:
+        a_1_b: {type: string}
+        a1B: {type: string}
+        ab: {type: boolean}
+        a_c: {type: boolean}
+        mode: {$ref: "#/components/schemas/Mode"}
+        shape: {$ref: "#/components/schemas/Shape"}
+        one: {$ref: "#/components/schemas/a_1_b"}
+        two: {$ref: "#/components/schemas/A1B"}
+    Mode:
+      type: string
+      enum: [a-1-b, A1B, ab, a_c]
+    Shape:
+      oneOf:
+        - type: object
+          required: [kind]
+          properties:
+            kind: {type: string, enum: [a_1_b]}
+            r: {type: number}
+        - type: object
+          required: [kind]
+          properties:
+            kind: {type: string, enum: [a1B]}
+            s: {type: number}
+      discriminator: {propertyName: kind}

@@ -1,0 +1,27 @@
+/// Collects an event stream into `{"events": [...]}` (docs/conformance.md)
+/// with the stream's metadata; a read failure is a "transport" outcome that
+/// keeps what the stream saw.
+func okEvents<T>(_ stream: EventStream<T>, _ data: (T) throws -> GeirsJSON) async throws -> GROutcome {
+    var events: [GeirsJSON] = []
+    do {
+        for try await event in stream {
+            var entry: [String: GeirsJSON] = ["event": .string(event.event), "data": try data(event.data)]
+            if let id = event.id {
+                entry["id"] = .string(id)
+            }
+            if let retry = event.retry {
+                entry["retry"] = .int(Int64(retry))
+            }
+            events.append(.object(entry))
+        }
+    } catch is DecodeError {
+        return GROutcome(kind: "decode")
+    } catch is URLError {
+        return GROutcome(kind: "transport", meta: GRMeta(lastEventID: stream.lastEventID, retry: stream.retry))
+    }
+    let value = GRValue(kind: "json", data: try JSONEncoder().encode(GeirsJSON.object(["events": .array(events)])))
+    let meta = GRMeta(
+        status: stream.statusCode, headers: grHeaders(stream.headers), lastEventID: stream.lastEventID, retry: stream.retry)
+    return GROutcome(kind: "ok", value: value, meta: meta)
+}
+

@@ -1,0 +1,21 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-REF-NOT-FOUND",
+      "severity": "error",
+      "message": "`$ref` file `no-such-file.yaml` does not exist",
+      "location": "#/components/schemas/A/properties/file"
+    },
+    {
+      "code": "E-REF-NOT-FOUND",
+      "severity": "error",
+      "message": "`$ref` target `#/components/schemas/Missing` does not exist",
+      "location": "#/components/schemas/A/properties/b"
+    }
+  ],
+  "ir": null
+}

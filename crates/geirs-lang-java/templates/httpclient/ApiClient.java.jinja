@@ -1,0 +1,636 @@
+{# geirs:template httpclient/ApiClient.java.jinja v4 #}
+{#- View: package, annotations (class annotation lines), client_doc
+    (Javadoc lines), bearer / basic / api_key: {doc (Javadoc lines of the
+    schemes)} or none, schemes: [{id, kind (`bearer`, `basic`, `apiKey`),
+    place (`HEADER`, `QUERY`, `COOKIE`), name}] (id and name are Java string
+    literals; empty: no authentication code), api_key_ids (Java literals),
+    operations (rendered methods), n: the class names of the client by their
+    usual name (`n.ApiClient`, `n.GeirsHttp`, ...). -#}
+package {{ package }};
+
+{% for line in client_doc %}
+{{ line }}
+{% endfor %}
+{% for line in annotations %}
+{{ line }}
+{% endfor %}
+public final class {{ n.ApiClient }} {
+    private final java.net.URI baseUri;
+    private final String base;
+    private final java.net.http.HttpClient http;
+    private final java.util.Map<String, String> defaultHeaders;
+    private final java.time.Duration timeout;
+    private final java.util.Map<String, String> cookies;
+{% if bearer %}
+    private final String bearerToken;
+{% endif %}
+{% if basic %}
+    private final String basicUser;
+    private final String basicPassword;
+{% endif %}
+{% if api_key %}
+    private final java.util.Map<String, String> apiKeys;
+{% endif %}
+
+    private {{ n.ApiClient }}(Builder b) {
+        String text = b.baseUri.toString();
+        while (text.endsWith("/")) {
+            text = text.substring(0, text.length() - 1);
+        }
+        this.baseUri = b.baseUri;
+        this.base = text;
+        this.http = b.http != null ? b.http : java.net.http.HttpClient.newHttpClient();
+        this.defaultHeaders = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.headers));
+        this.timeout = b.timeout;
+        this.cookies = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.cookies));
+{% if bearer %}
+        this.bearerToken = b.bearerToken;
+{% endif %}
+{% if basic %}
+        this.basicUser = b.basicUser;
+        this.basicPassword = b.basicPassword;
+{% endif %}
+{% if api_key %}
+        this.apiKeys = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.apiKeys));
+{% endif %}
+    }
+
+    /**
+     * A builder of a client of the API served at {@code baseUri}: the scheme,
+     * the host and any path prefix of the API ({@code https://api.example.com/v1}),
+     * without the paths of the operations.
+     *
+     * @param baseUri the base URI of the API
+     * @return a new builder
+     */
+    public static Builder builder(java.net.URI baseUri) {
+        return new Builder(baseUri);
+    }
+
+    /**
+     * A builder of a client of the API served at {@code baseUri}.
+     *
+     * @param baseUri the base URI of the API, as text
+     * @return a new builder
+     * @throws IllegalArgumentException when the text is not a URI
+     */
+    public static Builder builder(String baseUri) {
+        return new Builder(java.net.URI.create(baseUri));
+    }
+
+    /**
+     * The base URI of the API.
+     *
+     * @return the URI the client was built with
+     */
+    public java.net.URI baseUri() {
+        return this.baseUri;
+    }
+
+    /**
+     * The HTTP client that sends the requests.
+     *
+     * @return the client
+     */
+    public java.net.http.HttpClient httpClient() {
+        return this.http;
+    }
+
+    /** Builds a {@link {{ n.ApiClient }}}. */
+    public static final class Builder {
+        private final java.net.URI baseUri;
+        private java.net.http.HttpClient http;
+        private final java.util.Map<String, String> headers = new java.util.LinkedHashMap<>();
+        private java.time.Duration timeout;
+        private final java.util.Map<String, String> cookies = new java.util.LinkedHashMap<>();
+{% if bearer %}
+        private String bearerToken;
+{% endif %}
+{% if basic %}
+        private String basicUser;
+        private String basicPassword;
+{% endif %}
+{% if api_key %}
+        private final java.util.Map<String, String> apiKeys = new java.util.LinkedHashMap<>();
+{% endif %}
+
+        private Builder(java.net.URI baseUri) {
+            this.baseUri = java.util.Objects.requireNonNull(baseUri, "baseUri");
+        }
+
+        /**
+         * The HTTP client that sends the requests (default:
+         * {@code HttpClient.newHttpClient()}). Configure proxies, redirects,
+         * the executor and TLS client certificates (mutual TLS) on it.
+         *
+         * @param http the client
+         * @return this builder
+         */
+        public Builder httpClient(java.net.http.HttpClient http) {
+            this.http = java.util.Objects.requireNonNull(http, "http");
+            return this;
+        }
+
+        /**
+         * A header of every call; the operation's headers and the call's
+         * {@link {{ n.RequestOptions }}} replace those of the same name.
+         *
+         * @param name the header name
+         * @param value the value
+         * @return this builder
+         */
+        public Builder header(String name, String value) {
+            java.util.Objects.requireNonNull(name, "name");
+            this.headers.keySet().removeIf(k -> k.equalsIgnoreCase(name));
+            this.headers.put(name, java.util.Objects.requireNonNull(value, "value"));
+            return this;
+        }
+
+        /**
+         * The timeout of every call (none by default; zero or negative is
+         * none): the time until the response headers arrive.
+         *
+         * @param timeout the timeout
+         * @return this builder
+         */
+        public Builder timeout(java.time.Duration timeout) {
+            java.util.Objects.requireNonNull(timeout, "timeout");
+            this.timeout = timeout.isZero() || timeout.isNegative() ? null : timeout;
+            return this;
+        }
+
+        /**
+         * A cookie of every request, next to those of the operations'
+         * parameters and credentials; the value is sent as given.
+         *
+         * @param name the cookie name
+         * @param value the value
+         * @return this builder
+         */
+        public Builder cookie(String name, String value) {
+            this.cookies.put(java.util.Objects.requireNonNull(name, "name"), java.util.Objects.requireNonNull(value, "value"));
+            return this;
+        }
+{% if bearer %}
+
+        /**
+         * The token sent as {@code Authorization: Bearer <token>} by the
+         * operations that use these security schemes (OAuth 2.0 and OpenID
+         * Connect access tokens are obtained by the caller):
+         *
+{% for line in bearer.doc %}
+         {{ line }}
+{% endfor %}
+         *
+         * @param token the token
+         * @return this builder
+         */
+        public Builder bearerToken(String token) {
+            this.bearerToken = java.util.Objects.requireNonNull(token, "token");
+            return this;
+        }
+{% endif %}
+{% if basic %}
+
+        /**
+         * The user and password sent with HTTP basic authentication by the
+         * operations that use these security schemes:
+         *
+{% for line in basic.doc %}
+         {{ line }}
+{% endfor %}
+         *
+         * @param user the user
+         * @param password the password
+         * @return this builder
+         */
+        public Builder basicAuth(String user, String password) {
+            this.basicUser = java.util.Objects.requireNonNull(user, "user");
+            this.basicPassword = java.util.Objects.requireNonNull(password, "password");
+            return this;
+        }
+{% endif %}
+{% if api_key %}
+
+        /**
+         * The key of an API key security scheme, by the scheme's name in the
+         * API description. The scheme says where the key is sent:
+         *
+{% for line in api_key.doc %}
+         {{ line }}
+{% endfor %}
+         *
+         * @param scheme the security scheme name
+         * @param key the key
+         * @return this builder
+         * @throws IllegalArgumentException when no API key scheme has this name
+         */
+        public Builder apiKey(String scheme, String key) {
+            if (!java.util.List.of({{ api_key_ids | join(", ") }}).contains(scheme)) {
+                throw new IllegalArgumentException("not an API key security scheme: " + scheme);
+            }
+            this.apiKeys.put(scheme, java.util.Objects.requireNonNull(key, "key"));
+            return this;
+        }
+{% endif %}
+
+        /**
+         * Builds the client.
+         *
+         * @return the client
+         */
+        public {{ n.ApiClient }} build() {
+            return new {{ n.ApiClient }}(this);
+        }
+    }
+
+    /**
+     * The request of {@code rb} with the call's options applied. Headers
+     * come from the client's defaults, then the operation (which replaces
+     * them), then the call's options (which replace both).
+     */
+    java.net.http.HttpRequest geirsHttpRequest({{ n.GeirsHttp }}.Request rb, {{ n.RequestOptions }} options) {
+        java.util.Objects.requireNonNull(options, "options");
+        StringBuilder target = new StringBuilder(this.base).append(rb.path);
+        if (!rb.query.isEmpty()) {
+            target.append('?').append(String.join("&", rb.query));
+        }
+        java.net.http.HttpRequest.Builder request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(target.toString()));
+        {{ n.GeirsHttp }}.Headers headers = new {{ n.GeirsHttp }}.Headers();
+        for (java.util.Map.Entry<String, String> e : this.defaultHeaders.entrySet()) {
+            headers.set(e.getKey(), e.getValue());
+        }
+        for ({{ n.GeirsHttp }}.Pair field : rb.headers.fields()) {
+            headers.set(field.key(), field.value());
+        }
+        if (rb.contentType != null) {
+            headers.set("Content-Type", rb.contentType);
+        }
+        java.util.List<String> cookies = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, String> e : this.cookies.entrySet()) {
+            cookies.add(e.getKey() + "=" + e.getValue());
+        }
+        cookies.addAll(rb.cookies);
+        if (!cookies.isEmpty()) {
+            headers.set("Cookie", String.join("; ", cookies));
+        }
+        for (java.util.Map.Entry<String, String> e : options.headers().entrySet()) {
+            headers.set(e.getKey(), e.getValue());
+        }
+        for ({{ n.GeirsHttp }}.Pair field : headers.fields()) {
+            request.header(field.key(), field.value());
+        }
+        java.time.Duration t = options.timeoutOr(this.timeout);
+        if (t != null) {
+            request.timeout(t);
+        }
+        request.method(
+                rb.method,
+                rb.body == null
+                        ? java.net.http.HttpRequest.BodyPublishers.noBody()
+                        : java.net.http.HttpRequest.BodyPublishers.ofByteArray(rb.body));
+        return request.build();
+    }
+
+    /** Sends the request and waits for the response. */
+    java.net.http.HttpResponse<byte[]> geirsSend({{ n.GeirsHttp }}.Request rb, {{ n.RequestOptions }} options, String operation) {
+        java.net.http.HttpRequest request = geirsHttpRequest(rb, options);
+        try {
+            return this.http.send(request, java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+        } catch (java.io.IOException e) {
+            throw new {{ n.ApiTransportException }}(operation, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new {{ n.ApiTransportException }}(operation, e);
+        }
+    }
+
+    /**
+     * Builds the request, sends it with {@code HttpClient.sendAsync} and
+     * decodes the response. The future completes exceptionally with the
+     * client's exceptions themselves (an error building the request, a
+     * transport failure as {@link {{ n.ApiTransportException }}}, a status or
+     * decoding error); canceling it cancels the exchange. The response is
+     * decoded, and the future completed, on the call's executor when it sets
+     * one ({@link {{ n.RequestOptions }}#executor(java.util.concurrent.Executor)}).
+     */
+    <T> java.util.concurrent.CompletableFuture<T> geirsSendAsync(
+            java.util.function.Supplier<{{ n.GeirsHttp }}.Request> build,
+            {{ n.RequestOptions }} options,
+            String operation,
+            java.util.function.Function<java.net.http.HttpResponse<byte[]>, T> decode) {
+        java.net.http.HttpRequest request;
+        try {
+            request = geirsHttpRequest(build.get(), options);
+        } catch (RuntimeException e) {
+            return java.util.concurrent.CompletableFuture.failedFuture(e);
+        }
+        java.util.concurrent.CompletableFuture<java.net.http.HttpResponse<byte[]>> exchange =
+                this.http.sendAsync(request, java.net.http.HttpResponse.BodyHandlers.ofByteArray());
+        java.util.concurrent.CompletableFuture<T> result = new java.util.concurrent.CompletableFuture<>();
+        java.util.function.BiConsumer<java.net.http.HttpResponse<byte[]>, Throwable> complete = (response, error) -> {
+            if (error != null) {
+                Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                        ? error.getCause()
+                        : error;
+                result.completeExceptionally(cause instanceof {{ n.ApiException }} ? cause : new {{ n.ApiTransportException }}(operation, cause));
+                return;
+            }
+            try {
+                result.complete(decode.apply(response));
+            } catch (RuntimeException e) {
+                result.completeExceptionally(e);
+            }
+        };
+        java.util.Optional<java.util.concurrent.Executor> executor = options.executor();
+        if (executor.isPresent()) {
+            exchange.whenCompleteAsync(complete, executor.get());
+        } else {
+            exchange.whenComplete(complete);
+        }
+        result.whenComplete((value, error) -> {
+            if (result.isCancelled()) {
+                exchange.cancel(true);
+            }
+        });
+        return result;
+    }
+{% if streams %}
+
+    /** Sends the request of a streaming operation and waits for the response headers; the body is read as a stream. */
+    java.net.http.HttpResponse<java.io.InputStream> geirsSendStream({{ n.GeirsHttp }}.Request rb, {{ n.RequestOptions }} options, String operation) {
+        java.net.http.HttpRequest request = geirsHttpRequest(rb, options);
+        try {
+            return this.http.send(request, info -> new GeirsStreamBody());
+        } catch (java.io.IOException e) {
+            throw new {{ n.ApiTransportException }}(operation, e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new {{ n.ApiTransportException }}(operation, e);
+        }
+    }
+
+    /**
+     * Like {@code geirsSendAsync} for a streaming operation: the future
+     * completes when the response headers arrive, with the stream that reads
+     * the body. A stream that arrives after the future was canceled is
+     * closed.
+     */
+    <T> java.util.concurrent.CompletableFuture<T> geirsSendStreamAsync(
+            java.util.function.Supplier<{{ n.GeirsHttp }}.Request> build,
+            {{ n.RequestOptions }} options,
+            String operation,
+            java.util.function.Function<java.net.http.HttpResponse<java.io.InputStream>, T> decode) {
+        java.net.http.HttpRequest request;
+        try {
+            request = geirsHttpRequest(build.get(), options);
+        } catch (RuntimeException e) {
+            return java.util.concurrent.CompletableFuture.failedFuture(e);
+        }
+        java.util.concurrent.CompletableFuture<java.net.http.HttpResponse<java.io.InputStream>> exchange =
+                this.http.sendAsync(request, info -> new GeirsStreamBody());
+        java.util.concurrent.CompletableFuture<T> result = new java.util.concurrent.CompletableFuture<>();
+        java.util.function.BiConsumer<java.net.http.HttpResponse<java.io.InputStream>, Throwable> complete = (response, error) -> {
+            if (error != null) {
+                Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                        ? error.getCause()
+                        : error;
+                result.completeExceptionally(cause instanceof {{ n.ApiException }} ? cause : new {{ n.ApiTransportException }}(operation, cause));
+                return;
+            }
+            try {
+                T value = decode.apply(response);
+                if (!result.complete(value) && value instanceof AutoCloseable stream) {
+                    try {
+                        stream.close();
+                    } catch (Exception e) {
+                        // nothing reads the stream: there is nobody to tell
+                        return;
+                    }
+                }
+            } catch (RuntimeException e) {
+                result.completeExceptionally(e);
+            }
+        };
+        java.util.Optional<java.util.concurrent.Executor> executor = options.executor();
+        if (executor.isPresent()) {
+            exchange.whenCompleteAsync(complete, executor.get());
+        } else {
+            exchange.whenComplete(complete);
+        }
+        result.whenComplete((value, error) -> {
+            if (result.isCancelled()) {
+                exchange.cancel(true);
+            }
+        });
+        return result;
+    }
+
+    /**
+     * The body of a streaming response. A read returns everything that
+     * arrived before it reports a failure; the stream of
+     * {@code BodyHandlers.ofInputStream()} can drop what was not read yet.
+     * {@link #available()} stays 0: with more, an {@code InputStreamReader}
+     * reads again before it returns, and loses the text it decoded when that
+     * read fails. Nothing is requested before the first read: the HTTP client
+     * can fail the whole call when the body fails before the call returns.
+     */
+    private static final class GeirsStreamBody extends java.io.InputStream
+            implements java.net.http.HttpResponse.BodySubscriber<java.io.InputStream> {
+        private static final int MAX_PENDING = 16;
+
+        /** Buffers, or the end of the body when there are none: with its failure, if any. */
+        private record Item(java.util.List<java.nio.ByteBuffer> buffers, Throwable failure) {}
+
+        private final java.util.concurrent.BlockingQueue<Item> items = new java.util.concurrent.LinkedBlockingQueue<>();
+        private volatile java.util.concurrent.Flow.Subscription subscription;
+        private volatile boolean closed;
+        private boolean started;
+        private java.util.Iterator<java.nio.ByteBuffer> buffers = java.util.Collections.emptyIterator();
+        private java.nio.ByteBuffer current = java.nio.ByteBuffer.allocate(0);
+        private Item end;
+
+        @Override
+        public java.util.concurrent.CompletionStage<java.io.InputStream> getBody() {
+            return java.util.concurrent.CompletableFuture.completedStage(this);
+        }
+
+        @Override
+        public void onSubscribe(java.util.concurrent.Flow.Subscription s) {
+            boolean request;
+            synchronized (this) {
+                if (this.subscription != null) {
+                    s.cancel();
+                    return;
+                }
+                this.subscription = s;
+                request = this.started;
+            }
+            if (this.closed) {
+                s.cancel();
+            } else if (request) {
+                s.request(MAX_PENDING);
+            }
+        }
+
+        /** Requests the body, once: here, or in {@code onSubscribe} when that comes later. */
+        private void start() {
+            java.util.concurrent.Flow.Subscription s;
+            synchronized (this) {
+                if (this.started) {
+                    return;
+                }
+                this.started = true;
+                s = this.subscription;
+            }
+            if (s != null) {
+                s.request(MAX_PENDING);
+            }
+        }
+
+        @Override
+        public void onNext(java.util.List<java.nio.ByteBuffer> item) {
+            this.items.add(new Item(item, null));
+        }
+
+        @Override
+        public void onError(Throwable failure) {
+            this.items.add(new Item(null, failure));
+        }
+
+        @Override
+        public void onComplete() {
+            this.items.add(new Item(null, null));
+        }
+
+        @Override
+        public int read() throws java.io.IOException {
+            byte[] b = new byte[1];
+            return read(b, 0, 1) < 0 ? -1 : b[0] & 0xff;
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws java.io.IOException {
+            java.util.Objects.checkFromIndexSize(off, len, b.length);
+            if (len == 0) {
+                return 0;
+            }
+            start();
+            while (true) {
+                if (this.closed) {
+                    throw new java.io.IOException("closed");
+                }
+                if (this.current.hasRemaining()) {
+                    int n = Math.min(len, this.current.remaining());
+                    this.current.get(b, off, n);
+                    return n;
+                }
+                if (this.buffers.hasNext()) {
+                    this.current = this.buffers.next();
+                } else if (this.end == null) {
+                    take();
+                } else if (this.end.failure() == null) {
+                    return -1;
+                } else {
+                    throw new java.io.IOException("the response body ended early", this.end.failure());
+                }
+            }
+        }
+
+        private void take() throws java.io.IOException {
+            try {
+                Item item = this.items.take();
+                if (item.buffers() == null) {
+                    this.end = item;
+                } else {
+                    this.buffers = item.buffers().iterator();
+                    this.subscription.request(1);
+                }
+            } catch (InterruptedException e) {
+                close();
+                Thread.currentThread().interrupt();
+                throw new java.io.IOException(e);
+            }
+        }
+
+        @Override
+        public void close() {
+            this.closed = true;
+            java.util.concurrent.Flow.Subscription s = this.subscription;
+            if (s != null) {
+                s.cancel();
+            }
+            // Wakes up a read that waits.
+            this.items.add(new Item(null, null));
+        }
+    }
+{% endif %}
+{% if schemes %}
+
+    /**
+     * Applies the first alternative whose schemes all have credentials.
+     * Without one, the call goes on anonymously when the operation allows it,
+     * and fails with {@link {{ n.MissingCredentialsException }}} otherwise.
+     */
+    void geirsAuthorize({{ n.GeirsHttp }}.Request rb, String operation, boolean anonymous, java.util.List<java.util.List<String>> alternatives) {
+        for (java.util.List<String> alternative : alternatives) {
+            java.util.List<String[]> resolved = new java.util.ArrayList<>();
+            for (String scheme : alternative) {
+                String[] credential = geirsCredential(scheme);
+                if (credential != null) {
+                    resolved.add(credential);
+                }
+            }
+            if (resolved.size() != alternative.size()) {
+                continue;
+            }
+            for (String[] credential : resolved) {
+                switch ({{ n.GeirsHttp }}.Place.valueOf(credential[0])) {
+                    case QUERY:
+                        rb.addQuery(credential[1], credential[2], false);
+                        break;
+                    case COOKIE:
+                        rb.addCookie(credential[1], credential[2]);
+                        break;
+                    default:
+                        rb.headers.set(credential[1], credential[2]);
+                        break;
+                }
+            }
+            return;
+        }
+        if (anonymous) {
+            return;
+        }
+        throw new {{ n.MissingCredentialsException }}(operation, alternatives);
+    }
+
+    /** Where and how the credential of a security scheme is sent: {place, name, value}, or {@code null}. */
+    String[] geirsCredential(String scheme) {
+        switch (scheme) {
+{% for s in schemes %}
+            case {{ s.id }}:
+{% if s.kind == "bearer" %}
+                return this.bearerToken == null ? null : new String[] {"HEADER", "Authorization", "Bearer " + this.bearerToken};
+{% elif s.kind == "basic" %}
+                return this.basicUser == null
+                        ? null
+                        : new String[] {
+                            "HEADER",
+                            "Authorization",
+                            "Basic " + java.util.Base64.getEncoder().encodeToString({{ n.GeirsHttp }}.bytes(this.basicUser + ":" + this.basicPassword))
+                        };
+{% else %}
+                return this.apiKeys.containsKey({{ s.id }}) ? new String[] {"{{ s.place }}", {{ s.name }}, this.apiKeys.get({{ s.id }})} : null;
+{% endif %}
+{% endfor %}
+            default:
+                return null;
+        }
+    }
+{% endif %}
+{% for item in operations %}
+
+{{ item }}
+{% endfor %}
+}

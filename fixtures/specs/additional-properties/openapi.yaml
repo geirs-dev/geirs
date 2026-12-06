@@ -1,0 +1,46 @@
+# additionalProperties: maps, structs that keep extra properties, closed
+# objects, opaque objects, propertyNames.
+openapi: 3.1.0
+info: {title: additional-properties, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Labels:
+      type: object
+      additionalProperties: {type: string}
+      propertyNames: {type: string}
+    Counts:
+      type: object
+      additionalProperties:
+        type: integer
+        format: int64
+    Opaque:
+      type: object
+    AnyValue: {}
+    Closed:
+      type: object
+      additionalProperties: false
+    Extensible:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+      additionalProperties: true
+    Typed:
+      type: object
+      properties:
+        id: {type: string}
+      additionalProperties: {$ref: "#/components/schemas/Labels"}
+    Nested:
+      type: object
+      properties:
+        by_day:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              total: {type: integer}
+        constrained_keys:
+          type: object
+          propertyNames: {enum: [a, b]}
+          additionalProperties: {type: boolean}

@@ -1,0 +1,121 @@
+# Client shapes no fixture reaches, for the `nethttp` tests (text checks,
+# compile check, behavior tests): arguments named like Go keywords,
+# imports and locals; a model named like a generated type; nullable
+# required array parameters with nullable items; a union parameter; a
+# mutual-TLS-only alternative; a `2XX` range with a nullable JSON body; an
+# inline multipart body with a file (no form-only model, so the client
+# declares `FileUpload`); a form model with an optional nullable field
+# (`Nullable[T]` with `nullable = "generic"`); a JSON model with raw bytes
+# sent as a multipart body; a declared success header without a body.
+openapi: 3.1.0
+info: {title: edges, version: "1.0.0"}
+paths:
+  /things/{type}:
+    get:
+      operationId: get_thing
+      security:
+        - {}
+        - mtls: []
+        - oidc: []
+        - key_query: []
+      parameters:
+        - {name: type, in: path, required: true, schema: {type: string, enum: [a, b]}}
+        - {name: url, in: query, required: true, schema: {type: string, format: uri}}
+        - {name: ctx, in: header, required: true, schema: {type: string, format: date-time}}
+        - name: ids
+          in: query
+          required: true
+          explode: false
+          schema: {type: [array, "null"], items: {type: [integer, "null"]}}
+        - {name: maybe, in: query, schema: {type: [string, "null"], format: uuid}}
+        - {name: when, in: cookie, schema: {type: string, format: date}}
+        - {name: shape, in: query, schema: {$ref: "#/components/schemas/Shape"}}
+      responses:
+        "2XX":
+          description: any success
+          content:
+            application/json:
+              schema:
+                type: [object, "null"]
+                properties:
+                  a: {type: string}
+        default:
+          description: an error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                note: {type: string}
+                when: {type: string, format: date-time}
+                tags: {type: array, items: {type: string}}
+      responses:
+        "204": {description: stored}
+  /settings:
+    put:
+      operationId: put_settings
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: "#/components/schemas/Settings"}
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "200":
+          description: a text answer
+          content:
+            text/plain:
+              schema: {type: string}
+  /blobs:
+    post:
+      operationId: post_blob
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "201":
+          description: created
+          headers:
+            Location: {schema: {type: string}}
+components:
+  securitySchemes:
+    mtls: {type: mutualTLS}
+    oidc: {type: openIdConnect, openIdConnectUrl: "https://example.com/.well-known/openid-configuration"}
+    key_query: {type: apiKey, in: query, name: key}
+  schemas:
+    GetThingParams:
+      description: Named like the parameters struct of `get_thing`.
+      type: object
+      properties:
+        x: {type: string}
+    Shape:
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    Problem:
+      type: object
+      properties:
+        title: {type: string}
+    Settings:
+      type: object
+      properties:
+        name: {type: [string, "null"]}
+        level: {type: integer}
+        flags: {type: array, items: {type: boolean}}
+    Blob:
+      type: object
+      properties:
+        data: {type: string, format: binary}
+        label: {type: string}

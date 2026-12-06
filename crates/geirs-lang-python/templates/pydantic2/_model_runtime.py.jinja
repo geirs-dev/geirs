@@ -1,0 +1,371 @@
+{# geirs:template pydantic2/_model_runtime.py.jinja v3 min v3 #}
+{#- View: open_str, open_int (bool: an open enum of that kind exists), file (bool: a form model has a file), tag (bool: an open internal/adjacent
+    union exists), external (bool: an external union exists), nested (bool: a nested-union
+    wrapper exists), best_fit (bool: an untagged union has several object members).
+    `to_text` is always present (transports use it). -#}
+"""Helpers the generated models and clients use (generated: do not edit)."""
+
+from __future__ import annotations
+
+{% if file or best_fit %}
+import dataclasses
+{% endif %}
+import datetime
+import enum
+{% if file or tag or external or nested or best_fit %}
+from collections.abc import Mapping
+{% endif %}
+{% if pattern %}
+import functools
+import re
+{% endif %}
+{% if best_fit %}
+from typing import {{ "IO, " if file else "" }}TYPE_CHECKING, {{ "Any, " if file or tag or external or nested or unique else "" }}TypeAlias, cast, get_args
+
+from pydantic_core import ValidationError, core_schema
+{% elif file %}
+from typing import IO, Any, TypeAlias, cast
+{% elif tag or external or nested or unique %}
+from typing import Any, cast
+{% elif open_str or open_int %}
+from typing import cast
+{% endif %}
+
+{% if best_fit %}
+if TYPE_CHECKING:
+    from pydantic import GetCoreSchemaHandler, GetJsonSchemaHandler
+    from pydantic.json_schema import JsonSchemaValue
+
+{% endif %}
+{% if tag or external %}
+UNKNOWN_TAG = "__geirs_unknown__"
+"""The tag the discriminators of open unions give to values with an unknown tag."""
+
+{% endif %}
+{% if open_str or open_int %}
+MAX_UNKNOWN_VALUES = 1024
+"""Unknown enum values remembered per enum (later ones are created on demand)."""
+
+UNKNOWN_NAME = "UNKNOWN"
+"""The `name` of a member made for a value the enum does not list."""
+
+{% endif %}
+{% if open_str %}
+
+class OpenStrEnum(enum.StrEnum):
+    """A string enum that keeps the values it does not list.
+
+    An unknown value becomes a member named `UNKNOWN` that is cached, equal to
+    its string and written back unchanged.
+    """
+
+    @classmethod
+    def _missing_(cls, value: object) -> OpenStrEnum | None:
+        if not isinstance(value, str):
+            return None
+        member = cls._value2member_map_.get(value)
+        if member is not None:
+            return cast("OpenStrEnum", member)
+        member = str.__new__(cls, value)
+        member._name_ = UNKNOWN_NAME
+        member._value_ = value
+        if len(cls._value2member_map_) < MAX_UNKNOWN_VALUES:
+            cls._value2member_map_[value] = member
+        return member
+
+{% endif %}
+{% if open_int %}
+
+class OpenIntEnum(enum.IntEnum):
+    """An integer enum that keeps the values it does not list (see `OpenStrEnum`)."""
+
+    @classmethod
+    def _missing_(cls, value: object) -> OpenIntEnum | None:
+        if not isinstance(value, int) or isinstance(value, bool):
+            return None
+        member = cls._value2member_map_.get(value)
+        if member is not None:
+            return cast("OpenIntEnum", member)
+        member = int.__new__(cls, value)
+        member._name_ = UNKNOWN_NAME
+        member._value_ = value
+        if len(cls._value2member_map_) < MAX_UNKNOWN_VALUES:
+            cls._value2member_map_[value] = member
+        return member
+
+{% endif %}
+{% if tag %}
+
+class TagDiscriminator:
+    """Discriminator of an open union tagged by a property.
+
+    Returns the tag of a known variant, `UNKNOWN_TAG` for any other string and
+    `None` (a validation error) when there is no string tag.
+    """
+
+    def __init__(self, key: str, attr: str, known: frozenset[str]) -> None:
+        self.key = key
+        self.attr = attr
+        self.known = known
+        self.__name__ = "tag_discriminator"
+
+    def __call__(self, value: object) -> str | None:
+        if isinstance(value, Mapping):
+            tag = cast("Mapping[str, object]", value).get(self.key)
+        else:
+            tag = getattr(value, self.attr, None)
+        if not isinstance(tag, str):
+            return None
+        return tag if tag in self.known else UNKNOWN_TAG
+
+{% endif %}
+{% if external %}
+
+class ExternalDiscriminator:
+    """Discriminator of an externally tagged union (`{"Tag": payload}` or `"Tag"`).
+
+    `classes` pairs each tag of a variant class with the class, so instances
+    can be told apart; `units` are the tags of variants without payload.
+    """
+
+    def __init__(
+        self,
+        classes: tuple[tuple[str, type[Any]], ...],
+        units: frozenset[str],
+        unknown: type[Any] | None,
+    ) -> None:
+        self.classes = classes
+        self.known = frozenset(tag for tag, _ in classes) | units
+        self.unknown = unknown
+        self.__name__ = "external_discriminator"
+
+    def _tag(self, key: str) -> str | None:
+        if key in self.known:
+            return key
+        return UNKNOWN_TAG if self.unknown is not None else None
+
+    def __call__(self, value: object) -> str | None:
+        if isinstance(value, str):
+            return self._tag(value)
+        if isinstance(value, Mapping):
+            keys = list(cast("Mapping[str, object]", value))
+            return self._tag(keys[0]) if len(keys) == 1 else None
+        for tag, cls in self.classes:
+            if isinstance(value, cls):
+                return tag
+        if self.unknown is not None and isinstance(value, self.unknown):
+            return UNKNOWN_TAG
+        return None
+
+{% endif %}
+{% if nested %}
+
+def nest(data: object, tag_key: str, inner_tag_key: str, field: str) -> object:
+    """Moves the properties beside the outer tag into the wrapper's `field`.
+
+    A nested union is written flat (`{"category": "text", "type": "insert"}`);
+    the wrapper model holds the inner union in `field`. Python keyword
+    arguments (`field` present, no inner tag) pass through unchanged.
+    """
+    if not isinstance(data, Mapping):
+        return data
+    items = cast("Mapping[str, object]", data)
+    if field in items and inner_tag_key not in items:
+        return items
+    out: dict[str, object] = {field: {k: v for k, v in items.items() if k != tag_key}}
+    if tag_key in items:
+        out[tag_key] = items[tag_key]
+    return out
+
+
+def flatten(dumped: object, field: str) -> dict[str, Any]:
+    """The inverse of `nest`: writes the properties of `field` beside the others."""
+    result = cast("dict[str, Any]", dumped)
+    inner = result.pop(field, None)
+    if isinstance(inner, dict):
+        result.update(cast("dict[str, Any]", inner))
+    return result
+
+{% endif %}
+{% if best_fit %}
+
+ObjectShape: TypeAlias = tuple[frozenset[str], frozenset[str] | None]
+"""A form of JSON object a member decodes: its required keys, and the keys it knows (`None`: every key)."""
+
+
+@dataclasses.dataclass(frozen=True)
+class Member:
+    """Marks a member of a `BestFit` union: its name in errors, and its object shapes."""
+
+    name: str
+    shapes: tuple[ObjectShape, ...]
+
+    def score(self, keys: frozenset[str]) -> int:
+        """The most `keys` that a shape with all its required keys knows."""
+        return max(
+            (
+                len(keys) if known is None else len(keys & known)
+                for required, known in self.shapes
+                if required <= keys
+            ),
+            default=0,
+        )
+
+
+_SKIPPED = ""
+
+
+def _skip(_value: object) -> object:
+    # No line errors, so the union only reports the members that were tried.
+    title = "skipped"
+    raise ValidationError.from_exception_data(title, [])
+
+
+def _serialize(value: object, handler: core_schema.SerializerFunctionWrapHandler) -> object:
+    return handler(value)
+
+
+class BestFit:
+    """Decodes an untagged union as the member that knows the most of the object's keys.
+
+    Every member (marked with `Member`) is scored before any is decoded, then
+    tried from the highest score to the lowest. pydantic's smart mode chooses
+    between equal scores: in order, lax mode would read the text `"1"` as an
+    integer. All members score 0 for a value that is not an object, such as a
+    model.
+
+    Discriminators pick the members, not validator functions: those turn JSON
+    input into Python objects, which strict mode rejects.
+    """
+
+    def __get_pydantic_core_schema__(
+        self, source: object, handler: GetCoreSchemaHandler
+    ) -> core_schema.CoreSchema:
+        types = get_args(source)
+        # A member that is annotated itself has its own metadata first.
+        members = [cast("Member", get_args(t)[-1]) for t in types]
+        schemas = [handler.generate_schema(t) for t in types]
+
+        def ranks(value: object) -> list[int]:
+            keys = (
+                frozenset(cast("Mapping[str, object]", value))
+                if isinstance(value, Mapping)
+                else frozenset[str]()
+            )
+            scores = [m.score(keys) for m in members]
+            order = sorted(set(scores), reverse=True)
+            return [order.index(s) for s in scores]
+
+        def gate(rank: int, index: int) -> core_schema.CoreSchema:
+            name = members[index].name
+
+            def choose(value: object) -> str:
+                return name if ranks(value)[index] == rank else _SKIPPED
+
+            return core_schema.tagged_union_schema(
+                {
+                    name: schemas[index],
+                    _SKIPPED: core_schema.no_info_plain_validator_function(_skip),
+                },
+                discriminator=choose,
+            )
+
+        def group(rank: int) -> core_schema.CoreSchema:
+            return core_schema.union_schema(
+                [(gate(rank, i), f"member{i + 1}") for i in range(len(members))]
+            )
+
+        return core_schema.union_schema(
+            [(group(rank), f"fit{rank + 1}") for rank in range(len(members))],
+            mode="left_to_right",
+            # The gates would also choose the serializer.
+            serialization=core_schema.wrap_serializer_function_ser_schema(
+                _serialize, schema=core_schema.union_schema(list(schemas))
+            ),
+        )
+
+    def __get_pydantic_json_schema__(
+        self, schema: core_schema.CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        """A plain `anyOf`: each gate is a `oneOf` of one member."""
+        json_schema = handler(schema)
+        options = cast("list[JsonSchemaValue]", json_schema.get("anyOf", []))
+        if options and all(list(o) == ["oneOf"] and len(o["oneOf"]) == 1 for o in options):
+            json_schema["anyOf"] = [o["oneOf"][0] for o in options]
+        return json_schema
+
+{% endif %}
+{% if pattern %}
+
+@functools.cache
+def _compile(pattern: str) -> re.Pattern[str] | None:
+    try:
+        return re.compile(pattern)
+    except re.error:
+        return None
+
+
+class Matches:
+    """Validator: the value contains a match of `pattern` (JSON Schema `pattern`).
+
+    The pattern is compiled with Python's `re` on first use; one that `re`
+    cannot compile is not enforced.
+    """
+
+    def __init__(self, pattern: str) -> None:
+        self.pattern = pattern
+
+    def __call__(self, value: str) -> str:
+        compiled = _compile(self.pattern)
+        if compiled is not None and compiled.search(value) is None:
+            msg = f"String should match pattern {self.pattern!r}"
+            raise ValueError(msg)
+        return value
+
+{% endif %}
+{% if unique %}
+
+def unique_items(values: list[Any]) -> list[Any]:
+    """Validator: no item occurs twice (JSON Schema `uniqueItems`)."""
+    for i, value in enumerate(values):
+        if value in values[:i]:
+            msg = "Items should be unique"
+            raise ValueError(msg)
+    return values
+
+{% endif %}
+{% if file %}
+
+@dataclasses.dataclass(frozen=True)
+class FileUpload:
+    """A file to send in a multipart body."""
+
+    content: bytes | IO[bytes]
+    file_name: str | None = None
+    content_type: str | None = None
+
+
+FileInput: TypeAlias = bytes | IO[bytes] | FileUpload
+"""What a file field of a form model accepts: bytes, an open binary file or a `FileUpload`."""
+
+
+def to_upload(file: FileInput) -> FileUpload:
+    """`file` as a `FileUpload`."""
+    return file if isinstance(file, FileUpload) else FileUpload(content=file)
+
+{% endif %}
+
+def to_text(value: object) -> str:
+    """The text form of a scalar or enum (query, path, header and form values).
+
+    Booleans are `true`/`false`, enums their value, date-times RFC 3339 (`Z`
+    for UTC).
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, enum.Enum):
+        return str(value.value)
+    if isinstance(value, datetime.datetime):
+        text = value.isoformat()
+        return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
+    return str(value)

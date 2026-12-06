@@ -1,0 +1,69 @@
+# Pass 5: inline schemas get deterministic names; collisions get a numeric
+# suffix (I-NAME-COLLISION).
+openapi: 3.1.0
+info: {title: hoisting, version: "1.0.0"}
+paths:
+  /orders:
+    post:
+      operationId: create_order
+      parameters:
+        - name: mode
+          in: query
+          schema: {type: string, enum: [fast, slow]}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lines:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      sku: {type: string}
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: {type: string}
+        default:
+          description: error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string}
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, closed]
+        address:
+          type: object
+          properties:
+            city: {type: string}
+        by_sku:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              qty: {type: integer}
+    OrderStatus:
+      description: Collides with Order.status hoisted as OrderStatus.
+      type: string
+      enum: [x]
+    Order_Status:
+      description: Two components whose names split to the same words.
+      type: string
+    CreateOrderRequest:
+      description: Collides with the operation's hoisted request body.
+      type: object

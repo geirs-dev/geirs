@@ -1,0 +1,21 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-PATH-PARAM-MISSING",
+      "severity": "error",
+      "message": "path template variable `{id}` has no matching `in: path` parameter",
+      "location": "#/paths/~1a~1{id}/get"
+    },
+    {
+      "code": "E-PATH-PARAM-MISSING",
+      "severity": "error",
+      "message": "path parameter `other` does not appear in the path template",
+      "location": "#/paths/~1a~1{id}/get/parameters/0"
+    }
+  ],
+  "ir": null
+}

@@ -1,0 +1,85 @@
+spec: tagged-union-allof-inheritance
+scenarios:
+  - name: list_pets_every_subtype
+    description: |
+      Every subtype decodes through the base union, including the nested
+      `Puppy`, the single-member `Lizard`, and an unknown tag (open union).
+    operation: list_pets
+    request:
+      method: GET
+      path: /pets
+    response:
+      status: 200
+      body:
+        json:
+          - {petType: cat, name: Tom, indoor: true}
+          - {petType: dog, name: Rex, bark: loud}
+          - {petType: Puppy, name: Bit, bark: quiet, ageWeeks: 8}
+          - {petType: Lizard, name: Liz}
+          - {petType: hamster, name: Ham, wheel: true}
+    expect:
+      ok:
+        json:
+          - {petType: cat, name: Tom, indoor: true}
+          - {petType: dog, name: Rex, bark: loud}
+          - {petType: Puppy, name: Bit, bark: quiet, ageWeeks: 8}
+          - {petType: Lizard, name: Liz}
+          - {petType: hamster, name: Ham, wheel: true}
+
+  - name: create_pet_cat
+    operation: create_pet
+    input:
+      body: {json: {petType: cat, name: Tom, indoor: true}}
+    request:
+      method: POST
+      path: /pets
+      body: {json: {petType: cat, name: Tom, indoor: true}}
+    response:
+      status: 201
+      body: {json: {petType: cat, name: Tom, indoor: true}}
+    expect: {ok: {json: {petType: cat, name: Tom, indoor: true}}}
+
+  - name: get_owner_nested_hierarchy
+    description: |
+      `best` is a `Dog`, itself a union: `Puppy` decodes through it. `ride`
+      is a concrete base: the `vehicle` tag is the base's own variant.
+    operation: get_owner
+    input:
+      params: {id: o1}
+    request:
+      method: GET
+      path: /owners/o1
+    response:
+      status: 200
+      body:
+        json:
+          pets: [{petType: cat, name: Tom}]
+          best: {petType: Puppy, name: Bit, bark: loud, ageWeeks: 3}
+          ride: {kind: vehicle, wheels: 4}
+    expect:
+      ok:
+        json:
+          pets: [{petType: cat, name: Tom}]
+          best: {petType: Puppy, name: Bit, bark: loud, ageWeeks: 3}
+          ride: {kind: vehicle, wheels: 4}
+
+  - name: get_owner_car
+    operation: get_owner
+    input:
+      params: {id: o2}
+    request:
+      method: GET
+      path: /owners/o2
+    response:
+      status: 200
+      body:
+        json:
+          pets: []
+          best: {petType: dog, name: Rex}
+          ride: {kind: car, wheels: 4, doors: 2}
+    expect:
+      ok:
+        json:
+          pets: []
+          best: {petType: dog, name: Rex}
+          ride: {kind: car, wheels: 4, doors: 2}

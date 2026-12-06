@@ -1,0 +1,287 @@
+{# geirs:template kotlinx-serialization/model_runtime.kt.jinja v2 min v2 #}
+{#- View: vis (`public ` or `internal `), ivis (`public ` or "": members
+    of an interface), package (Kotlin code), nullable,
+    date_time, uuid, base64, file_upload, json_decoder, json_encoder,
+    json_object, json_tag, best_fit (bools: which helpers the models use).
+    `defaultJson` and the text helpers are always emitted: callers and
+    transports use them. -#}
+// Helpers used by Models.kt. Only the parts the models use are present.
+{% if nullable %}
+
+@file:OptIn(ExperimentalSerializationApi::class)
+{% endif %}
+
+package {{ package }}
+
+{% if nullable or json_decoder %}
+import kotlinx.serialization.ExperimentalSerializationApi
+{% endif %}
+import kotlinx.serialization.KSerializer
+{% if nullable %}
+import kotlinx.serialization.Serializable
+{% endif %}
+{% if json_decoder or json_encoder or json_object or json_tag or best_fit %}
+import kotlinx.serialization.SerializationException
+{% endif %}
+{% if date_time or uuid or base64 or json_decoder %}
+import kotlinx.serialization.descriptors.PrimitiveKind
+{% endif %}
+{% if date_time or uuid or base64 %}
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+{% endif %}
+{% if nullable or date_time or uuid or base64 or json_decoder %}
+import kotlinx.serialization.descriptors.SerialDescriptor
+{% endif %}
+{% if json_decoder %}
+import kotlinx.serialization.descriptors.StructureKind
+{% endif %}
+{% if nullable or date_time or uuid or base64 or json_decoder %}
+import kotlinx.serialization.encoding.Decoder
+{% endif %}
+{% if nullable or date_time or uuid or base64 or json_encoder %}
+import kotlinx.serialization.encoding.Encoder
+{% endif %}
+import kotlinx.serialization.json.Json
+{% if json_decoder %}
+import kotlinx.serialization.json.JsonDecoder
+{% endif %}
+{% if json_decoder %}
+import kotlinx.serialization.json.JsonArray
+{% endif %}
+import kotlinx.serialization.json.JsonElement
+{% if json_encoder %}
+import kotlinx.serialization.json.JsonEncoder
+{% endif %}
+{% if json_decoder or json_object or json_tag or best_fit %}
+import kotlinx.serialization.json.JsonObject
+{% endif %}
+import kotlinx.serialization.json.JsonPrimitive
+{% if date_time %}
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+{% endif %}
+{% if base64 %}
+import java.util.Base64
+{% endif %}
+{% if uuid %}
+import java.util.UUID
+{% endif %}
+
+/**
+ * A `Json` for these models: lenient about nothing, it writes `null` for
+ * required nullable properties and never writes absent optional ones. The
+ * models do not depend on it (they ignore unknown properties and skip absent
+ * ones on their own), so any `Json` works.
+ */
+{{ vis }}val defaultJson: Json = Json {
+    ignoreUnknownKeys = true
+}
+
+/** The text form of a value (path, query and header parameters, form fields). */
+internal fun <T> encodeText(serializer: KSerializer<T>, value: T): String {
+    val element = defaultJson.encodeToJsonElement(serializer, value)
+    return if (element is JsonPrimitive && element.isString) element.content else element.toString()
+}
+
+/** Reads a value from its text form. */
+internal fun <T> decodeText(serializer: KSerializer<T>, text: String): T {
+    val element: JsonElement = try {
+        defaultJson.parseToJsonElement(text)
+    } catch (e: IllegalArgumentException) {
+        JsonPrimitive(text)
+    }
+    return try {
+        defaultJson.decodeFromJsonElement(serializer, element)
+    } catch (e: IllegalArgumentException) {
+        defaultJson.decodeFromJsonElement(serializer, JsonPrimitive(text))
+    }
+}
+{% if nullable %}
+
+/**
+ * An optional property that may also be `null`: absent ([Absent], not
+ * written), [Null] (written as `null`) or a [Value].
+ */
+@Serializable(with = NullableSerializer::class)
+{{ vis }}sealed interface Nullable<out T> {
+    /** The property is not in the object. */
+    {{ ivis }}data object Absent : Nullable<Nothing>
+
+    /** The property is `null`. */
+    {{ ivis }}data object Null : Nullable<Nothing>
+
+    /** The property has a value. */
+    {{ ivis }}data class Value<out T>({{ vis }}val value: T) : Nullable<T>
+
+    /** The value, or `null` when absent or `null`. */
+    {{ ivis }}fun valueOrNull(): T? = if (this is Value) value else null
+}
+
+/** The serializer of [Nullable]: `Absent` is the property's default and never written. */
+{{ vis }}class NullableSerializer<T>(private val value: KSerializer<T>) : KSerializer<Nullable<T>> {
+    override val descriptor: SerialDescriptor = value.descriptor
+
+    override fun deserialize(decoder: Decoder): Nullable<T> =
+        if (decoder.decodeNotNullMark()) {
+            Nullable.Value(value.deserialize(decoder))
+        } else {
+            decoder.decodeNull()
+            Nullable.Null
+        }
+
+    override fun serialize(encoder: Encoder, value: Nullable<T>) {
+        when (value) {
+            is Nullable.Value -> this.value.serialize(encoder, value.value)
+            Nullable.Null, Nullable.Absent -> encoder.encodeNull()
+        }
+    }
+}
+{% endif %}
+{% if date_time %}
+
+/** RFC 3339 date-times; the UTC offset is kept (`+02:00` comes back as `+02:00`). */
+{{ vis }}object OffsetDateTimeSerializer : KSerializer<OffsetDateTime> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("{{ package | replace("`", "") }}.OffsetDateTime", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): OffsetDateTime = OffsetDateTime.parse(decoder.decodeString())
+
+    override fun serialize(encoder: Encoder, value: OffsetDateTime) {
+        encoder.encodeString(value.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
+    }
+}
+{% endif %}
+{% if uuid %}
+
+/** UUIDs, written in lower case. */
+{{ vis }}object UuidSerializer : KSerializer<UUID> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("{{ package | replace("`", "") }}.UUID", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): UUID = UUID.fromString(decoder.decodeString())
+
+    override fun serialize(encoder: Encoder, value: UUID) {
+        encoder.encodeString(value.toString())
+    }
+}
+{% endif %}
+{% if base64 %}
+
+/** Bytes inside JSON, as standard base64 text. */
+{{ vis }}object Base64Serializer : KSerializer<ByteArray> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("{{ package | replace("`", "") }}.Base64", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): ByteArray = Base64.getDecoder().decode(decoder.decodeString())
+
+    override fun serialize(encoder: Encoder, value: ByteArray) {
+        encoder.encodeString(Base64.getEncoder().encodeToString(value))
+    }
+}
+{% endif %}
+{% if file_upload %}
+
+/** A file sent in a form body. */
+{{ vis }}class FileUpload(
+    {{ vis }}val bytes: ByteArray,
+    {{ vis }}val filename: String? = null,
+    {{ vis }}val contentType: String? = null,
+) {
+    override fun equals(other: Any?): Boolean =
+        other is FileUpload &&
+            bytes.contentEquals(other.bytes) &&
+            filename == other.filename &&
+            contentType == other.contentType
+
+    override fun hashCode(): Int = (bytes.contentHashCode() * 31 + filename.hashCode()) * 31 + contentType.hashCode()
+
+    override fun toString(): String = "FileUpload(${bytes.size} bytes, filename=$filename, contentType=$contentType)"
+}
+{% endif %}
+{% if json_decoder %}
+
+internal fun jsonDecoder(decoder: Decoder, type: String): JsonDecoder =
+    decoder as? JsonDecoder ?: throw SerializationException("$type can only be decoded from JSON")
+
+// kotlinx reads the string "1" as the number 1, so a union would take it for
+// a number variant; this decodes only after rejecting such strings.
+internal fun <T> JsonDecoder.decodeStrict(serializer: KSerializer<T>, element: JsonElement): T {
+    rejectQuotedNumbers(serializer.descriptor, element)
+    return json.decodeFromJsonElement(serializer, element)
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+private fun rejectQuotedNumbers(descriptor: SerialDescriptor, element: JsonElement) {
+    val kind = descriptor.kind
+    when {
+        descriptor.isInline -> rejectQuotedNumbers(descriptor.getElementDescriptor(0), element)
+        kind is PrimitiveKind -> {
+            if (kind != PrimitiveKind.STRING && kind != PrimitiveKind.CHAR && element is JsonPrimitive && element.isString) {
+                throw SerializationException("expected a number or boolean for ${descriptor.serialName}, got a string")
+            }
+        }
+        kind == StructureKind.CLASS && element is JsonObject -> for (i in 0 until descriptor.elementsCount) {
+            val member = element[descriptor.getElementName(i)]
+            if (member != null) rejectQuotedNumbers(descriptor.getElementDescriptor(i), member)
+        }
+        kind == StructureKind.LIST && element is JsonArray -> element.forEach {
+            rejectQuotedNumbers(descriptor.getElementDescriptor(0), it)
+        }
+        kind == StructureKind.MAP && element is JsonObject -> element.values.forEach {
+            rejectQuotedNumbers(descriptor.getElementDescriptor(1), it)
+        }
+    }
+}
+{% endif %}
+{% if json_encoder %}
+
+internal fun jsonEncoder(encoder: Encoder, type: String): JsonEncoder =
+    encoder as? JsonEncoder ?: throw SerializationException("$type can only be encoded to JSON")
+{% endif %}
+{% if json_object %}
+
+internal fun jsonObject(element: JsonElement, type: String): JsonObject =
+    element as? JsonObject ?: throw SerializationException("expected a JSON object for $type")
+{% endif %}
+{% if json_tag %}
+
+internal fun jsonTag(obj: JsonObject, key: String, type: String): String {
+    val tag = obj[key]
+    if (tag is JsonPrimitive && tag.isString) {
+        return tag.content
+    }
+    throw SerializationException("missing or non-string tag \"$key\" for $type")
+}
+{% endif %}
+{% if best_fit %}
+
+/** The keys of one form of JSON object a variant decodes: it needs `required`, it knows `known` (`null`: every key). */
+internal class BestFitShape(val required: Set<String>, val known: Set<String>?)
+
+/** A variant of an untagged union: the forms of object it decodes, and how to decode it. */
+internal class BestFitAttempt<T>(val shapes: List<BestFitShape>, val decode: () -> T)
+
+/**
+ * Scores every attempt before decoding any: the most of the object's keys a
+ * shape it matches knows. Then decodes from the highest score down, equal
+ * ones in order, and returns the first that decodes.
+ */
+internal fun <T> decodeBestFit(element: JsonElement, type: String, attempts: List<BestFitAttempt<T>>): T {
+    val obj = element as? JsonObject
+    val scores = attempts.map { attempt ->
+        obj?.let { o ->
+            attempt.shapes
+                .filter { shape -> shape.required.all { it in o } }
+                .maxOfOrNull { shape -> shape.known?.let { known -> o.keys.count { it in known } } ?: o.size }
+        } ?: 0
+    }
+    for (index in attempts.indices.sortedByDescending { scores[it] }) {
+        try {
+            return attempts[index].decode()
+        } catch (e: IllegalArgumentException) {
+            // not this variant: try the next one
+        }
+    }
+    throw SerializationException("no variant of $type matches the value")
+}
+{% endif %}

@@ -1,0 +1,123 @@
+# allOf-based polymorphism: a `discriminator` without `oneOf`/`anyOf`. The
+# base becomes a union of the components that extend it with `allOf`; the
+# subtypes stay plain structs. Dog is an intermediate node with its own
+# discriminator; Vehicle is a concrete base (its mapping names itself).
+openapi: 3.0.3
+info: {title: tagged-union-allof-inheritance, version: "1.0.0"}
+paths:
+  /pets:
+    get:
+      operationId: list_pets
+      responses:
+        "200":
+          description: all pets
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Pet"}
+    post:
+      operationId: create_pet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Pet"}
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pet"}
+  /owners/{id}:
+    get:
+      operationId: get_owner
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: the owner
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Owner"}
+components:
+  schemas:
+    Pet:
+      x-geirs-open: true
+      type: object
+      required: [petType, name]
+      properties:
+        petType: {type: string}
+        name: {type: string}
+      discriminator:
+        propertyName: petType
+        mapping:
+          cat: Cat
+          dog: "#/components/schemas/Dog"
+    Cat:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            indoor: {type: boolean}
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            bark: {type: string, enum: [loud, quiet]}
+      discriminator:
+        propertyName: petType
+    Puppy:
+      allOf:
+        - $ref: "#/components/schemas/Dog"
+        - type: object
+          properties:
+            ageWeeks: {type: integer}
+    Lizard:
+      description: A single-member subtype, a struct and not an alias of Pet.
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+    Vehicle:
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+        wheels: {type: integer}
+      discriminator:
+        propertyName: kind
+        mapping:
+          vehicle: Vehicle
+          car: Car
+    Car:
+      allOf:
+        - $ref: "#/components/schemas/Vehicle"
+        - type: object
+          properties:
+            doors: {type: integer}
+    Shape:
+      description: Opted out with x-geirs-inherit, so a plain struct and not a union.
+      type: object
+      required: [kind]
+      x-geirs-inherit: false
+      properties:
+        kind: {type: string}
+      discriminator:
+        propertyName: kind
+    Circle:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+        - type: object
+          properties:
+            radius: {type: number}
+    Owner:
+      type: object
+      required: [pets]
+      properties:
+        outline: {$ref: "#/components/schemas/Shape"}
+        circle: {$ref: "#/components/schemas/Circle"}
+        pets:
+          type: array
+          items: {$ref: "#/components/schemas/Pet"}
+        best: {$ref: "#/components/schemas/Dog"}
+        ride: {$ref: "#/components/schemas/Vehicle"}

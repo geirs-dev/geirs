@@ -1,0 +1,11 @@
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: {$ref: "#/components/schemas/ErrorCode"}
+        message: {type: string}
+    ErrorCode:
+      type: string
+      enum: [not_found, invalid]

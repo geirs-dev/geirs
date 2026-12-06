@@ -1,0 +1,27 @@
+{# geirs:template aiohttp/operation.py.jinja v2 #}
+{#- View: decorators (expressions after `@`), name, args (parameters after `self`, without
+    commas), ret (return type), doc (docstring lines, not indented), body (statements building
+    `request`, indented relative to the method body), handler (`_result` or `_response`), ok,
+    errors (dict literals: status -> decoder), stream (statements instead of the final
+    `return`, indented relative to the method body; empty for a plain call). Always `async`. -#}
+{% for d in decorators %}
+    @{{ d }}
+{% endfor %}
+    async def {{ name }}(self{% for a in args %}, {{ a }}{% endfor %}) -> {{ ret }}:
+{% for line in doc %}
+{% if line %}
+        {{ line }}
+{% else %}
+
+{% endif %}
+{% endfor %}
+{% for line in body %}
+        {{ line }}
+{% endfor %}
+{% if stream %}
+{% for line in stream %}
+        {{ line }}
+{% endfor %}
+{% else %}
+        return {{ handler }}(await self._send(request, request_options), {{ ok }}, {{ errors }})
+{% endif %}

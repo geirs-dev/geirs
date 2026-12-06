@@ -1,0 +1,156 @@
+{# geirs:template zod/runtime/zod.ts.jinja v2 min v2 #}
+{#- View: files (`src/runtime/files.ts` exists). -#}
+// Helpers of the generated Zod schemas.
+
+import * as z from "zod";
+{% if files %}
+import type { FileUpload } from "./files.js";
+{% endif %}
+import {
+  type ObjectShape,
+  ValidationError,
+  type ValidationIssue,
+  bestFitOrder,
+  isUnique,
+  issuePath,
+} from "./validation.js";
+
+/** RFC 3339 date-times with an offset (what the decoders accept). */
+export const DATE_TIME = /^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
+
+/** `schema` with `checks` (`schema.check(…checks)`, written as one call). */
+export function checked<T extends z.ZodType>(
+  schema: T,
+  ...checks: z.core.$ZodCheck<z.output<T>>[]
+): T {
+  return schema.check(...checks);
+}
+
+/**
+ * The regular expression of a `pattern` (ECMA-262; Unicode mode when it
+ * compiles there). One JavaScript cannot compile checks nothing.
+ */
+export function pattern(source: string): RegExp {
+  try {
+    return new RegExp(source, "u");
+  } catch {
+    try {
+      return new RegExp(source);
+    } catch {
+      return /(?:)/;
+    }
+  }
+}
+
+interface BestFitDef extends z.core.$ZodUnionDef {
+  shapes: readonly (readonly ObjectShape[])[];
+}
+
+interface BestFitUnion extends z.ZodUnion {
+  _zod: z.core.$ZodUnionInternals & { def: BestFitDef };
+}
+
+// A class, like Zod's own kinds of union: `refine`, `meta` and the other
+// methods that clone a schema build it again from its class and `def`.
+const BestFitUnion: z.core.$constructor<BestFitUnion, BestFitDef> =
+  /* @__PURE__ */ z.core.$constructor<BestFitUnion, BestFitDef>("BestFitUnion", (inst, def) => {
+    // TypeScript only calls an assertion through a name with a declared type.
+    const base: z.core.$constructor<z.ZodUnion> = z.ZodUnion;
+    base.init(inst, def);
+    inst._zod.parse = (payload, ctx) => {
+      const options = bestFitOrder(payload.value, def.shapes).flatMap(
+        (index) => def.options[index] ?? [],
+      );
+      const { error } = def;
+      const union = new z.core.$ZodUnion({ type: "union", options, ...(error && { error }) });
+      return union._zod.parse(payload, ctx);
+    };
+  });
+
+/**
+ * `z.union(options)` that returns the option that accepts the value and
+ * knows the most of its keys, the first of equal ones (`z.union` returns the
+ * first that accepts it, without the keys it does not know). `shapes` holds
+ * the object shapes of each option.
+ */
+export function bestFit<const T extends readonly z.core.SomeType[]>(
+  options: T,
+  shapes: readonly (readonly ObjectShape[])[],
+): z.ZodUnion<T> {
+  const def = { type: "union", options, shapes } as unknown as BestFitDef;
+  return new BestFitUnion(def) as unknown as z.ZodUnion<T>;
+}
+
+/** `uniqueItems`: no two items are equal as JSON. */
+export function uniqueItems(): z.core.$ZodCheck<readonly unknown[]> {
+  return z.refine((value: readonly unknown[]) => isUnique(value), "Expected unique items");
+}
+
+/** `minProperties`. */
+export function minProperties(n: number): z.core.$ZodCheck<object> {
+  return z.refine(
+    (value: object) => Object.keys(value).length >= n,
+    `Expected at least ${String(n)} properties`,
+  );
+}
+
+/** `maxProperties`. */
+export function maxProperties(n: number): z.core.$ZodCheck<object> {
+  return z.refine(
+    (value: object) => Object.keys(value).length <= n,
+    `Expected at most ${String(n)} properties`,
+  );
+}
+{% if files %}
+
+/** A file part of a form model (a `Blob`, bytes, or a named file). */
+export function isFileUpload(value: unknown): value is FileUpload {
+  if (value instanceof Blob || value instanceof Uint8Array) {
+    return true;
+  }
+  if (typeof value !== "object" || value === null || !("data" in value)) {
+    return false;
+  }
+  return value.data instanceof Blob || value.data instanceof Uint8Array;
+}
+{% endif %}
+
+/**
+ * Checks `value` against `schema`: throws a `ValidationError` listing what
+ * is wrong (the generated client calls it on request bodies when the target
+ * has `validation = "on"`).
+ */
+export function validateBody<T>(schema: z.ZodType<T>, value: T): void {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    throw new ValidationError(issues(result.error.issues, []));
+  }
+}
+
+/** The issues with full paths; a union reports its branch that got furthest. */
+function issues(
+  list: readonly z.core.$ZodIssue[],
+  base: readonly PropertyKey[],
+): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  for (const issue of list) {
+    const at = [...base, ...issue.path];
+    if (issue.code === "invalid_union" && issue.errors.length > 0) {
+      let best: readonly z.core.$ZodIssue[] = [];
+      let depth = -1;
+      for (const branch of issue.errors) {
+        const d = Math.max(...branch.map((i) => i.path.length));
+        if (d > depth) {
+          depth = d;
+          best = branch;
+        }
+      }
+      if (depth > 0) {
+        out.push(...issues(best, at));
+        continue;
+      }
+    }
+    out.push({ path: issuePath(at), message: issue.message });
+  }
+  return out;
+}

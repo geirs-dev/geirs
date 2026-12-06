@@ -1,0 +1,56 @@
+# Defaults and examples are kept verbatim (examples seed round-trip tests).
+openapi: 3.0.3
+info: {title: defaults-and-examples, version: "1.0.0", description: Docs everywhere.}
+servers:
+  - url: "https://{region}.example.com/v1"
+    description: Production
+    variables:
+      region: {default: eu, enum: [eu, us]}
+tags:
+  - {name: things, description: Thing endpoints.}
+paths:
+  /things:
+    post:
+      operationId: create_thing
+      summary: Create a thing
+      description: Long description.
+      tags: [things]
+      deprecated: true
+      requestBody:
+        required: true
+        description: The thing.
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Thing"}
+            examples:
+              basic: {summary: A basic thing, value: {name: box, size: 3}}
+              external: {externalValue: "https://example.com/thing.json"}
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Thing"}
+              example: {name: box, size: 3, tags: [a]}
+components:
+  schemas:
+    Thing:
+      title: A thing
+      description: Something with defaults.
+      type: object
+      required: [name]
+      example: {name: crate, size: 10}
+      properties:
+        name: {type: string, example: box}
+        size: {type: integer, format: int32, default: 1}
+        tags:
+          type: array
+          items: {type: string}
+          default: []
+        note:
+          type: string
+          nullable: true
+          default: null
+          deprecated: true
+        secret: {type: string, writeOnly: true}
+        version: {type: integer, readOnly: true}

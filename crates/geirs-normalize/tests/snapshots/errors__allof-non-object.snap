@@ -1,0 +1,15 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-ALLOF-NON-OBJECT",
+      "severity": "error",
+      "message": "`allOf` members must be object schemas to be merged",
+      "location": "#/components/schemas/B/allOf/0"
+    }
+  ],
+  "ir": null
+}

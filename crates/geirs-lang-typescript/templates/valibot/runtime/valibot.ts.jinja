@@ -1,0 +1,125 @@
+{# geirs:template valibot/runtime/valibot.ts.jinja v2 min v2 #}
+{#- View: files (`src/runtime/files.ts` exists). -#}
+// Helpers of the generated Valibot schemas.
+
+import * as v from "valibot";
+{% if files %}
+import type { FileUpload } from "./files.js";
+{% endif %}
+import {
+  type ObjectShape,
+  ValidationError,
+  type ValidationIssue,
+  bestFitOrder,
+  isUnique,
+  issuePath,
+} from "./validation.js";
+
+/** RFC 3339 date-times with an offset (what the decoders accept). */
+export const DATE_TIME = /^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/;
+
+/**
+ * The regular expression of a `pattern` (ECMA-262; Unicode mode when it
+ * compiles there). One JavaScript cannot compile checks nothing.
+ */
+export function pattern(source: string): RegExp {
+  try {
+    return new RegExp(source, "u");
+  } catch {
+    try {
+      return new RegExp(source);
+    } catch {
+      return /(?:)/;
+    }
+  }
+}
+
+/** Accepts any value (the schema of a `[targets.types]` override). */
+export function isAny(): boolean {
+  return true;
+}
+
+/**
+ * `v.union(options)` that returns the option that accepts the value and
+ * knows the most of its keys, the first of equal ones (`v.union` returns the
+ * first that accepts it, without the keys it does not know). `shapes` holds
+ * the object shapes of each option.
+ */
+export function bestFit<const T extends v.UnionOptions>(
+  options: T,
+  shapes: readonly (readonly ObjectShape[])[],
+): v.UnionSchema<T, undefined> {
+  const schema = v.union(options);
+  const run = schema["~run"];
+  // Assigned, not spread: `~standard` runs this very object.
+  return Object.assign(schema, {
+    "~run": (dataset: v.UnknownDataset, config: v.Config<v.BaseIssue<unknown>>) => {
+      const ranked = bestFitOrder(dataset.value, shapes).flatMap((index) => options[index] ?? []);
+      return run.call({ ...schema, options: ranked }, dataset, config);
+    },
+  });
+}
+
+/** `uniqueItems`: no two items are equal as JSON. */
+export function uniqueItems<T extends readonly unknown[]>(): v.CheckAction<T, string> {
+  return v.check((value: T) => isUnique(value), "Expected unique items");
+}
+
+/** `minProperties`. */
+export function minProperties<T extends object>(n: number): v.CheckAction<T, string> {
+  return v.check(
+    (value: T) => Object.keys(value).length >= n,
+    `Expected at least ${String(n)} properties`,
+  );
+}
+
+/** `maxProperties`. */
+export function maxProperties<T extends object>(n: number): v.CheckAction<T, string> {
+  return v.check(
+    (value: T) => Object.keys(value).length <= n,
+    `Expected at most ${String(n)} properties`,
+  );
+}
+{% if files %}
+
+/** A file part of a form model (a `Blob`, bytes, or a named file). */
+export function isFileUpload(value: unknown): value is FileUpload {
+  if (value instanceof Blob || value instanceof Uint8Array) {
+    return true;
+  }
+  if (typeof value !== "object" || value === null || !("data" in value)) {
+    return false;
+  }
+  return value.data instanceof Blob || value.data instanceof Uint8Array;
+}
+{% endif %}
+
+/**
+ * Checks `value` against `schema`: throws a `ValidationError` listing what
+ * is wrong (the generated client calls it on request bodies when the target
+ * has `validation = "on"`).
+ */
+export function validateBody<T>(schema: v.GenericSchema<T>, value: T): void {
+  const result = v.safeParse(schema, value);
+  if (!result.success) {
+    throw new ValidationError(issues(result.issues));
+  }
+}
+
+/** The issues with full paths; a union reports its option that got furthest. */
+function issues(list: readonly v.BaseIssue<unknown>[]): ValidationIssue[] {
+  const out: ValidationIssue[] = [];
+  for (const issue of list) {
+    const nested = issue.type === "union" ? (issue.issues ?? []) : [];
+    if (nested.length > 0) {
+      const depth = (i: v.BaseIssue<unknown>) => i.path?.length ?? 0;
+      const deepest = Math.max(...nested.map(depth));
+      if (deepest > depth(issue)) {
+        out.push(...issues(nested.filter((i) => depth(i) === deepest)));
+        continue;
+      }
+    }
+    out.push({ path: issuePath((issue.path ?? []).map((p) => p.key)), message: issue.message });
+  }
+  return out;
+}

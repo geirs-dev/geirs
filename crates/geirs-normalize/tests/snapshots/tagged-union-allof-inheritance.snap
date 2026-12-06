@@ -1,0 +1,1403 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-UNION-INHERITED",
+      "severity": "info",
+      "message": "`Pet` has a `discriminator` but no `oneOf`/`anyOf`; its variants are the component schemas that extend it: `Cat`, `Dog`, `Puppy`, `Lizard`",
+      "location": "#/components/schemas/Pet"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Cat` declares the tag property `petType`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Cat/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Cat` is already taken by `Cat`; using `CatPayload`",
+      "location": "#/components/schemas/Cat"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Dog` declares the tag property `petType`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Dog/allOf/0"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Puppy` declares the tag property `petType`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Puppy/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Puppy` is already taken by `Puppy`; using `PuppyPayload`",
+      "location": "#/components/schemas/Puppy"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Lizard` declares the tag property `petType`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Lizard/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Lizard` is already taken by `Lizard`; using `LizardPayload`",
+      "location": "#/components/schemas/Lizard"
+    },
+    {
+      "code": "I-UNION-INHERITED",
+      "severity": "info",
+      "message": "`Dog` has a `discriminator` but no `oneOf`/`anyOf`; its variants are the component schemas that extend it: `Dog`, `Puppy`",
+      "location": "#/components/schemas/Dog"
+    },
+    {
+      "code": "I-UNION-INHERITED",
+      "severity": "info",
+      "message": "`Vehicle` has a `discriminator` but no `oneOf`/`anyOf`; its variants are the component schemas that extend it: `Vehicle`, `Car`",
+      "location": "#/components/schemas/Vehicle"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Vehicle` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Vehicle/discriminator/mapping/vehicle"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Car` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Car/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Car` is already taken by `Car`; using `CarPayload`",
+      "location": "#/components/schemas/Car"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "tagged-union-allof-inheritance",
+      "version": "1.0.0",
+      "openapi_version": "3.0.3"
+    },
+    "types": {
+      "Pet": {
+        "name": {
+          "original": "Pet",
+          "words": [
+            "pet"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pet",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "petType"
+        },
+        "variants": [
+          {
+            "tag_value": "cat",
+            "name": {
+              "original": "cat",
+              "words": [
+                "cat"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "CatPayload"
+            }
+          },
+          {
+            "tag_value": "dog",
+            "name": {
+              "original": "dog",
+              "words": [
+                "dog"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "PetDog"
+            }
+          },
+          {
+            "tag_value": "Puppy",
+            "name": {
+              "original": "Puppy",
+              "words": [
+                "puppy"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "PuppyPayload"
+            }
+          },
+          {
+            "tag_value": "Lizard",
+            "name": {
+              "original": "Lizard",
+              "words": [
+                "lizard"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "LizardPayload"
+            }
+          }
+        ],
+        "open": true
+      },
+      "Cat": {
+        "name": {
+          "original": "Cat",
+          "words": [
+            "cat"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Cat",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "petType",
+            "name": {
+              "original": "petType",
+              "words": [
+                "pet",
+                "type"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "cat",
+            "source": "#/components/schemas/Pet/properties/petType"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "indoor",
+            "name": {
+              "original": "indoor",
+              "words": [
+                "indoor"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Cat/allOf/1/properties/indoor"
+          }
+        ]
+      },
+      "Dog": {
+        "name": {
+          "original": "Dog",
+          "words": [
+            "dog"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Dog",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "petType"
+        },
+        "variants": [
+          {
+            "tag_value": "dog",
+            "name": {
+              "original": "dog",
+              "words": [
+                "dog"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "DogDog"
+            }
+          },
+          {
+            "tag_value": "Puppy",
+            "name": {
+              "original": "Puppy",
+              "words": [
+                "puppy"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "PuppyPayload"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Puppy": {
+        "name": {
+          "original": "Puppy",
+          "words": [
+            "puppy"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Puppy",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "petType",
+            "name": {
+              "original": "petType",
+              "words": [
+                "pet",
+                "type"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "Puppy",
+            "source": "#/components/schemas/Pet/properties/petType"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "bark",
+            "name": {
+              "original": "bark",
+              "words": [
+                "bark"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PetDogBark"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dog/allOf/1/properties/bark"
+          },
+          {
+            "wire_name": "ageWeeks",
+            "name": {
+              "original": "ageWeeks",
+              "words": [
+                "age",
+                "weeks"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Puppy/allOf/1/properties/ageWeeks"
+          }
+        ]
+      },
+      "Lizard": {
+        "name": {
+          "original": "Lizard",
+          "words": [
+            "lizard"
+          ]
+        },
+        "doc": {
+          "description": "A single-member subtype, a struct and not an alias of Pet."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Lizard",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "petType",
+            "name": {
+              "original": "petType",
+              "words": [
+                "pet",
+                "type"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "Lizard",
+            "source": "#/components/schemas/Pet/properties/petType"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          }
+        ]
+      },
+      "Vehicle": {
+        "name": {
+          "original": "Vehicle",
+          "words": [
+            "vehicle"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Vehicle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "kind"
+        },
+        "variants": [
+          {
+            "tag_value": "vehicle",
+            "name": {
+              "original": "vehicle",
+              "words": [
+                "vehicle"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "VehicleVehicle"
+            }
+          },
+          {
+            "tag_value": "car",
+            "name": {
+              "original": "car",
+              "words": [
+                "car"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "CarPayload"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Car": {
+        "name": {
+          "original": "Car",
+          "words": [
+            "car"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Car",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "car",
+            "source": "#/components/schemas/Vehicle/properties/kind"
+          },
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          },
+          {
+            "wire_name": "doors",
+            "name": {
+              "original": "doors",
+              "words": [
+                "doors"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Car/allOf/1/properties/doors"
+          }
+        ]
+      },
+      "Shape": {
+        "name": {
+          "original": "Shape",
+          "words": [
+            "shape"
+          ]
+        },
+        "doc": {
+          "description": "Opted out with x-geirs-inherit, so a plain struct and not a union."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shape",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/properties/kind"
+          }
+        ]
+      },
+      "Circle": {
+        "name": {
+          "original": "Circle",
+          "words": [
+            "circle"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Circle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/properties/kind"
+          },
+          {
+            "wire_name": "radius",
+            "name": {
+              "original": "radius",
+              "words": [
+                "radius"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Circle/allOf/1/properties/radius"
+          }
+        ]
+      },
+      "Owner": {
+        "name": {
+          "original": "Owner",
+          "words": [
+            "owner"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Owner",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "outline",
+            "name": {
+              "original": "outline",
+              "words": [
+                "outline"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Shape"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Owner/properties/outline"
+          },
+          {
+            "wire_name": "circle",
+            "name": {
+              "original": "circle",
+              "words": [
+                "circle"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Circle"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Owner/properties/circle"
+          },
+          {
+            "wire_name": "pets",
+            "name": {
+              "original": "pets",
+              "words": [
+                "pets"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Pet"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Owner/properties/pets"
+          },
+          {
+            "wire_name": "best",
+            "name": {
+              "original": "best",
+              "words": [
+                "best"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Dog"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Owner/properties/best"
+          },
+          {
+            "wire_name": "ride",
+            "name": {
+              "original": "ride",
+              "words": [
+                "ride"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Vehicle"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Owner/properties/ride"
+          }
+        ]
+      },
+      "CatPayload": {
+        "name": {
+          "original": "CatPayload",
+          "words": [
+            "cat",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Cat",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "indoor",
+            "name": {
+              "original": "indoor",
+              "words": [
+                "indoor"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Cat/allOf/1/properties/indoor"
+          }
+        ]
+      },
+      "PetDogBark": {
+        "name": {
+          "original": "PetDogBark",
+          "words": [
+            "pet",
+            "dog",
+            "bark"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Dog/allOf/1/properties/bark",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "loud",
+            "name": {
+              "original": "loud",
+              "words": [
+                "loud"
+              ]
+            }
+          },
+          {
+            "value": "quiet",
+            "name": {
+              "original": "quiet",
+              "words": [
+                "quiet"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "PetDog": {
+        "name": {
+          "original": "PetDog",
+          "words": [
+            "pet",
+            "dog"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Dog/allOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "bark",
+            "name": {
+              "original": "bark",
+              "words": [
+                "bark"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PetDogBark"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dog/allOf/1/properties/bark"
+          }
+        ]
+      },
+      "PuppyPayload": {
+        "name": {
+          "original": "PuppyPayload",
+          "words": [
+            "puppy",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Puppy",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "bark",
+            "name": {
+              "original": "bark",
+              "words": [
+                "bark"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PetDogBark"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dog/allOf/1/properties/bark"
+          },
+          {
+            "wire_name": "ageWeeks",
+            "name": {
+              "original": "ageWeeks",
+              "words": [
+                "age",
+                "weeks"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Puppy/allOf/1/properties/ageWeeks"
+          }
+        ]
+      },
+      "LizardPayload": {
+        "name": {
+          "original": "LizardPayload",
+          "words": [
+            "lizard",
+            "payload"
+          ]
+        },
+        "doc": {
+          "description": "A single-member subtype, a struct and not an alias of Pet."
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Lizard",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          }
+        ]
+      },
+      "DogDog": {
+        "name": {
+          "original": "DogDog",
+          "words": [
+            "dog",
+            "dog"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Dog/allOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          },
+          {
+            "wire_name": "bark",
+            "name": {
+              "original": "bark",
+              "words": [
+                "bark"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PetDogBark"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dog/allOf/1/properties/bark"
+          }
+        ]
+      },
+      "VehicleVehicle": {
+        "name": {
+          "original": "VehicleVehicle",
+          "words": [
+            "vehicle",
+            "vehicle"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Vehicle/discriminator/mapping/vehicle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          }
+        ]
+      },
+      "CarPayload": {
+        "name": {
+          "original": "CarPayload",
+          "words": [
+            "car",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Car",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          },
+          {
+            "wire_name": "doors",
+            "name": {
+              "original": "doors",
+              "words": [
+                "doors"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Car/allOf/1/properties/doors"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "list_pets",
+        "name": {
+          "original": "list_pets",
+          "words": [
+            "list",
+            "pets"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/pets",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "named",
+                      "id": "Pet"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "all pets"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets/get"
+      },
+      {
+        "id": "create_pet",
+        "name": {
+          "original": "create_pet",
+          "words": [
+            "create",
+            "pet"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/pets",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "Pet"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Pet"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "created"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets/post"
+      },
+      {
+        "id": "get_owner",
+        "name": {
+          "original": "get_owner",
+          "words": [
+            "get",
+            "owner"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/owners/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/owners/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1owners~1{id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Owner"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the owner"
+            }
+          }
+        ],
+        "source": "#/paths/~1owners~1{id}/get"
+      }
+    ],
+    "unreached_components": [
+      "Cat",
+      "Puppy",
+      "Lizard",
+      "Car"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1pets/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 3,
+      "sources": [
+        "#/paths/~1owners~1{id}/get",
+        "#/paths/~1pets/get",
+        "#/paths/~1pets/post"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1owners~1{id}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Dog/allOf/1/properties/bark"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Dog",
+        "#/components/schemas/Pet",
+        "#/components/schemas/Vehicle"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 7,
+      "sources": [
+        "#/components/schemas/Car/allOf/1/properties/doors",
+        "#/components/schemas/Puppy/allOf/1/properties/ageWeeks",
+        "#/components/schemas/Vehicle/properties/wheels"
+      ]
+    }
+  ]
+}

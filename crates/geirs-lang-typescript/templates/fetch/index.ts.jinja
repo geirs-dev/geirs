@@ -1,0 +1,10 @@
+{# geirs:template fetch/index.ts.jinja v1 #}
+{#- View: modules (the `./<operation>.js` specifier of every operation module, in order). -#}
+// Every operation. Side-effect free: a bundler keeps only the operations a
+// program imports, but `<package>/operations/<name>` needs no tree shaking.
+{% for m in modules %}
+export * from "{{ m }}";
+{% endfor %}
+{% if not modules %}
+export {};
+{% endif %}

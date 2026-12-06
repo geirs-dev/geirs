@@ -1,0 +1,5 @@
+type: object
+required: [kind, side]
+properties:
+  kind: {type: string}
+  side: {type: number}

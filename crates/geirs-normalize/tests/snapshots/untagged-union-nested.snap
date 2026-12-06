@@ -1,0 +1,861 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Outer",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Inner",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Tree",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Nul",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/NulOther",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Inner`, all required properties of `Short` are properties of `Long`, so a value of `Long` may also decode as `Short`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Inner",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Tree`, all required properties of `SmallTree` are properties of `BigTree`, so a value of `BigTree` may also decode as `SmallTree`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Tree",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Nul`, all required properties of `NulSmall` are properties of `NulBig`, so a value of `NulBig` may also decode as `NulSmall`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Nul",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "untagged-union-nested",
+      "version": "1",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Outer": {
+        "name": {
+          "original": "Outer",
+          "words": [
+            "outer"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Outer",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Pair",
+              "words": [
+                "pair"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Pair"
+            }
+          },
+          {
+            "name": {
+              "original": "Inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            }
+          }
+        ]
+      },
+      "Inner": {
+        "name": {
+          "original": "Inner",
+          "words": [
+            "inner"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Inner",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Short",
+              "words": [
+                "short"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Short"
+            }
+          },
+          {
+            "name": {
+              "original": "Long",
+              "words": [
+                "long"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Long"
+            }
+          }
+        ]
+      },
+      "Pair": {
+        "name": {
+          "original": "Pair",
+          "words": [
+            "pair"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pair",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "t",
+            "name": {
+              "original": "t",
+              "words": [
+                "t"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pair/properties/t"
+          },
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pair/properties/x"
+          }
+        ]
+      },
+      "Short": {
+        "name": {
+          "original": "Short",
+          "words": [
+            "short"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Short",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "t",
+            "name": {
+              "original": "t",
+              "words": [
+                "t"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Short/properties/t"
+          }
+        ]
+      },
+      "Long": {
+        "name": {
+          "original": "Long",
+          "words": [
+            "long"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Long",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "t",
+            "name": {
+              "original": "t",
+              "words": [
+                "t"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Long/properties/t"
+          },
+          {
+            "wire_name": "z",
+            "name": {
+              "original": "z",
+              "words": [
+                "z"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Long/properties/z"
+          },
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Long/properties/x"
+          },
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Long/properties/y"
+          }
+        ]
+      },
+      "Tree": {
+        "name": {
+          "original": "Tree",
+          "words": [
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 0
+            },
+            "target": "SmallTree",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 1
+            },
+            "target": "BigTree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "SmallTree",
+              "words": [
+                "small",
+                "tree"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SmallTree"
+            }
+          },
+          {
+            "name": {
+              "original": "BigTree",
+              "words": [
+                "big",
+                "tree"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "BigTree"
+            }
+          }
+        ]
+      },
+      "SmallTree": {
+        "name": {
+          "original": "SmallTree",
+          "words": [
+            "small",
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SmallTree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/SmallTree/properties/v"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tree"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/SmallTree/properties/next"
+          }
+        ]
+      },
+      "BigTree": {
+        "name": {
+          "original": "BigTree",
+          "words": [
+            "big",
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/BigTree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/v"
+          },
+          {
+            "wire_name": "w",
+            "name": {
+              "original": "w",
+              "words": [
+                "w"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/w"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tree"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/next"
+          }
+        ]
+      },
+      "Nul": {
+        "name": {
+          "original": "Nul",
+          "words": [
+            "nul"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nul",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "NulSmall",
+              "words": [
+                "nul",
+                "small"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NulSmall"
+            }
+          },
+          {
+            "name": {
+              "original": "NulBig",
+              "words": [
+                "nul",
+                "big"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NulBig"
+            }
+          }
+        ]
+      },
+      "NulOther": {
+        "name": {
+          "original": "NulOther",
+          "words": [
+            "nul",
+            "other"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NulOther",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "NulBig",
+              "words": [
+                "nul",
+                "big"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NulBig"
+            }
+          },
+          {
+            "name": {
+              "original": "NulQ",
+              "words": [
+                "nul",
+                "q"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NulQ"
+            }
+          }
+        ]
+      },
+      "NulSmall": {
+        "name": {
+          "original": "NulSmall",
+          "words": [
+            "nul",
+            "small"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NulSmall",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NulSmall/properties/a"
+          }
+        ]
+      },
+      "NulBig": {
+        "name": {
+          "original": "NulBig",
+          "words": [
+            "nul",
+            "big"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NulBig",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NulBig/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/NulBig/properties/b"
+          },
+          {
+            "wire_name": "n",
+            "name": {
+              "original": "n",
+              "words": [
+                "n"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": true,
+            "source": "#/components/schemas/NulBig/properties/n"
+          }
+        ]
+      },
+      "NulQ": {
+        "name": {
+          "original": "NulQ",
+          "words": [
+            "nul",
+            "q"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NulQ",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "q",
+            "name": {
+              "original": "q",
+              "words": [
+                "q"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NulQ/properties/q"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Outer",
+      "Inner",
+      "Pair",
+      "Short",
+      "Long",
+      "Tree",
+      "SmallTree",
+      "BigTree",
+      "Nul",
+      "NulOther",
+      "NulSmall",
+      "NulBig",
+      "NulQ"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "untagged_union",
+      "count": 5,
+      "sources": [
+        "#/components/schemas/Inner",
+        "#/components/schemas/Nul",
+        "#/components/schemas/NulOther",
+        "#/components/schemas/Outer",
+        "#/components/schemas/Tree"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/BigTree",
+        "#/components/schemas/SmallTree",
+        "#/components/schemas/Tree"
+      ]
+    },
+    {
+      "feature": "required_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/NulBig/properties/n"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 14,
+      "sources": [
+        "#/components/schemas/BigTree/properties/v",
+        "#/components/schemas/BigTree/properties/w",
+        "#/components/schemas/Long/properties/t",
+        "#/components/schemas/Long/properties/x",
+        "#/components/schemas/Long/properties/y"
+      ]
+    }
+  ]
+}

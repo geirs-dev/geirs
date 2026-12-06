@@ -1,0 +1,66 @@
+# Every security scheme kind, document default, operation overrides,
+# optional auth ({} alternative) and no auth ([]).
+openapi: 3.1.0
+info: {title: security-schemes, version: "1.0.0"}
+security:
+  - session_cookie: []
+paths:
+  /default:
+    get:
+      operationId: uses_default
+      responses: {"200": {description: ok}}
+  /bearer-or-key:
+    get:
+      operationId: bearer_or_key
+      security:
+        - bearer: []
+        - api_key_header: []
+          api_key_query: []
+      responses: {"200": {description: ok}}
+  /optional:
+    get:
+      operationId: optional_auth
+      security:
+        - {}
+        - bearer: []
+      responses: {"200": {description: ok}}
+  /anonymous:
+    get:
+      operationId: anonymous_only
+      security:
+        - {}
+      responses: {"200": {description: ok}}
+  /public:
+    get:
+      operationId: no_auth
+      security: []
+      responses: {"200": {description: ok}}
+  /scoped:
+    get:
+      operationId: scoped
+      security:
+        - oauth: [read, write]
+      responses: {"200": {description: ok}}
+components:
+  securitySchemes:
+    session_cookie:
+      type: apiKey
+      in: cookie
+      name: session_token
+      description: Session cookie.
+    api_key_header: {type: apiKey, in: header, name: X-API-Key}
+    api_key_query: {type: apiKey, in: query, name: api_key}
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+    basic: {type: http, scheme: Basic}
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://example.com/auth
+          tokenUrl: https://example.com/token
+          scopes: {read: Read access, write: Write access}
+        clientCredentials:
+          tokenUrl: https://example.com/token
+          scopes: {}
+    oidc: {type: openIdConnect, openIdConnectUrl: https://example.com/.well-known/openid-configuration}
+    mtls: {type: mutualTLS}

@@ -1,0 +1,22 @@
+[workspace]
+members = ["cargo:."]
+
+# Config for 'dist' (cargo-dist): release binaries of the `geirs` CLI.
+#
+# Not in use: nothing is published for now (no GitHub releases, no crates;
+# every crate is `publish = false`). To release again: drop `publish = false`
+# from crates/geirs/Cargo.toml (dist skips unpublished packages) and run
+# `dist generate` to re-create .github/workflows/release.yml.
+[dist]
+# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
+cargo-dist-version = "0.34.0"
+# CI backends to support
+ci = "github"
+# The installers to generate for each app
+installers = ["shell", "powershell"]
+# Target platforms to build apps for (Rust target-triple syntax)
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+# Path that installers should place binaries in
+install-path = "CARGO_HOME"
+# Whether to install an updater program
+install-updater = false

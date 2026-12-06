@@ -1,0 +1,559 @@
+//! Conformance runner (generated for tests).
+
+use base64::Engine as _;
+use serde::de::DeserializeOwned;
+use serde_json::{Map, Value};
+
+/// A value a call returned (or an error body), normalized for comparison.
+enum Val {
+    Json(Value),
+    Text(String),
+    Bytes(Vec<u8>),
+    /// The raw body of an undocumented status.
+    Raw(Vec<u8>),
+}
+
+enum Outcome {
+    Ok(Option<Val>),
+    Status(u16, Option<Val>),
+    Decode,
+//__STREAM_BEGIN__
+    /// The stream failed while being read: what it had reported so far.
+    Transport(Map<String, Value>),
+//__STREAM_END__
+}
+
+/// One multipart part or urlencoded field of the input.
+struct Part {
+    name: String,
+    text: Option<String>,
+    json: Option<Value>,
+    bytes: Option<Vec<u8>>,
+    file_name: Option<String>,
+    content_type: Option<String>,
+}
+
+fn b64(s: &str) -> Result<Vec<u8>, String> {
+    base64::engine::general_purpose::STANDARD
+        .decode(s)
+        .map_err(|e| e.to_string())
+}
+
+fn json_equal(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x == y || x.as_f64() == y.as_f64(),
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| json_equal(p, q))
+        }
+        (Value::Object(x), Value::Object(y)) => {
+            x.len() == y.len() && x.iter().all(|(k, v)| y.get(k).is_some_and(|w| json_equal(v, w)))
+        }
+        _ => a == b,
+    }
+}
+
+// -- inputs ---------------------------------------------------------------------
+
+fn req<T: DeserializeOwned>(params: &Map<String, Value>, name: &str) -> Result<T, String> {
+    let v = params
+        .get(name)
+        .ok_or_else(|| format!("missing input param `{name}`"))?;
+    serde_json::from_value(v.clone()).map_err(|e| format!("param `{name}`: {e}"))
+}
+
+fn opt<T: DeserializeOwned>(
+    params: &Map<String, Value>,
+    name: &str,
+) -> Result<Option<T>, String> {
+    match params.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(v) => serde_json::from_value(v.clone())
+            .map(Some)
+            .map_err(|e| format!("param `{name}`: {e}")),
+    }
+}
+
+fn body_json<T: DeserializeOwned>(input: &Value) -> Result<T, String> {
+    let v = input
+        .get("body")
+        .and_then(|b| b.get("json"))
+        .ok_or("missing json input body")?;
+    serde_json::from_value(v.clone()).map_err(|e| format!("body: {e}"))
+}
+
+fn body_json_opt<T: DeserializeOwned>(input: &Value) -> Result<Option<T>, String> {
+    match input.get("body").and_then(|b| b.get("json")) {
+        None => Ok(None),
+        Some(v) => serde_json::from_value(v.clone())
+            .map(Some)
+            .map_err(|e| format!("body: {e}")),
+    }
+}
+
+fn body_text(input: &Value) -> Result<String, String> {
+    body_text_opt(input)?.ok_or_else(|| "missing text input body".to_owned())
+}
+
+fn body_text_opt(input: &Value) -> Result<Option<String>, String> {
+    Ok(input
+        .get("body")
+        .and_then(|b| b.get("text"))
+        .and_then(Value::as_str)
+        .map(str::to_owned))
+}
+
+fn body_bytes(input: &Value) -> Result<Vec<u8>, String> {
+    body_bytes_opt(input)?.ok_or_else(|| "missing bytes input body".to_owned())
+}
+
+fn body_bytes_opt(input: &Value) -> Result<Option<Vec<u8>>, String> {
+    match input
+        .get("body")
+        .and_then(|b| b.get("bytes_base64"))
+        .and_then(Value::as_str)
+    {
+        Some(s) => b64(s).map(Some),
+        None => Ok(None),
+    }
+}
+
+/// The multipart parts or urlencoded fields of the input body.
+fn body_parts(input: &Value) -> Vec<Part> {
+    let mut out = Vec::new();
+    let Some(body) = input.get("body") else {
+        return out;
+    };
+    if let Some(parts) = body.get("multipart").and_then(Value::as_array) {
+        for p in parts {
+            let s = |k: &str| p.get(k).and_then(Value::as_str).map(str::to_owned);
+            out.push(Part {
+                name: s("name").unwrap_or_default(),
+                text: s("text"),
+                json: p.get("json").cloned(),
+                bytes: s("bytes_base64").and_then(|b| b64(&b).ok()),
+                file_name: s("file_name"),
+                content_type: s("content_type"),
+            });
+        }
+    }
+    if let Some(pairs) = body.get("form").and_then(Value::as_array) {
+        for pair in pairs {
+            if let (Some(k), Some(v)) = (
+                pair.get(0).and_then(Value::as_str),
+                pair.get(1).and_then(Value::as_str),
+            ) {
+                out.push(Part {
+                    name: k.to_owned(),
+                    text: Some(v.to_owned()),
+                    json: None,
+                    bytes: None,
+                    file_name: None,
+                    content_type: None,
+                });
+            }
+        }
+    }
+    out
+}
+
+fn named<'a>(parts: &'a [Part], name: &str) -> Vec<&'a Part> {
+    parts.iter().filter(|p| p.name == name).collect()
+}
+
+fn value_of<T: DeserializeOwned>(p: &Part) -> Result<T, String> {
+    if let Some(v) = &p.json {
+        return serde_json::from_value(v.clone()).map_err(|e| format!("part `{}`: {e}", p.name));
+    }
+    let text = p.text.clone().unwrap_or_default();
+    // A text part holds a scalar's text form: `true`, `3`, `archive`.
+    serde_json::from_str::<Value>(&text)
+        .ok()
+        .and_then(|v| serde_json::from_value(v).ok())
+        .map_or_else(
+            || {
+                serde_json::from_value(Value::String(text.clone()))
+                    .map_err(|e| format!("part `{}`: {e}", p.name))
+            },
+            Ok,
+        )
+}
+
+//__FILES_BEGIN__
+fn file_of(p: &Part) -> Result<__IDENT__::model_runtime::FileUpload, String> {
+    let data = p.bytes.clone().ok_or_else(|| format!("part `{}` has no bytes", p.name))?;
+    let mut f = __IDENT__::model_runtime::FileUpload::new(data);
+    if let Some(n) = &p.file_name {
+        f = f.with_file_name(n.clone());
+    }
+    if let Some(c) = &p.content_type {
+        f = f.with_content_type(c.clone());
+    }
+    Ok(f)
+}
+//__FILES_END__
+
+fn part_opt<T: DeserializeOwned>(parts: &[Part], name: &str) -> Result<Option<T>, String> {
+    named(parts, name).first().map(|p| value_of(p)).transpose()
+}
+
+fn part_req<T: DeserializeOwned>(parts: &[Part], name: &str) -> Result<T, String> {
+    part_opt(parts, name)?.ok_or_else(|| format!("missing part `{name}`"))
+}
+
+fn parts_vec_opt<T: DeserializeOwned>(
+    parts: &[Part],
+    name: &str,
+) -> Result<Option<Vec<T>>, String> {
+    let all: Vec<T> = named(parts, name)
+        .into_iter()
+        .map(value_of)
+        .collect::<Result<_, _>>()?;
+    Ok((!all.is_empty()).then_some(all))
+}
+
+fn parts_vec_req<T: DeserializeOwned>(parts: &[Part], name: &str) -> Result<Vec<T>, String> {
+    Ok(parts_vec_opt(parts, name)?.unwrap_or_default())
+}
+
+//__FILES_BEGIN__
+fn file_opt(parts: &[Part], name: &str) -> Result<Option<__IDENT__::model_runtime::FileUpload>, String> {
+    named(parts, name).first().map(|p| file_of(p)).transpose()
+}
+
+fn file_req(parts: &[Part], name: &str) -> Result<__IDENT__::model_runtime::FileUpload, String> {
+    file_opt(parts, name)?.ok_or_else(|| format!("missing file part `{name}`"))
+}
+
+fn files_opt(
+    parts: &[Part],
+    name: &str,
+) -> Result<Option<Vec<__IDENT__::model_runtime::FileUpload>>, String> {
+    let all: Vec<_> = named(parts, name)
+        .into_iter()
+        .map(file_of)
+        .collect::<Result<_, _>>()?;
+    Ok((!all.is_empty()).then_some(all))
+}
+
+fn files_req(
+    parts: &[Part],
+    name: &str,
+) -> Result<Vec<__IDENT__::model_runtime::FileUpload>, String> {
+    Ok(files_opt(parts, name)?.unwrap_or_default())
+}
+//__FILES_END__
+
+//__STREAM_BEGIN__
+/// The next item of a stream.
+async fn next_item<S: futures_core::Stream + Unpin>(s: &mut S) -> Option<S::Item> {
+    std::future::poll_fn(|cx| std::pin::Pin::new(&mut *s).poll_next(cx)).await
+}
+
+/// One collected server-sent event, in the report format.
+fn event_value(event: &str, data: Value, id: Option<String>, retry: Option<u64>) -> Value {
+    let mut o = Map::new();
+    o.insert("event".to_owned(), Value::from(event));
+    o.insert("data".to_owned(), data);
+    if let Some(id) = id {
+        o.insert("id".to_owned(), Value::from(id));
+    }
+    if let Some(retry) = retry {
+        o.insert("retry".to_owned(), Value::from(retry));
+    }
+    Value::Object(o)
+}
+
+/// The metadata of a stream handle, in the report format.
+fn stream_meta(
+    status: reqwest::StatusCode,
+    headers: &reqwest::header::HeaderMap,
+    last_event_id: Option<&str>,
+    retry: Option<std::time::Duration>,
+) -> Map<String, Value> {
+    let mut o = Map::new();
+    o.insert("status".to_owned(), Value::from(status.as_u16()));
+    let mut h = Map::new();
+    for (name, value) in headers {
+        h.insert(
+            name.as_str().to_ascii_lowercase(),
+            Value::from(value.to_str().unwrap_or_default()),
+        );
+    }
+    o.insert("headers".to_owned(), Value::Object(h));
+    if let Some(id) = last_event_id {
+        o.insert("last_event_id".to_owned(), Value::from(id));
+    }
+    if let Some(retry) = retry {
+        o.insert("retry".to_owned(), Value::from(retry.as_millis() as u64));
+    }
+    o
+}
+
+/// Checks the status and the `stream` expectation of the scenario against
+/// what the stream handle reported (`docs/conformance.md` §4.1).
+fn check_stream_meta(scenario: &Value, got: &Map<String, Value>) -> Result<(), String> {
+    let mut errors: Vec<String> = Vec::new();
+    if got.contains_key("events") || got.contains_key("lines") {
+        let want = scenario
+            .get("response")
+            .and_then(|r| r.get("status"))
+            .and_then(Value::as_u64);
+        let status = got.get("status").and_then(Value::as_u64);
+        if status != want {
+            errors.push(format!("stream status {status:?}, expected {want:?}"));
+        }
+    }
+    if let Some(want) = scenario.get("stream") {
+        if let Some(headers) = want.get("headers").and_then(Value::as_object) {
+            for (name, value) in headers {
+                let lower = name.to_ascii_lowercase();
+                let have = got
+                    .get("headers")
+                    .and_then(|h| h.get(&lower))
+                    .and_then(Value::as_str);
+                if have != value.as_str() {
+                    errors.push(format!("header `{name}` is {have:?}, expected {value}"));
+                }
+            }
+        }
+        if let Some(id) = want.get("last_event_id") {
+            if got.get("last_event_id") != Some(id) {
+                errors.push(format!("last_event_id is {:?}, expected {id}", got.get("last_event_id")));
+            }
+        }
+        if let Some(ms) = want.get("retry") {
+            if got.get("retry") != Some(ms) {
+                errors.push(format!("retry is {:?}, expected {ms}", got.get("retry")));
+            }
+        }
+    }
+    if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+}
+//__STREAM_END__
+
+// -- the calls ---------------------------------------------------------------------
+
+async fn call(base: &str, scenario: &Value) -> Result<Outcome, String> {
+    let empty = Value::Null;
+    let input = scenario.get("input").unwrap_or(&empty);
+    let params: Map<String, Value> = input
+        .get("params")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    let op = scenario
+        .get("operation")
+        .and_then(Value::as_str)
+        .ok_or("scenario without operation")?;
+    let content_type = input.get("content_type").and_then(Value::as_str);
+    let mut b = __IDENT__::client::Client::builder(base);
+    if let Some(auth) = input.get("auth").and_then(Value::as_object) {
+        for (scheme, value) in auth {
+            let value = value.as_str().unwrap_or_default();
+            b = match scheme.as_str() {
+//__AUTH__
+                other => return Err(format!("unknown scheme `{other}`")),
+            };
+        }
+    }
+    let client = b.build().map_err(|e| e.to_string())?;
+//__STREAM_BEGIN__
+    let mut options = __IDENT__::client::RequestOptions::new();
+    if let Some(headers) = input.get("headers").and_then(Value::as_object) {
+        for (name, value) in headers {
+            options = options.header(name, value.as_str().unwrap_or_default());
+        }
+    }
+    let client = client.with_options(options);
+    let stream = input.get("stream").and_then(Value::as_bool).unwrap_or(false);
+//__STREAM_END__
+//__NOSTREAM_BEGIN__
+    let stream = false;
+//__NOSTREAM_END__
+    match (op, content_type, stream) {
+//__ARMS__
+        _ => Err(format!("no client method for operation `{op}` ({content_type:?}, stream: {stream})")),
+    }
+}
+
+// -- comparing ---------------------------------------------------------------------
+
+fn expected_body(body: &Value) -> Result<Val, String> {
+    if let Some(v) = body.get("json") {
+        Ok(Val::Json(v.clone()))
+    } else if let Some(t) = body.get("text").and_then(Value::as_str) {
+        Ok(Val::Text(t.to_owned()))
+    } else if let Some(b) = body.get("bytes_base64").and_then(Value::as_str) {
+        Ok(Val::Bytes(b64(b)?))
+    } else if body.get("events").is_some() || body.get("lines").is_some() {
+        // A collected stream, reported in the same shape.
+        Ok(Val::Json(body.clone()))
+    } else {
+        Err(format!("unsupported expected body {body}"))
+    }
+}
+
+/// Compares what the client returned with the expected body.
+fn same(got: &Val, want: &Val) -> bool {
+    match (got, want) {
+        (Val::Json(a), Val::Json(b)) => json_equal(a, b),
+        (Val::Text(a), Val::Text(b)) => a == b,
+        (Val::Bytes(a), Val::Bytes(b)) => a == b,
+        // An undocumented status: the raw body, read the way the scenario says.
+        (Val::Raw(a), Val::Json(b)) => serde_json::from_slice::<Value>(a)
+            .map(|v| json_equal(&v, b))
+            .unwrap_or(false),
+        (Val::Raw(a), Val::Text(b)) => String::from_utf8_lossy(a) == b.as_str(),
+        (Val::Raw(a), Val::Bytes(b)) => a == b,
+        _ => false,
+    }
+}
+
+fn check(scenario: &Value, outcome: &Outcome) -> Result<(), String> {
+    let expect = scenario.get("expect").ok_or("scenario without expect")?;
+    if let Some(ok) = expect.get("ok") {
+        let Outcome::Ok(got) = outcome else {
+            return Err("expected success".to_owned());
+        };
+//__STREAM_BEGIN__
+        for key in ["events", "lines"] {
+            if let (Some(want), Some(Val::Json(Value::Object(report)))) = (ok.get(key), got) {
+                let have = report.get(key).unwrap_or(&Value::Null);
+                if !json_equal(have, want) {
+                    return Err("the returned value differs from the expected body".to_owned());
+                }
+                return check_stream_meta(scenario, report);
+            }
+        }
+//__STREAM_END__
+        return match (got, ok) {
+            (None, Value::Null) => Ok(()),
+            (Some(g), body) if !body.is_null() => {
+                if same(g, &expected_body(body)?) {
+                    Ok(())
+                } else {
+                    Err("the returned value differs from the expected body".to_owned())
+                }
+            }
+            (None, _) => Err("expected a value, got none".to_owned()),
+            (Some(_), _) => Err("expected no value".to_owned()),
+        };
+    }
+    let err = expect.get("error").ok_or("expect has neither ok nor error")?;
+    match err.get("kind").and_then(Value::as_str) {
+        Some("decode") => match outcome {
+            Outcome::Decode => Ok(()),
+            _ => Err("expected a decode error".to_owned()),
+        },
+//__STREAM_BEGIN__
+        Some("transport") => match outcome {
+            Outcome::Transport(meta) => check_stream_meta(scenario, meta),
+            _ => Err("expected a transport error".to_owned()),
+        },
+//__STREAM_END__
+        Some("status") => {
+            let Outcome::Status(status, body) = outcome else {
+                return Err("expected a status error".to_owned());
+            };
+            let want = err.get("status").and_then(Value::as_u64).unwrap_or(0);
+            if u64::from(*status) != want {
+                return Err(format!("status {status}, expected {want}"));
+            }
+            match (err.get("body"), body) {
+                (None | Some(Value::Null), _) => Ok(()),
+                (Some(w), Some(g)) if same(g, &expected_body(w)?) => Ok(()),
+                (Some(_), _) => Err("the error body differs from the expected body".to_owned()),
+            }
+        }
+        other => Err(format!("unknown error kind {other:?}")),
+    }
+}
+
+async fn run(
+    http: &reqwest::Client,
+    mock: &str,
+    spec: &str,
+    scenario: &Value,
+) -> Result<(), String> {
+    let name = scenario.get("name").and_then(Value::as_str).unwrap_or("?");
+    let id = format!("{spec}/{name}");
+    let arm = http
+        .post(format!("{mock}/__geirs/arm"))
+        .json(&serde_json::json!({ "scenario": id }))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?;
+    if arm.status().as_u16() != 204 {
+        return Err(format!("arming failed: {}", arm.status()));
+    }
+    let outcome = call(mock, scenario).await;
+    let report: Value = http
+        .get(format!("{mock}/__geirs/report"))
+        .send()
+        .await
+        .map_err(|e| e.to_string())?
+        .json()
+        .await
+        .map_err(|e| e.to_string())?;
+    let requests = report.get("requests").and_then(Value::as_u64).unwrap_or(0);
+    let mismatches: Vec<String> = report
+        .get("mismatches")
+        .and_then(Value::as_array)
+        .map(|m| m.iter().map(|x| x.to_string()).collect())
+        .unwrap_or_default();
+    if !mismatches.is_empty() {
+        return Err(format!("the mock saw a different request: {}", mismatches.join("; ")));
+    }
+    let outcome = outcome?;
+    if requests != 1 {
+        return Err(format!("{requests} requests, expected 1"));
+    }
+    check(scenario, &outcome)
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> std::process::ExitCode {
+    let args: Vec<String> = std::env::args().collect();
+    let (Some(path), Some(mock)) = (args.get(1), args.get(2)) else {
+        eprintln!("usage: conformance <scenarios.json> <mock base url>");
+        return std::process::ExitCode::FAILURE;
+    };
+    let text = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) => {
+            eprintln!("{path}: {e}");
+            return std::process::ExitCode::FAILURE;
+        }
+    };
+    let file: Value = match serde_json::from_str(&text) {
+        Ok(f) => f,
+        Err(e) => {
+            eprintln!("{path}: {e}");
+            return std::process::ExitCode::FAILURE;
+        }
+    };
+    let spec = file.get("spec").and_then(Value::as_str).unwrap_or("?").to_owned();
+    let http = reqwest::Client::new();
+    let (mut passed, mut failed) = (0usize, 0usize);
+    for scenario in file
+        .get("scenarios")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+    {
+        match run(&http, mock, &spec, scenario).await {
+            Ok(()) => passed += 1,
+            Err(e) => {
+                failed += 1;
+                let name = scenario.get("name").and_then(Value::as_str).unwrap_or("?");
+                println!("FAIL {spec}/{name}: {e}");
+            }
+        }
+    }
+    println!("{spec}: {passed} passed, {failed} failed");
+    if failed == 0 {
+        std::process::ExitCode::SUCCESS
+    } else {
+        std::process::ExitCode::FAILURE
+    }
+}

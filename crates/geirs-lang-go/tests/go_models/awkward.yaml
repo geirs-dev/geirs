@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info: {title: awkward, version: "1"}
+paths: {}
+components:
+  schemas:
+    Awkward:
+      type: object
+      required: ["-", "a,b", 'say "hi"', 'back\slash', "it's", "with space", plain]
+      properties:
+        "-": {type: integer, x-geirs-name: dash}
+        "a,b": {type: integer, x-geirs-name: a_b}
+        'say "hi"': {type: integer, x-geirs-name: quoted}
+        'back\slash': {type: integer, x-geirs-name: backslash}
+        "it's": {type: integer, x-geirs-name: apostrophe}
+        "with space": {type: integer, x-geirs-name: with_space}
+        plain: {type: integer}

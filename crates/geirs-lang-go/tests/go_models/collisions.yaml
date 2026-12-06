@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info: {title: collisions, version: "1"}
+paths: {}
+components:
+  schemas:
+    Date: {type: object, properties: {d: {type: string, format: date}}}
+    Nullable: {type: object, properties: {n: {type: string, nullable: true}}}
+    FileUpload: {type: string}
+    Shape:
+      oneOf:
+        - {type: object, required: [kind], properties: {kind: {const: a}}}
+        - {type: object, required: [kind], properties: {kind: {const: b}, x: {type: integer}}}
+    ShapeVariant: {type: string}
+    ShapeUnknown: {type: string}
+    ShapeA: {type: string}
+    Color:
+      type: string
+      enum: [red, green]
+    ColorRed: {type: string}
+    ColorUnknown: {type: string}

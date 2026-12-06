@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["name"],
+  "properties": {
+    "name": {"type": "string"},
+    "tag": {"$ref": "../openapi.yaml#/components/schemas/Tag"},
+    "pets": {"type": "array", "items": {"$ref": "pet.yaml"}}
+  }
+}

@@ -1,0 +1,21 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-VENDOR-EXTENSION-INVALID",
+      "severity": "error",
+      "message": "`x-geirs-name` must be a string",
+      "location": "#/components/schemas/Foo"
+    },
+    {
+      "code": "E-VENDOR-EXTENSION-INVALID",
+      "severity": "error",
+      "message": "`--` has no letters or digits and cannot be used as a name",
+      "location": "#/components/schemas/Foo/properties/a"
+    }
+  ],
+  "ir": null
+}

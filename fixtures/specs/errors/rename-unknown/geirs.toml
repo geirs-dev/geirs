@@ -1,0 +1,4 @@
+[names]
+"type:Nope" = "X"
+"field:Foo.missing" = "y"
+"operation:ghost" = "z"

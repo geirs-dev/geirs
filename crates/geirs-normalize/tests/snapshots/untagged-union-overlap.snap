@@ -1,0 +1,887 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Result",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Reversed",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Aliased",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/SummaryOrMap",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Nested",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/SummaryOrZed",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Tree",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Result`, all required properties of `Summary` are properties of `Detailed`, so a value of `Detailed` may also decode as `Summary`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Result",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Aliased`, all required properties of `Summary` are properties of `Detailed`, so a value of `Detailed` may also decode as `Summary`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Aliased",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `SummaryOrZed`, all required properties of `Summary` are properties of `Zed`, so a value of `Zed` may also decode as `Summary`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/SummaryOrZed",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Tree`, all required properties of `SmallTree` are properties of `BigTree`, so a value of `BigTree` may also decode as `SmallTree`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Tree",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "untagged-union-overlap",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Result": {
+        "name": {
+          "original": "Result",
+          "words": [
+            "result"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Result",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "Detailed",
+              "words": [
+                "detailed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Detailed"
+            }
+          }
+        ]
+      },
+      "Reversed": {
+        "name": {
+          "original": "Reversed",
+          "words": [
+            "reversed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Reversed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Detailed",
+              "words": [
+                "detailed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Detailed"
+            }
+          },
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          }
+        ]
+      },
+      "Aliased": {
+        "name": {
+          "original": "Aliased",
+          "words": [
+            "aliased"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Aliased",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "DetailedAlias",
+              "words": [
+                "detailed",
+                "alias"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DetailedAlias"
+            }
+          }
+        ]
+      },
+      "SummaryOrMap": {
+        "name": {
+          "original": "SummaryOrMap",
+          "words": [
+            "summary",
+            "or",
+            "map"
+          ]
+        },
+        "doc": {
+          "examples": [
+            {
+              "total": 1,
+              "other": 2
+            }
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SummaryOrMap",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ]
+      },
+      "Nested": {
+        "name": {
+          "original": "Nested",
+          "words": [
+            "nested"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nested",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "SummaryOrZed",
+              "words": [
+                "summary",
+                "or",
+                "zed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SummaryOrZed"
+            }
+          },
+          {
+            "name": {
+              "original": "Detailed",
+              "words": [
+                "detailed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Detailed"
+            }
+          }
+        ]
+      },
+      "SummaryOrZed": {
+        "name": {
+          "original": "SummaryOrZed",
+          "words": [
+            "summary",
+            "or",
+            "zed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SummaryOrZed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "Zed",
+              "words": [
+                "zed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Zed"
+            }
+          }
+        ]
+      },
+      "Zed": {
+        "name": {
+          "original": "Zed",
+          "words": [
+            "zed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Zed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Zed/properties/total"
+          },
+          {
+            "wire_name": "zed",
+            "name": {
+              "original": "zed",
+              "words": [
+                "zed"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Zed/properties/zed"
+          },
+          {
+            "wire_name": "email",
+            "name": {
+              "original": "email",
+              "words": [
+                "email"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Zed/properties/email"
+          },
+          {
+            "wire_name": "mobile",
+            "name": {
+              "original": "mobile",
+              "words": [
+                "mobile"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Zed/properties/mobile"
+          }
+        ]
+      },
+      "Tree": {
+        "name": {
+          "original": "Tree",
+          "words": [
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 0
+            },
+            "target": "SmallTree",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 1
+            },
+            "target": "BigTree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "SmallTree",
+              "words": [
+                "small",
+                "tree"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SmallTree"
+            }
+          },
+          {
+            "name": {
+              "original": "BigTree",
+              "words": [
+                "big",
+                "tree"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "BigTree"
+            }
+          }
+        ]
+      },
+      "SmallTree": {
+        "name": {
+          "original": "SmallTree",
+          "words": [
+            "small",
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SmallTree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/SmallTree/properties/v"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tree"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/SmallTree/properties/next"
+          }
+        ]
+      },
+      "BigTree": {
+        "name": {
+          "original": "BigTree",
+          "words": [
+            "big",
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/BigTree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/v"
+          },
+          {
+            "wire_name": "w",
+            "name": {
+              "original": "w",
+              "words": [
+                "w"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/w"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tree"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/BigTree/properties/next"
+          }
+        ]
+      },
+      "DetailedAlias": {
+        "name": {
+          "original": "DetailedAlias",
+          "words": [
+            "detailed",
+            "alias"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DetailedAlias",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Detailed"
+        }
+      },
+      "Summary": {
+        "name": {
+          "original": "Summary",
+          "words": [
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Summary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Summary/properties/total"
+          }
+        ]
+      },
+      "Detailed": {
+        "name": {
+          "original": "Detailed",
+          "words": [
+            "detailed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Detailed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Detailed/properties/total"
+          },
+          {
+            "wire_name": "email",
+            "name": {
+              "original": "email",
+              "words": [
+                "email"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Detailed/properties/email"
+          },
+          {
+            "wire_name": "mobile",
+            "name": {
+              "original": "mobile",
+              "words": [
+                "mobile"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Detailed/properties/mobile"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Result",
+      "Reversed",
+      "Aliased",
+      "SummaryOrMap",
+      "Nested",
+      "SummaryOrZed",
+      "Zed",
+      "Tree",
+      "SmallTree",
+      "BigTree",
+      "DetailedAlias",
+      "Summary",
+      "Detailed"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "untagged_union",
+      "count": 7,
+      "sources": [
+        "#/components/schemas/Aliased",
+        "#/components/schemas/Nested",
+        "#/components/schemas/Result",
+        "#/components/schemas/Reversed",
+        "#/components/schemas/SummaryOrMap"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/BigTree",
+        "#/components/schemas/SmallTree",
+        "#/components/schemas/Tree"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/SummaryOrMap"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 12,
+      "sources": [
+        "#/components/schemas/BigTree/properties/v",
+        "#/components/schemas/BigTree/properties/w",
+        "#/components/schemas/Detailed/properties/email",
+        "#/components/schemas/Detailed/properties/mobile",
+        "#/components/schemas/Detailed/properties/total"
+      ]
+    }
+  ]
+}

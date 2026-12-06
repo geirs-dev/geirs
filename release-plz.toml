@@ -1,0 +1,119 @@
+# Releases (.github/workflows/release-plz.yml). On every push to main,
+# release-plz opens or updates a release PR that bumps the workspace version
+# and adds the new section to CHANGELOG.md, built from the squash-merge
+# subjects (Conventional Commits, checked by .github/workflows/pr-title.yml).
+# Edit the section in that PR to reword it; merging the PR tags `vX.Y.Z` and
+# creates the GitHub release with that section as its body.
+
+[workspace]
+# Versions come from git tags, not crates.io: nothing is published to a
+# registry yet. `publish = true` with `git_only` is an error.
+git_only = true
+publish = false
+# One release for the whole workspace, under the `geirs` package below.
+release = false
+changelog_update = false
+# Only a merged release PR releases, not every push.
+release_always = false
+# A version with a pre-release part (`0.2.0-rc.1`) is a GitHub pre-release,
+# so `releases/latest` keeps pointing at the last stable version.
+git_release_type = "auto"
+pr_labels = ["release"]
+
+[[package]]
+name = "geirs"
+release = true
+changelog_update = true
+changelog_path = "./CHANGELOG.md"
+git_tag_name = "v{{ version }}"
+# Every crate ships inside the binary: their commits belong to its changelog.
+changelog_include = [
+  "geirs-config",
+  "geirs-core",
+  "geirs-lang-go",
+  "geirs-lang-java",
+  "geirs-lang-kotlin",
+  "geirs-lang-python",
+  "geirs-lang-rust",
+  "geirs-lang-swift",
+  "geirs-lang-typescript",
+  "geirs-normalize",
+  "geirs-openapi",
+  "geirs-plugin",
+  "geirs-registry",
+]
+
+[changelog]
+header = """
+# Changelog
+
+Changes to the `geirs` generator, newest first. Each line is the title of
+the pull request that made the change. Versions follow
+[SemVer](https://semver.org/): before 1.0, a minor version may change the
+generated API. Generated code records the generator version in its header,
+and `IR_VERSION` ([`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md)) versions the plugin contract.
+Every version is also a [GitHub release](https://github.com/geirs-dev/geirs/releases).
+"""
+
+# Laid out like changelogithub's release notes: unscoped lines first, then
+# one block per scope, each line ending with its author and pull request.
+# `## [x.y.z](link) - date`: the site reads the version from the
+# `## [x.y.z]` prefix (site/.vitepress/config.mts).
+body = """
+{%- macro line(commit) -%}
+{{ commit.message | trim | upper_first }}\
+{% if commit.remote.username %} - by @{{ commit.remote.username }}{% endif %}\
+{% for link in commit.links %}{% if link.href is containing("/pull/") %} in [{{ link.text }}]({{ link.href }}){% endif %}{% endfor %}\
+{% for link in commit.links %}{% if link.href is containing("/issues/") %}, closes [{{ link.text }}]({{ link.href }}){% endif %}{% endfor %}\
+{% if commit.breaking and commit.breaking_description and commit.breaking_description != commit.message %}
+  {{ commit.breaking_description | upper_first }}{% endif %}
+{%- endmacro line -%}
+## [{{ version }}]{% if release_link %}({{ release_link }}){% endif %} - {{ timestamp | date(format="%Y-%m-%d") }}
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}{% if not commit.scope %}
+- {{ self::line(commit=commit) }}{% endif %}{% endfor %}
+{%- for scope, scoped in commits | group_by(attribute="scope") %}
+{%- if scoped | length == 1 %}
+- **{{ scope }}**: {{ self::line(commit=scoped | first) }}
+{%- else %}
+- **{{ scope }}**:
+{%- for commit in scoped %}
+  - {{ self::line(commit=commit) }}
+{%- endfor %}
+{%- endif %}
+{%- endfor %}
+{% endfor %}
+{%- if previous.version %}
+[View changes on GitHub](https://github.com/geirs-dev/geirs/compare/v{{ previous.version }}...v{{ version }})
+{% endif %}
+"""
+trim = true
+# A breaking commit is never skipped, whatever its type.
+protect_breaking_commits = true
+
+commit_preprocessors = [
+  # GitHub appends `(#72)` to a squash-merge subject. Move it to a line of
+  # its own, so the subject stays clean and a link parser below finds it.
+  { pattern = '^([^\n]*?)\s*\(#([0-9]+)\)', replace = "${1}\n\nPull-Request: #${2}" },
+]
+
+link_parsers = [
+  { pattern = '(?m)^Pull-Request: #([0-9]+)', text = "#${1}", href = "https://github.com/geirs-dev/geirs/pull/${1}" },
+  # `Closes #12` (or Fixes, Resolves) at the start of a line of the PR
+  # description, which is the squash commit's body.
+  { pattern = '(?im)^(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?) #([0-9]+)', text = "#${1}", href = "https://github.com/geirs-dev/geirs/issues/${1}" },
+]
+
+# The `<!-- n -->` prefix orders the sections; the body strips it.
+commit_parsers = [
+  { message = '^[a-z]+(\(.+\))?!:', group = "<!-- 0 -->Breaking changes" },
+  { footer = '^BREAKING[ -]CHANGE', group = "<!-- 0 -->Breaking changes" },
+  { message = "^feat", group = "<!-- 1 -->Features" },
+  { message = "^fix", group = "<!-- 2 -->Bug fixes" },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = "^revert", group = "<!-- 4 -->Reverted" },
+  # Site, docs, tests, CI, refactors, dependency bumps, release PRs, and
+  # subjects from before the Conventional Commits rule.
+  { message = ".*", skip = true },
+]

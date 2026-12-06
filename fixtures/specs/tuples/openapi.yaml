@@ -1,0 +1,182 @@
+# prefixItems: fixed-length tuples (IR version 3). Closed tuples (items: false
+# with minItems) produce no diagnostics; OpenPair is open and raises
+# W-TUPLE-LENGTH-FIXED. Variadic tuples are errors (errors/schema-unsupported).
+openapi: 3.1.0
+info: {title: tuples, version: "1.0.0"}
+paths:
+  /segments:
+    post:
+      operationId: create_segment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              prefixItems:
+                - $ref: "#/components/schemas/Point"
+                - $ref: "#/components/schemas/Point"
+              items: false
+              minItems: 2
+      responses:
+        "200":
+          description: the stored segment
+          content:
+            application/json:
+              schema:
+                type: array
+                prefixItems:
+                  - $ref: "#/components/schemas/Point"
+                  - $ref: "#/components/schemas/Point"
+                items: false
+                minItems: 2
+  /places/{id}:
+    get:
+      operationId: get_place
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: a place
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Place"}
+  /search:
+    get:
+      operationId: search_places
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          description: West, south, east, north.
+          schema:
+            type: array
+            prefixItems: [{type: number}, {type: number}, {type: number}, {type: number}]
+            items: false
+            minItems: 4
+      responses:
+        "204": {description: searched}
+  /anchors:
+    post:
+      operationId: create_anchor
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [label, anchor]
+              properties:
+                label: {type: string}
+                anchor: {$ref: "#/components/schemas/Point"}
+      responses:
+        "204": {description: created}
+components:
+  schemas:
+    Point:
+      title: Point
+      description: A position, x then y.
+      type: array
+      prefixItems:
+        - {type: number, title: x}
+        - {type: number, title: y}
+      items: false
+      minItems: 2
+    Named:
+      description: Positions renamed in the spec; the `$ref` one in 3.1 style.
+      type: array
+      prefixItems:
+        - {type: number, x-geirs-name: lat}
+        - {type: number, x-geirs-name: lng}
+        - {$ref: "#/components/schemas/Point", x-geirs-name: origin}
+        - {type: string}
+      items: false
+      minItems: 4
+    Renamed:
+      description: Positions renamed in `geirs.toml`.
+      type: array
+      prefixItems: [{type: integer}, {type: integer}]
+      items: false
+      minItems: 2
+    Labeled:
+      type: array
+      minItems: 4
+      maxItems: 4
+      prefixItems:
+        - {type: string, minLength: 1, description: The label.}
+        - {type: integer, format: int32}
+        - {$ref: "#/components/schemas/Point"}
+        - {type: [string, "null"]}
+    Single:
+      type: array
+      prefixItems: [{type: string}]
+      items: false
+      minItems: 1
+    Span:
+      type: array
+      prefixItems:
+        - {type: string, format: date-time}
+        - {type: string, format: date-time}
+      items: false
+      minItems: 2
+    Stop:
+      type: array
+      prefixItems:
+        - {type: string}
+        - type: object
+          properties:
+            at: {$ref: "#/components/schemas/Point"}
+            note: {type: string}
+          required: [at]
+      items: false
+      minItems: 2
+    Place:
+      type: object
+      required: [id, coords]
+      properties:
+        id: {type: string}
+        coords:
+          type: array
+          prefixItems: [{type: number}, {type: number}]
+          items: false
+          minItems: 2
+        path:
+          type: array
+          items: {$ref: "#/components/schemas/Point"}
+        stop: {$ref: "#/components/schemas/Stop"}
+        span: {$ref: "#/components/schemas/Span"}
+        named: {$ref: "#/components/schemas/Named"}
+        renamed: {$ref: "#/components/schemas/Renamed"}
+    Chain:
+      description: A tuple that recurses through an optional object property.
+      type: array
+      prefixItems:
+        - {type: string}
+        - {$ref: "#/components/schemas/ChainLink"}
+      items: false
+      minItems: 2
+    ChainLink:
+      type: object
+      properties:
+        next: {$ref: "#/components/schemas/Chain"}
+    Nest:
+      description: The same cycle through a required property; the position is nullable so a value can end.
+      type: array
+      prefixItems:
+        - {type: string}
+        - oneOf: [{$ref: "#/components/schemas/NestLink"}, {type: "null"}]
+      items: false
+      minItems: 2
+    NestLink:
+      type: object
+      required: [inner]
+      properties:
+        inner: {$ref: "#/components/schemas/Nest"}
+    OpenPair:
+      description: "No `minItems` and no `items: false`, so other lengths are allowed in the spec."
+      type: array
+      prefixItems: [{type: string}, {type: integer}]
+    PointOrNames:
+      oneOf:
+        - {$ref: "#/components/schemas/Point"}
+        - {type: array, items: {type: string}}

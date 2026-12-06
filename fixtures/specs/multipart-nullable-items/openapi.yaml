@@ -1,0 +1,34 @@
+# Multipart array parts whose items are nullable: each binary item is still
+# sent as a file, and each model item as a JSON part of the bare model type.
+openapi: 3.1.0
+info: {title: multipart-nullable-items, version: "1.0.0"}
+paths:
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items: {type: [string, "null"], format: binary}
+                tags:
+                  type: array
+                  items:
+                    anyOf:
+                      - {$ref: "#/components/schemas/Tag"}
+                      - {type: "null"}
+      responses:
+        "204": {description: done}
+components:
+  schemas:
+    Tag:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}

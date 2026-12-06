@@ -1,0 +1,35 @@
+# The four presence × nullability states in OpenAPI 3.0 syntax.
+openapi: 3.0.3
+info: {title: nullable-matrix (3.0), version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Matrix:
+      type: object
+      required: [req, req_null, req_null_ref]
+      properties:
+        req: {type: string}
+        req_null: {type: string, nullable: true}
+        opt: {type: string}
+        opt_null: {type: string, nullable: true}
+        req_null_ref:
+          description: utoipa 3.0 style allOf [$ref] + nullable
+          allOf:
+            - $ref: "#/components/schemas/Inner"
+          nullable: true
+        opt_null_allof_member:
+          description: "allOf: [$ref, {nullable: true}]"
+          allOf:
+            - $ref: "#/components/schemas/Inner"
+            - nullable: true
+        opt_null_enum:
+          type: string
+          nullable: true
+          enum: [a, b, null]
+        nested:
+          type: array
+          items: {type: integer, nullable: true}
+    Inner:
+      type: object
+      properties:
+        x: {type: integer}

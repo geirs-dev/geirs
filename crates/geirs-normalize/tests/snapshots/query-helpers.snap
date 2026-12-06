@@ -1,0 +1,1438 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "query-helpers",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Pet": {
+        "name": {
+          "original": "Pet",
+          "words": [
+            "pet"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pet",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pet/properties/name"
+          }
+        ]
+      },
+      "PetPage": {
+        "name": {
+          "original": "PetPage",
+          "words": [
+            "pet",
+            "page"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PetPage",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "items",
+            "name": {
+              "original": "items",
+              "words": [
+                "items"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Pet"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PetPage/properties/items"
+          },
+          {
+            "wire_name": "nextCursor",
+            "name": {
+              "original": "nextCursor",
+              "words": [
+                "next",
+                "cursor"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/PetPage/properties/nextCursor"
+          }
+        ]
+      },
+      "SearchResult": {
+        "name": {
+          "original": "SearchResult",
+          "words": [
+            "search",
+            "result"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SearchResult",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "items",
+            "name": {
+              "original": "items",
+              "words": [
+                "items"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Pet"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/SearchResult/properties/items"
+          },
+          {
+            "wire_name": "meta",
+            "name": {
+              "original": "meta",
+              "words": [
+                "meta"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SearchResultMeta"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/SearchResult/properties/meta"
+          }
+        ]
+      },
+      "Order": {
+        "name": {
+          "original": "Order",
+          "words": [
+            "order"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Order",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/id"
+          },
+          {
+            "wire_name": "placedAt",
+            "name": {
+              "original": "placedAt",
+              "words": [
+                "placed",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/placedAt"
+          }
+        ]
+      },
+      "Pong": {
+        "name": {
+          "original": "Pong",
+          "words": [
+            "pong"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pong",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "ok",
+            "name": {
+              "original": "ok",
+              "words": [
+                "ok"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Pong/properties/ok"
+          }
+        ]
+      },
+      "Problem": {
+        "name": {
+          "original": "Problem",
+          "words": [
+            "problem"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Problem",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "message",
+            "name": {
+              "original": "message",
+              "words": [
+                "message"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Problem/properties/message"
+          }
+        ]
+      },
+      "SearchResultMeta": {
+        "name": {
+          "original": "SearchResultMeta",
+          "words": [
+            "search",
+            "result",
+            "meta"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/SearchResult/properties/meta",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/SearchResult/properties/meta/properties/next"
+          }
+        ]
+      },
+      "SearchPetsRequest": {
+        "name": {
+          "original": "SearchPetsRequest",
+          "words": [
+            "search",
+            "pets",
+            "request"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1pets~1search/post/requestBody/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "query",
+            "name": {
+              "original": "query",
+              "words": [
+                "query"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/paths/~1pets~1search/post/requestBody/content/application~1json/schema/properties/query"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "listPets",
+        "name": {
+          "original": "listPets",
+          "words": [
+            "list",
+            "pets"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/pets",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "cursor",
+            "name": {
+              "original": "cursor",
+              "words": [
+                "cursor"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1pets/get/parameters/0"
+          },
+          {
+            "wire_name": "limit",
+            "name": {
+              "original": "limit",
+              "words": [
+                "limit"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1pets/get/parameters/1"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "PetPage"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "a page of pets"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets/get"
+      },
+      {
+        "id": "createPet",
+        "name": {
+          "original": "createPet",
+          "words": [
+            "create",
+            "pet"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/pets",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "Pet"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Pet"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "created"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 422
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "invalid"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets/post"
+      },
+      {
+        "id": "searchPets",
+        "name": {
+          "original": "searchPets",
+          "words": [
+            "search",
+            "pets"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/pets/search",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/search"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "cursor",
+            "name": {
+              "original": "cursor",
+              "words": [
+                "cursor"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1pets~1search/post/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "SearchPetsRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "SearchResult"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "matches"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1search/post"
+      },
+      {
+        "id": "watchPets",
+        "name": {
+          "original": "watchPets",
+          "words": [
+            "watch",
+            "pets"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/pets/watch",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/watch"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "text"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "pet events"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1watch/get"
+      },
+      {
+        "id": "getPet",
+        "name": {
+          "original": "getPet",
+          "words": [
+            "get",
+            "pet"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/pets/{petId}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "petId"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "petId",
+            "name": {
+              "original": "petId",
+              "words": [
+                "pet",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1pets~1{petId}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Pet"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the pet"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "no such pet"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1{petId}/get"
+      },
+      {
+        "id": "deletePet",
+        "name": {
+          "original": "deletePet",
+          "words": [
+            "delete",
+            "pet"
+          ]
+        },
+        "method": "delete",
+        "path": {
+          "template": "/pets/{petId}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "petId"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "petId",
+            "name": {
+              "original": "petId",
+              "words": [
+                "pet",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1pets~1{petId}/delete/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "deleted"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1{petId}/delete"
+      },
+      {
+        "id": "uploadPhoto",
+        "name": {
+          "original": "uploadPhoto",
+          "words": [
+            "upload",
+            "photo"
+          ]
+        },
+        "method": "put",
+        "path": {
+          "template": "/pets/{petId}/photo",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "petId"
+            },
+            {
+              "kind": "literal",
+              "value": "/photo"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "petId",
+            "name": {
+              "original": "petId",
+              "words": [
+                "pet",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1pets~1{petId}~1photo/put/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "parts": [
+                  {
+                    "wire_name": "file",
+                    "name": {
+                      "original": "file",
+                      "words": [
+                        "file"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "binary"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "caption",
+                    "name": {
+                      "original": "caption",
+                      "words": [
+                        "caption"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            },
+            {
+              "content_type": "application/octet-stream",
+              "kind": {
+                "kind": "binary"
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "stored"
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1{petId}~1photo/put"
+      },
+      {
+        "id": "listOrders",
+        "name": {
+          "original": "listOrders",
+          "words": [
+            "list",
+            "orders"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/orders",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/orders"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "page",
+            "name": {
+              "original": "page",
+              "words": [
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1orders/get/parameters/0"
+          },
+          {
+            "wire_name": "since",
+            "name": {
+              "original": "since",
+              "words": [
+                "since"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": "#/paths/~1orders/get/parameters/1"
+          },
+          {
+            "wire_name": "limit",
+            "name": {
+              "original": "limit",
+              "words": [
+                "limit"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1orders/get/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "named",
+                      "id": "Order"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "orders"
+            }
+          }
+        ],
+        "source": "#/paths/~1orders/get"
+      },
+      {
+        "id": "ping",
+        "name": {
+          "original": "ping",
+          "words": [
+            "ping"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/ping",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/ping"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Pong"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "alive"
+            }
+          }
+        ],
+        "source": "#/paths/~1ping/get"
+      },
+      {
+        "id": "listLogs",
+        "name": {
+          "original": "listLogs",
+          "words": [
+            "list",
+            "logs"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/logs",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/logs"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "start",
+            "name": {
+              "original": "start",
+              "words": [
+                "start"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1logs/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "primitive",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "log lines"
+            }
+          }
+        ],
+        "source": "#/paths/~1logs/get"
+      },
+      {
+        "id": "listFeed",
+        "name": {
+          "original": "listFeed",
+          "words": [
+            "list",
+            "feed"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/feed",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/feed"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "after",
+            "name": {
+              "original": "after",
+              "words": [
+                "after"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1feed/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "PetPage"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "a page of pets"
+            }
+          }
+        ],
+        "source": "#/paths/~1feed/get"
+      },
+      {
+        "id": "queryOptions",
+        "name": {
+          "original": "queryOptions",
+          "words": [
+            "query",
+            "options"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/query-options",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/query-options"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "primitive",
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "names"
+            }
+          }
+        ],
+        "source": "#/paths/~1query-options/get"
+      },
+      {
+        "id": "retrieveLongNamedCollectionOfPets",
+        "name": {
+          "original": "retrieveLongNamedCollectionOfPets",
+          "words": [
+            "retrieve",
+            "long",
+            "named",
+            "collection",
+            "of",
+            "pets"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/owners/{ownerId}/pets",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/owners/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "ownerId"
+            },
+            {
+              "kind": "literal",
+              "value": "/pets"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "ownerId",
+            "name": {
+              "original": "ownerId",
+              "words": [
+                "owner",
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1owners~1{ownerId}~1pets/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "PetPage"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "pets"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "no such owner"
+            }
+          }
+        ],
+        "source": "#/paths/~1owners~1{ownerId}~1pets/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1pets/post",
+        "#/paths/~1pets~1search/post"
+      ]
+    },
+    {
+      "feature": "multipart_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1pets~1{petId}~1photo/put"
+      ]
+    },
+    {
+      "feature": "binary_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1pets~1{petId}~1photo/put"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 13,
+      "sources": [
+        "#/paths/~1feed/get",
+        "#/paths/~1logs/get",
+        "#/paths/~1orders/get",
+        "#/paths/~1owners~1{ownerId}~1pets/get",
+        "#/paths/~1pets/get"
+      ]
+    },
+    {
+      "feature": "event_stream_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1pets~1watch/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 4,
+      "sources": [
+        "#/paths/~1owners~1{ownerId}~1pets/get/parameters/0",
+        "#/paths/~1pets~1{petId}/delete/parameters/0",
+        "#/paths/~1pets~1{petId}/get/parameters/0",
+        "#/paths/~1pets~1{petId}~1photo/put/parameters/0"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 8,
+      "sources": [
+        "#/paths/~1feed/get/parameters/0",
+        "#/paths/~1logs/get/parameters/0",
+        "#/paths/~1orders/get/parameters/0",
+        "#/paths/~1orders/get/parameters/1",
+        "#/paths/~1orders/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 4,
+      "sources": [
+        "#/paths/~1logs/get",
+        "#/paths/~1orders/get",
+        "#/paths/~1pets/get"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Order/properties/placedAt",
+        "#/paths/~1orders/get"
+      ]
+    }
+  ]
+}

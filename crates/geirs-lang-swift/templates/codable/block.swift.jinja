@@ -1,0 +1,15 @@
+{# geirs:template codable/block.swift.jinja v1 #}
+{#- View: doc (comment lines), header (`public enum X: … {`), body (finished,
+    indented lines; "" is a blank line), after (deprecated alias lines).
+    Used for enums, tagged and untagged unions, recursive aliases. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{{ header }}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+}
+{% for line in after %}
+{{ line }}
+{% endfor %}

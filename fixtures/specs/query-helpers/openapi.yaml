@@ -1,0 +1,225 @@
+# Operations of every shape a query integration meets: GET with a cursor
+# and a page response, an offset page, a documented error body, a JSON
+# POST, a POST used as a query (`query_operations`), two request contents,
+# no body, SSE only (no helper), no inputs, an operation named like a
+# library import, a date-time query parameter and a very long name. Weak
+# page keywords: `start` alone is not a page parameter (`listLogs`), `after`
+# is one because the body has `nextCursor` (`listFeed`), `page` because the
+# operation takes a `limit` (`listOrders`).
+openapi: 3.1.0
+info: {title: query-helpers, version: "1.0.0"}
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: a page of pets
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PetPage"}
+    post:
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Pet"}
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pet"}
+        "422":
+          description: invalid
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /pets/search:
+    post:
+      operationId: searchPets
+      parameters:
+        - {name: cursor, in: query, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              properties:
+                query: {type: string}
+      responses:
+        "200":
+          description: matches
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SearchResult"}
+  /pets/watch:
+    get:
+      operationId: watchPets
+      responses:
+        "200":
+          description: pet events
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /pets/{petId}:
+    get:
+      operationId: getPet
+      parameters:
+        - {name: petId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: the pet
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pet"}
+        "404":
+          description: no such pet
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+    delete:
+      operationId: deletePet
+      parameters:
+        - {name: petId, in: path, required: true, schema: {type: string}}
+      responses:
+        "204": {description: deleted}
+  /pets/{petId}/photo:
+    put:
+      operationId: uploadPhoto
+      parameters:
+        - {name: petId, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                caption: {type: string}
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "204": {description: stored}
+  /orders:
+    get:
+      operationId: listOrders
+      parameters:
+        - {name: page, in: query, schema: {type: integer}}
+        - {name: since, in: query, schema: {type: string, format: date-time}}
+        - {name: limit, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Order"}
+  /ping:
+    get:
+      operationId: ping
+      responses:
+        "200":
+          description: alive
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Pong"}
+  /logs:
+    get:
+      operationId: listLogs
+      parameters:
+        - {name: start, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: log lines
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}}
+  /feed:
+    get:
+      operationId: listFeed
+      parameters:
+        - {name: after, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: a page of pets
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PetPage"}
+  /query-options:
+    get:
+      operationId: queryOptions
+      responses:
+        "200":
+          description: names
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}}
+  /owners/{ownerId}/pets:
+    get:
+      operationId: retrieveLongNamedCollectionOfPets
+      parameters:
+        - {name: ownerId, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: pets
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/PetPage"}
+        "404":
+          description: no such owner
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string}
+        name: {type: string}
+    PetPage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/Pet"}
+        nextCursor: {type: string}
+    SearchResult:
+      type: object
+      required: [items, meta]
+      properties:
+        items:
+          type: array
+          items: {$ref: "#/components/schemas/Pet"}
+        meta:
+          type: object
+          properties:
+            next: {type: string}
+    Order:
+      type: object
+      required: [id, placedAt]
+      properties:
+        id: {type: string}
+        placedAt: {type: string, format: date-time}
+    Pong:
+      type: object
+      required: [ok]
+      properties:
+        ok: {type: boolean}
+    Problem:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}

@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths:
+  /xml:
+    post:
+      operationId: post_xml
+      requestBody:
+        content:
+          application/xml:
+            schema: {type: object, properties: {a: {type: string}}}
+      responses: {"204": {description: ok}}
+  /form:
+    post:
+      operationId: post_form
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {type: string}
+      responses: {"204": {description: ok}}

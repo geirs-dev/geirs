@@ -1,0 +1,25 @@
+[package]
+name = "geirs-registry"
+description = "The static registry of compiled-in plugins"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+geirs-core.workspace = true
+geirs-lang-go.workspace = true
+geirs-lang-java.workspace = true
+geirs-lang-kotlin.workspace = true
+geirs-lang-python.workspace = true
+geirs-lang-rust.workspace = true
+geirs-lang-swift.workspace = true
+geirs-lang-typescript.workspace = true
+geirs-plugin.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

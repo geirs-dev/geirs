@@ -1,0 +1,64 @@
+{# geirs:template encoding-json-v2/struct.go.jinja v5 min v5 #}
+{#- View: name, doc, fields: [{name, ty, tagged (has a `json` tag), skipped
+    (`json:"-"`), wire, omitzero, doc}] (see `_macros.go.jinja`),
+    custom_marshal + marshal (statements adding the fields to `w`),
+    custom_unmarshal + unmarshal (Go fieldRule values that point into `out`) +
+    extra (the Go function that decodes an unknown key, or nil),
+    fixed: [{name, value (a Go string literal), wire}] fixed fields: no struct
+    field, a constant method, written by `marshal`. -#}
+{% import "encoding-json-v2/_macros.go.jinja" as m %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% if not fields %}
+type {{ name }} struct{}
+{% else %}
+type {{ name }} struct {
+{% for f in fields %}
+{% if f.doc and not loop.first %}
+
+{% endif %}
+{% for line in f.doc %}
+	{{ line }}
+{% endfor %}
+	{{ m.decl(f) }}
+{% endfor %}
+}
+{% endif %}
+{% for c in fixed %}
+
+// {{ c.name }} is the fixed value of the "{{ c.wire }}" property: callers never set it and {{ name }} always encodes it.
+func ({{ name }}) {{ c.name }}() string { return {{ c.value }} }
+{% endfor %}
+{% if custom_marshal %}
+
+// MarshalJSON encodes {{ name }} field by field: optional fields that are unset are left out and read-only fields are never written{% if fixed %}; fixed fields are always written{% endif %}.
+func (v {{ name }}) MarshalJSON() ([]byte, error) {
+	var w objectWriter
+{% for line in marshal %}
+	{{ line }}
+{% endfor %}
+	return w.bytes()
+}
+{% endif %}
+{% if custom_unmarshal %}
+
+// UnmarshalJSONFrom decodes {{ name }}. It fails when a required key is missing, or is null and cannot be.
+func (v *{{ name }}) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	var out {{ name }}
+{% if unmarshal %}
+	rules := []fieldRule{
+{% for rule in unmarshal %}
+		{{ rule }},
+{% endfor %}
+	}
+{% else %}
+	var rules []fieldRule
+{% endif %}
+	if err := decodeFields(dec, "{{ name }}", rules, {{ extra }}); err != nil {
+		return err
+	}
+	*v = out
+	return nil
+}
+{% endif %}

@@ -1,0 +1,24 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-RENAME-UNKNOWN",
+      "severity": "error",
+      "message": "`[names]` key `field:Foo.missing` matches nothing in the IR"
+    },
+    {
+      "code": "E-RENAME-UNKNOWN",
+      "severity": "error",
+      "message": "`[names]` key `operation:ghost` matches nothing in the IR"
+    },
+    {
+      "code": "E-RENAME-UNKNOWN",
+      "severity": "error",
+      "message": "`[names]` key `type:Nope` matches nothing in the IR"
+    }
+  ],
+  "ir": null
+}

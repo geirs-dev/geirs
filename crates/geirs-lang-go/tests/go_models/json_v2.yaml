@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info: {title: json-v2, version: "1"}
+paths: {}
+components:
+  schemas:
+    Plain:
+      type: object
+      required: [tags, labels]
+      properties:
+        tags: {type: array, items: {type: string}}
+        labels: {type: object, additionalProperties: {type: integer}}
+        note: {type: string}
+        list: {type: array, items: {type: string}}
+        extra: {type: object, additionalProperties: {type: integer}}
+        raw: {}
+    # `additionalProperties` gives it its own MarshalJSON.
+    Custom:
+      type: object
+      required: [labels]
+      properties:
+        labels: {type: object, additionalProperties: {type: integer}}
+        note: {type: string}
+      additionalProperties: {type: object, additionalProperties: {type: integer}}
+    # `time.Time` has an `IsZero` method, which `omitzero` calls.
+    Times:
+      type: object
+      properties:
+        at: {type: string, format: date-time}
+        stamp: {$ref: "#/components/schemas/Stamp"}
+    Stamp: {type: string, format: date-time}
+    AnyValue:
+      type: object
+      required: [value]
+      properties: {value: {}}
+    # Go's `[]uint8` is `[]byte`, which is base64 text in JSON.
+    Levels:
+      type: object
+      required: [direct, named, one]
+      properties:
+        direct: {type: array, items: {type: integer, format: uint8}}
+        named: {type: array, items: {$ref: "#/components/schemas/Level"}}
+        one: {type: integer, format: uint8}
+    Level: {type: integer, format: uint8}

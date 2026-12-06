@@ -1,0 +1,14 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-PARSE",
+      "severity": "error",
+      "message": "invalid YAML: did not find expected ',' or '}' at line 3 column 6, while parsing a flow mapping at line 2 column 7"
+    }
+  ],
+  "ir": null
+}

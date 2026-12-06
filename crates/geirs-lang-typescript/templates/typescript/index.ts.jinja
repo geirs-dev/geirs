@@ -1,0 +1,15 @@
+{# geirs:template typescript/index.ts.jinja v1 #}
+{#- View: exports (the export statements of the root module), schemas (the
+    root re-exports the schemas: zod / valibot models with unified names). -#}
+{% if schemas %}
+// The package root: every model (one name for its type, its schema and, for
+// an enum, its members; plus its codecs) and the runtime API.
+{% else %}
+// The package root: every model (types and codecs) and the runtime API.
+{% endif %}
+// Operations are not re-exported here: import one from
+// `<package>/operations/<name>` (or every one from `<package>/operations`) so
+// a bundle only holds what it calls; `<package>/client` binds them all.
+{% for e in exports %}
+{{ e }}
+{% endfor %}

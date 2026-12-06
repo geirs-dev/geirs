@@ -1,0 +1,7 @@
+{#- View: modules (the `./<unit>.js` specifier of every schema module, in order). -#}
+{% for m in modules %}
+export * from "{{ m }}";
+{% endfor %}
+{% if not modules %}
+export {};
+{% endif %}

@@ -1,0 +1,8 @@
+{# geirs:template dataclasses/_macros.py.jinja v1 #}
+{#- Macros of the struct template. `field(f)` writes one field (annotation, default and
+    attribute docstring), unindented, ending without a newline: the caller indents.
+    View of `f`: name, ty (the finished annotation, nullability applied), default ("" for none,
+    else the finished expression), doc (finished docstring lines, may be empty). -#}
+{% macro field(f) -%}
+{{ f.name }}: {{ f.ty }}{% if f.default %} = {{ f.default }}{% endif %}{% if f.doc %}{{ "\n" }}{{ f.doc | join("\n") }}{% endif %}
+{%- endmacro %}

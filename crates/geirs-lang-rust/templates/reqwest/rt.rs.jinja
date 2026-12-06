@@ -1,0 +1,799 @@
+{# geirs:template reqwest/rt.rs.jinja v1 #}
+{#- View: sse and lines (emit readers for the corresponding stream formats). -#}
+{% raw %}
+use super::{Error, RequestOptions};
+use bytes::Bytes;
+use reqwest::StatusCode;
+use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
+
+/// How a parameter is serialized (OpenAPI `style`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Style {
+    Simple,
+    Label,
+    Matrix,
+    Form,
+    SpaceDelimited,
+    PipeDelimited,
+    DeepObject,
+}
+
+/// The timeout of [`RequestOptions`].
+#[derive(Debug, Clone, Copy, Default)]
+pub enum Timeout {
+    /// The client's.
+    #[default]
+    Client,
+    /// None.
+    Off,
+    /// This one.
+    After(std::time::Duration),
+}
+
+/// A request that cannot be built.
+#[derive(Debug)]
+pub struct BuildError(pub Box<dyn std::error::Error + Send + Sync>);
+
+/// Why [`send`] failed.
+#[derive(Debug)]
+pub enum SendError {
+    /// The request options are invalid.
+    Options(String),
+    Transport(reqwest::Error),
+}
+
+impl From<reqwest::Error> for SendError {
+    fn from(e: reqwest::Error) -> Self {
+        SendError::Transport(e)
+    }
+}
+
+impl<E> From<SendError> for Error<E> {
+    fn from(e: SendError) -> Self {
+        match e {
+            SendError::Options(message) => Error::Request(message.into()),
+            SendError::Transport(e) => Error::Transport(e),
+        }
+    }
+}
+
+/// A response that cannot be decoded.
+#[derive(Debug)]
+pub struct DecodeError(pub Box<dyn std::error::Error + Send + Sync>);
+
+impl<E> From<BuildError> for Error<E> {
+    fn from(e: BuildError) -> Self {
+        Error::Request(e.0)
+    }
+}
+
+impl<E> From<DecodeError> for Error<E> {
+    fn from(e: DecodeError) -> Self {
+        Error::Decode(e.0)
+    }
+}
+
+pub fn build_err<T: Into<Box<dyn std::error::Error + Send + Sync>>>(e: T) -> BuildError {
+    BuildError(e.into())
+}
+
+pub fn decode_err<T: Into<Box<dyn std::error::Error + Send + Sync>>>(e: T) -> DecodeError {
+    DecodeError(e.into())
+}
+
+const HEX: &[u8; 16] = b"0123456789ABCDEF";
+
+fn unreserved(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~')
+}
+
+fn reserved(b: u8) -> bool {
+    matches!(
+        b,
+        b':' | b'/' | b'?' | b'[' | b']' | b'@' | b'!' | b'$' | b'&' | b'\'' | b'(' | b')'
+            | b'*' | b'+' | b',' | b';' | b'='
+    )
+}
+
+fn push_escaped(out: &mut String, b: u8) {
+    out.push('%');
+    out.push(char::from(HEX[usize::from(b >> 4)]));
+    out.push(char::from(HEX[usize::from(b & 0x0F)]));
+}
+
+/// Percent-encodes everything except unreserved characters.
+pub fn encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.bytes() {
+        if unreserved(b) {
+            out.push(char::from(b));
+        } else {
+            push_escaped(&mut out, b);
+        }
+    }
+    out
+}
+
+/// Like [`encode`], but reserved characters (and existing `%XX`
+/// escapes) stay as they are (`allowReserved`).
+pub fn encode_reserved(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out = String::with_capacity(s.len());
+    for (i, &b) in bytes.iter().enumerate() {
+        let escape = b == b'%'
+            && bytes.get(i + 1).is_some_and(u8::is_ascii_hexdigit)
+            && bytes.get(i + 2).is_some_and(u8::is_ascii_hexdigit);
+        if unreserved(b) || reserved(b) || escape {
+            out.push(char::from(b));
+        } else {
+            push_escaped(&mut out, b);
+        }
+    }
+    out
+}
+
+fn value(s: &str, allow_reserved: bool) -> String {
+    if allow_reserved {
+        encode_reserved(s)
+    } else {
+        encode(s)
+    }
+}
+
+/// The query string under construction.
+#[derive(Debug, Default)]
+pub struct Query {
+    buf: String,
+}
+
+impl Query {
+    fn raw(&mut self, name: &str, value: &str) {
+        if !self.buf.is_empty() {
+            self.buf.push('&');
+        }
+        self.buf.push_str(name);
+        self.buf.push('=');
+        self.buf.push_str(value);
+    }
+
+    /// Adds `name=value`, both percent-encoded.
+    pub fn pair(&mut self, name: &str, value_text: &str, allow_reserved: bool) {
+        self.raw(&encode(name), &value(value_text, allow_reserved));
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.buf.is_empty()
+    }
+
+    pub fn as_str(&self) -> &str {
+        &self.buf
+    }
+}
+
+fn join_encoded(items: &[String], sep: &str, allow_reserved: bool) -> String {
+    items
+        .iter()
+        .map(|i| value(i, allow_reserved))
+        .collect::<Vec<_>>()
+        .join(sep)
+}
+
+fn flatten(props: &[(String, String)]) -> Vec<String> {
+    props
+        .iter()
+        .flat_map(|(k, v)| [k.clone(), v.clone()])
+        .collect()
+}
+
+fn delimiter(style: Style) -> &'static str {
+    match style {
+        Style::SpaceDelimited => "%20",
+        Style::PipeDelimited => "%7C",
+        _ => ",",
+    }
+}
+
+/// A query parameter holding an array.
+pub fn query_array(
+    query: &mut Query,
+    name: &str,
+    items: &[String],
+    style: Style,
+    explode: bool,
+    allow_reserved: bool,
+) {
+    if items.is_empty() {
+        return;
+    }
+    if explode {
+        for item in items {
+            query.pair(name, item, allow_reserved);
+        }
+    } else {
+        query.raw(
+            &encode(name),
+            &join_encoded(items, delimiter(style), allow_reserved),
+        );
+    }
+}
+
+/// A query parameter holding an object.
+pub fn query_object(
+    query: &mut Query,
+    name: &str,
+    props: &[(String, String)],
+    style: Style,
+    explode: bool,
+    allow_reserved: bool,
+) {
+    if props.is_empty() {
+        return;
+    }
+    if style == Style::DeepObject {
+        for (k, v) in props {
+            query.pair(&format!("{name}[{k}]"), v, allow_reserved);
+        }
+    } else if explode {
+        for (k, v) in props {
+            query.pair(k, v, allow_reserved);
+        }
+    } else {
+        query.raw(
+            &encode(name),
+            &join_encoded(&flatten(props), delimiter(style), allow_reserved),
+        );
+    }
+}
+
+/// A path parameter holding a scalar.
+pub fn path_scalar(path: &mut String, style: Style, name: &str, text: &str) {
+    match style {
+        Style::Label => {
+            path.push('.');
+            path.push_str(&encode(text));
+        }
+        Style::Matrix => {
+            path.push(';');
+            path.push_str(&encode(name));
+            if !text.is_empty() {
+                path.push('=');
+                path.push_str(&encode(text));
+            }
+        }
+        _ => path.push_str(&encode(text)),
+    }
+}
+
+/// A path parameter holding an array.
+pub fn path_array(path: &mut String, style: Style, name: &str, items: &[String], explode: bool) {
+    match style {
+        Style::Label => {
+            path.push('.');
+            path.push_str(&join_encoded(items, if explode { "." } else { "," }, false));
+        }
+        Style::Matrix if explode => {
+            for item in items {
+                path.push(';');
+                path.push_str(&encode(name));
+                path.push('=');
+                path.push_str(&encode(item));
+            }
+        }
+        Style::Matrix => {
+            path.push(';');
+            path.push_str(&encode(name));
+            path.push('=');
+            path.push_str(&join_encoded(items, ",", false));
+        }
+        _ => path.push_str(&join_encoded(items, ",", false)),
+    }
+}
+
+/// A path parameter holding an object.
+pub fn path_object(
+    path: &mut String,
+    style: Style,
+    name: &str,
+    props: &[(String, String)],
+    explode: bool,
+) {
+    let pairs = |sep: &str| {
+        props
+            .iter()
+            .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
+            .collect::<Vec<_>>()
+            .join(sep)
+    };
+    match style {
+        Style::Label if explode => {
+            path.push('.');
+            path.push_str(&pairs("."));
+        }
+        Style::Matrix if explode => {
+            path.push(';');
+            path.push_str(&pairs(";"));
+        }
+        Style::Matrix => {
+            path.push(';');
+            path.push_str(&encode(name));
+            path.push('=');
+            path.push_str(&join_encoded(&flatten(props), ",", false));
+        }
+        Style::Label => {
+            path.push('.');
+            path.push_str(&join_encoded(&flatten(props), ",", false));
+        }
+        _ if explode => path.push_str(&pairs(",")),
+        _ => path.push_str(&join_encoded(&flatten(props), ",", false)),
+    }
+}
+
+/// The headers of a request under construction.
+#[derive(Debug, Default)]
+pub struct Headers {
+    map: HeaderMap,
+}
+
+impl Headers {
+    /// Adds a header (several values for one name are kept).
+    pub fn add(&mut self, name: &str, text: &str) -> Result<(), BuildError> {
+        let name = HeaderName::from_bytes(name.as_bytes()).map_err(build_err)?;
+        let text = HeaderValue::from_str(text).map_err(build_err)?;
+        self.map.append(name, text);
+        Ok(())
+    }
+
+    pub fn into_map(self) -> HeaderMap {
+        self.map
+    }
+}
+
+/// A header parameter holding an array (`simple` style).
+pub fn simple_array(items: &[String]) -> String {
+    items.join(",")
+}
+
+/// A header parameter holding an object (`simple` style).
+pub fn simple_object(props: &[(String, String)], explode: bool) -> String {
+    if explode {
+        props
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+            .join(",")
+    } else {
+        flatten(props).join(",")
+    }
+}
+
+/// A cookie `name=value`.
+pub fn cookie(name: &str, text: &str) -> String {
+    format!("{name}={text}")
+}
+
+/// A cookie parameter holding an array (`form` style).
+pub fn cookie_array(cookies: &mut Vec<String>, name: &str, items: &[String], explode: bool) {
+    if explode {
+        cookies.extend(items.iter().map(|i| cookie(name, i)));
+    } else if !items.is_empty() {
+        cookies.push(cookie(name, &items.join(",")));
+    }
+}
+
+/// A cookie parameter holding an object (`form` style).
+pub fn cookie_object(
+    cookies: &mut Vec<String>,
+    name: &str,
+    props: &[(String, String)],
+    explode: bool,
+) {
+    if explode {
+        cookies.extend(props.iter().map(|(k, v)| cookie(k, v)));
+    } else if !props.is_empty() {
+        cookies.push(cookie(name, &flatten(props).join(",")));
+    }
+}
+
+/// The members of a JSON object as text pairs (`null` members are left
+/// out; strings as they are, anything else as its JSON text).
+pub fn object_pairs(json: &[u8]) -> Result<Vec<(String, String)>, BuildError> {
+    match serde_json::from_slice::<serde_json::Value>(json).map_err(build_err)? {
+        serde_json::Value::Object(map) => Ok(map
+            .into_iter()
+            .filter(|(_, v)| !v.is_null())
+            .map(|(k, v)| match v {
+                serde_json::Value::String(s) => (k, s),
+                other => (k, other.to_string()),
+            })
+            .collect()),
+        other => Err(build_err(format!("expected a JSON object, got {other}"))),
+    }
+}
+
+/// JSON bytes as text.
+pub fn json_string(json: Vec<u8>) -> Result<String, BuildError> {
+    String::from_utf8(json).map_err(build_err)
+}
+
+/// `Authorization: Basic ...` for HTTP basic authentication.
+pub fn basic(user: &str, password: &str) -> String {
+    const TABLE: &[u8; 64] =
+        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let input = format!("{user}:{password}").into_bytes();
+    let mut out = String::from("Basic ");
+    for chunk in input.chunks(3) {
+        let b = [chunk[0], *chunk.get(1).unwrap_or(&0), *chunk.get(2).unwrap_or(&0)];
+        out.push(char::from(TABLE[usize::from(b[0] >> 2)]));
+        out.push(char::from(TABLE[usize::from(((b[0] & 0x03) << 4) | (b[1] >> 4))]));
+        if chunk.len() > 1 {
+            out.push(char::from(TABLE[usize::from(((b[1] & 0x0F) << 2) | (b[2] >> 6))]));
+        } else {
+            out.push('=');
+        }
+        if chunk.len() > 2 {
+            out.push(char::from(TABLE[usize::from(b[2] & 0x3F)]));
+        } else {
+            out.push('=');
+        }
+    }
+    out
+}
+
+/// Applies the call's `options` last (so they win), sends the request
+/// and reads the whole response.
+pub async fn send(
+    request: reqwest::RequestBuilder,
+    options: &RequestOptions,
+) -> Result<(StatusCode, HeaderMap, Bytes), SendError> {
+    if let Some(message) = &options.error {
+        return Err(SendError::Options(message.clone()));
+    }
+    let (http, request) = request.build_split();
+    let mut request = request?;
+    if !options.headers.is_empty() {
+        // Every value of each name the options have is replaced.
+        request.headers_mut().extend(options.headers.clone());
+    }
+    match options.timeout {
+        Timeout::Client => {}
+        Timeout::Off => *request.timeout_mut() = None,
+        Timeout::After(timeout) => *request.timeout_mut() = Some(timeout),
+    }
+    let response = http.execute(request).await?;
+    let status = response.status();
+    let headers = response.headers().clone();
+    let body = response.bytes().await?;
+    Ok((status, headers, body))
+}
+{% endraw %}
+{% if sse or lines %}
+{% raw %}
+
+/// Like [`send`], but returns the response without reading its body (for
+/// streams). The call's timeout, if any, also covers reading the body.
+pub async fn open(
+    request: reqwest::RequestBuilder,
+    options: &RequestOptions,
+) -> Result<reqwest::Response, SendError> {
+    if let Some(message) = &options.error {
+        return Err(SendError::Options(message.clone()));
+    }
+    let (http, request) = request.build_split();
+    let mut request = request?;
+    if !options.headers.is_empty() {
+        request.headers_mut().extend(options.headers.clone());
+    }
+    match options.timeout {
+        Timeout::Client => {}
+        Timeout::Off => *request.timeout_mut() = None,
+        Timeout::After(timeout) => *request.timeout_mut() = Some(timeout),
+    }
+    Ok(http.execute(request).await?)
+}
+
+type Body =
+    std::pin::Pin<Box<dyn futures_core::Stream<Item = Result<Bytes, reqwest::Error>> + Send>>;
+
+/// The response body, piece by piece; ends at the first error.
+struct Source {
+    body: Body,
+    done: bool,
+}
+
+impl Source {
+    fn new(response: reqwest::Response) -> Self {
+        Self {
+            body: Box::pin(response.bytes_stream()),
+            done: false,
+        }
+    }
+
+    fn poll_chunk(
+        &mut self,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Result<Bytes, reqwest::Error>>> {
+        if self.done {
+            return std::task::Poll::Ready(None);
+        }
+        let next = futures_core::Stream::poll_next(self.body.as_mut(), cx);
+        if let std::task::Poll::Ready(None | Some(Err(_))) = &next {
+            self.done = true;
+        }
+        next
+    }
+}
+
+/// How the data of a named event is read (by-event streams).
+#[derive(Debug, Clone, Copy)]
+pub enum EventData {
+    Json,
+    Text,
+    Empty,
+}
+
+/// A text that is valid UTF-8 (the data of a text event).
+pub fn utf8(data: Vec<u8>) -> Result<String, DecodeError> {
+    String::from_utf8(data).map_err(decode_err)
+}
+
+/// The JSON object `{"event": name, "data": ..}` of a named event, in the
+/// shape the union of events decodes. An event the table does not name
+/// carries its raw data as a string.
+fn named_event(
+    table: &[(&str, EventData)],
+    name: &str,
+    data: Vec<u8>,
+) -> Result<Vec<u8>, DecodeError> {
+    let kind = table.iter().find(|(n, _)| *n == name).map(|(_, k)| *k);
+    let mut object = serde_json::Map::new();
+    object.insert(
+        "event".to_owned(),
+        serde_json::Value::String(name.to_owned()),
+    );
+    match kind {
+        Some(EventData::Empty) => {}
+        Some(EventData::Json) => {
+            let value = serde_json::from_slice(&data).map_err(decode_err)?;
+            object.insert("data".to_owned(), value);
+        }
+        Some(EventData::Text) | None => {
+            object.insert("data".to_owned(), serde_json::Value::String(utf8(data)?));
+        }
+    }
+    serde_json::to_vec(&object).map_err(decode_err)
+}
+
+/// A dispatched event, its data not decoded yet.
+pub struct RawEvent {
+    pub event: String,
+    pub data: Vec<u8>,
+    pub id: Option<String>,
+    pub retry: Option<u64>,
+}
+
+/// The SSE decoder (WHATWG): lines end with `\n`, `\r\n` or `\r`, `:`
+/// lines are comments, `data` lines join with `\n`, a blank line
+/// dispatches (never an empty data buffer), an unfinished block at the
+/// end of the stream is dropped.
+pub struct SseReader {
+    source: Source,
+    events: Option<&'static [(&'static str, EventData)]>,
+    queue: std::collections::VecDeque<RawEvent>,
+    line: Vec<u8>,
+    skip_lf: bool,
+    first: bool,
+    name: String,
+    data: Vec<u8>,
+    last_id: Option<String>,
+    retry: Option<u64>,
+    /// The last event ID after the latest blank line.
+    committed_id: Option<String>,
+    /// The latest valid `retry:` value, in milliseconds.
+    latest_retry: Option<u64>,
+}
+
+impl SseReader {
+    pub fn new(
+        response: reqwest::Response,
+        events: Option<&'static [(&'static str, EventData)]>,
+    ) -> Self {
+        Self {
+            source: Source::new(response),
+            events,
+            queue: std::collections::VecDeque::new(),
+            line: Vec::new(),
+            skip_lf: false,
+            first: true,
+            name: String::new(),
+            data: Vec::new(),
+            last_id: None,
+            retry: None,
+            committed_id: None,
+            latest_retry: None,
+        }
+    }
+
+    pub fn last_event_id(&self) -> Option<&str> {
+        self.committed_id.as_deref()
+    }
+
+    pub fn retry(&self) -> Option<std::time::Duration> {
+        self.latest_retry.map(std::time::Duration::from_millis)
+    }
+
+    pub fn poll_event(
+        &mut self,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Result<RawEvent, super::StreamError>>> {
+        use std::task::Poll;
+        loop {
+            if let Some(mut event) = self.queue.pop_front() {
+                if let Some(table) = self.events {
+                    match named_event(table, &event.event, event.data) {
+                        Ok(data) => event.data = data,
+                        Err(e) => {
+                            return Poll::Ready(Some(Err(super::StreamError::Decode(e.0))));
+                        }
+                    }
+                }
+                return Poll::Ready(Some(Ok(event)));
+            }
+            match self.source.poll_chunk(cx) {
+                Poll::Pending => return Poll::Pending,
+                Poll::Ready(None) => return Poll::Ready(None),
+                Poll::Ready(Some(Err(e))) => {
+                    return Poll::Ready(Some(Err(super::StreamError::Transport(e))));
+                }
+                Poll::Ready(Some(Ok(chunk))) => self.feed(&chunk),
+            }
+        }
+    }
+
+    fn feed(&mut self, chunk: &[u8]) {
+        for &b in chunk {
+            if std::mem::take(&mut self.skip_lf) && b == b'\n' {
+                continue;
+            }
+            match b {
+                b'\n' => self.end_line(),
+                b'\r' => {
+                    self.end_line();
+                    self.skip_lf = true;
+                }
+                _ => self.line.push(b),
+            }
+        }
+    }
+
+    fn end_line(&mut self) {
+        let raw = std::mem::take(&mut self.line);
+        let mut line = raw.as_slice();
+        if std::mem::take(&mut self.first) {
+            line = line.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(line);
+        }
+        if line.is_empty() {
+            self.dispatch();
+            return;
+        }
+        if line.starts_with(b":") {
+            return;
+        }
+        let (field, value) = match line.iter().position(|&b| b == b':') {
+            Some(i) => {
+                let (field, rest) = line.split_at(i);
+                let value = rest.get(1..).unwrap_or_default();
+                (field, value.strip_prefix(b" ").unwrap_or(value))
+            }
+            None => (line, &[][..]),
+        };
+        match field {
+            b"event" => self.name = String::from_utf8_lossy(value).into_owned(),
+            b"data" => {
+                self.data.extend_from_slice(value);
+                self.data.push(b'\n');
+            }
+            b"id" if !value.contains(&0) => {
+                self.last_id = (!value.is_empty())
+                    .then(|| String::from_utf8_lossy(value).into_owned());
+            }
+            b"retry" if !value.is_empty() && value.iter().all(u8::is_ascii_digit) => {
+                self.retry = String::from_utf8_lossy(value).parse().ok();
+                self.latest_retry = self.retry.or(self.latest_retry);
+            }
+            _ => {}
+        }
+    }
+
+    fn dispatch(&mut self) {
+        let retry = self.retry.take();
+        let name = std::mem::take(&mut self.name);
+        let mut data = std::mem::take(&mut self.data);
+        self.committed_id.clone_from(&self.last_id);
+        if data.pop().is_none() {
+            return;
+        }
+        self.queue.push_back(RawEvent {
+            event: if name.is_empty() {
+                "message".to_owned()
+            } else {
+                name
+            },
+            data,
+            id: self.last_id.clone(),
+            retry,
+        });
+    }
+}
+{% endraw %}
+{% endif %}
+{% if lines %}
+{% raw %}
+
+/// The line decoder of JSON lines: lines end with `\n`; a trailing `\r`
+/// and a leading record separator (`0x1E`) are dropped; blank lines are
+/// skipped; a last line without `\n` still counts.
+pub struct LineReader {
+    source: Source,
+    queue: std::collections::VecDeque<Vec<u8>>,
+    line: Vec<u8>,
+}
+
+impl LineReader {
+    pub fn new(response: reqwest::Response) -> Self {
+        Self {
+            source: Source::new(response),
+            queue: std::collections::VecDeque::new(),
+            line: Vec::new(),
+        }
+    }
+
+    pub fn poll_line(
+        &mut self,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Result<Vec<u8>, super::StreamError>>> {
+        use std::task::Poll;
+        loop {
+            if let Some(line) = self.queue.pop_front() {
+                return Poll::Ready(Some(Ok(line)));
+            }
+            match self.source.poll_chunk(cx) {
+                Poll::Pending => return Poll::Pending,
+                Poll::Ready(None) => {
+                    let last = std::mem::take(&mut self.line);
+                    self.push(last);
+                    return match self.queue.pop_front() {
+                        Some(line) => Poll::Ready(Some(Ok(line))),
+                        None => Poll::Ready(None),
+                    };
+                }
+                Poll::Ready(Some(Err(e))) => {
+                    return Poll::Ready(Some(Err(super::StreamError::Transport(e))));
+                }
+                Poll::Ready(Some(Ok(chunk))) => {
+                    for &b in chunk.iter() {
+                        if b == b'\n' {
+                            let line = std::mem::take(&mut self.line);
+                            self.push(line);
+                        } else {
+                            self.line.push(b);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn push(&mut self, mut line: Vec<u8>) {
+        if line.last() == Some(&b'\r') {
+            line.pop();
+        }
+        if line.first() == Some(&0x1E) {
+            line.remove(0);
+        }
+        if !line.iter().all(u8::is_ascii_whitespace) {
+            self.queue.push_back(line);
+        }
+    }
+}
+{% endraw %}
+{% endif %}

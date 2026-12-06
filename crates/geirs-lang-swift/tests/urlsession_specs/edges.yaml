@@ -1,0 +1,217 @@
+# Client shapes no fixture reaches, for the `urlsession` tests (text checks,
+# compile check, behavior tests): arguments named like Swift keywords, the
+# reserved `options`, `body` and `form`, helpers and locals; a path and a
+# query parameter of one name; models named like generated types (`Client`,
+# `APIError`, `GetThingResponse`); nullable required array parameters with
+# nullable items; a union parameter; a mutual-TLS-only alternative; a `2XX`
+# range with a nullable JSON body; an inline multipart body with a file (no
+# form-only model, so the client declares `FileUpload`); a form model with
+# an optional nullable field; a JSON model with raw bytes sent as a
+# multipart body; a declared success header without a body; a deprecated
+# model and a deprecated operation; untagged unions of overlapping object
+# variants (one nested, one recursive, one with a variant named like a
+# decoding helper).
+openapi: 3.1.0
+info: {title: edges, version: "1.0.0"}
+paths:
+  /things/{type}/{id}:
+    get:
+      operationId: get_thing
+      security:
+        - {}
+        - mtls: []
+        - oidc: []
+        - key_query: []
+      parameters:
+        - {name: type, in: path, required: true, schema: {type: string, enum: [a, b]}}
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: id, in: query, required: true, schema: {type: integer}}
+        - {name: url, in: query, required: true, schema: {type: string, format: uri}}
+        - {name: ctx, in: header, required: true, schema: {type: string, format: date-time}}
+        - {name: options, in: query, schema: {type: string}}
+        - {name: body, in: query, schema: {type: string}}
+        - {name: form, in: query, schema: {type: string}}
+        - {name: encodeText, in: query, schema: {type: string}}
+        - {name: default, in: query, schema: {type: string}}
+        - {name: in, in: query, schema: {type: string}}
+        - name: ids
+          in: query
+          required: true
+          explode: false
+          schema: {type: [array, "null"], items: {type: [integer, "null"]}}
+        - {name: maybe, in: query, schema: {type: [string, "null"], format: uuid}}
+        - {name: when, in: cookie, schema: {type: string, format: date}}
+        - {name: shape, in: query, schema: {$ref: "#/components/schemas/Shape"}}
+      responses:
+        "2XX":
+          description: any success
+          content:
+            application/json:
+              schema:
+                type: [object, "null"]
+                properties:
+                  a: {type: string}
+        default:
+          description: an error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                note: {type: string}
+                when: {type: string, format: date-time}
+                tags: {type: array, items: {type: string}}
+      responses:
+        "204": {description: stored}
+  /settings:
+    put:
+      operationId: put_settings
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: "#/components/schemas/Settings"}
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "200":
+          description: a text answer
+          content:
+            text/plain:
+              schema: {type: string}
+  /blobs:
+    post:
+      operationId: post_blob
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "201":
+          description: created
+          headers:
+            Location: {schema: {type: string}}
+  /client:
+    get:
+      operationId: get_client
+      responses:
+        "200":
+          description: a model named like the client
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Client"}
+        "409":
+          description: a model named like an error type
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiError"}
+  /old:
+    get:
+      operationId: get_old
+      responses:
+        "200":
+          description: a deprecated model
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OldThing"}
+  /retired:
+    get:
+      operationId: get_retired
+      deprecated: true
+      responses:
+        "204": {description: gone}
+  /tree:
+    get:
+      operationId: get_tree
+      responses:
+        "200":
+          description: a recursive untagged union
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Tree"}
+components:
+  securitySchemes:
+    mtls: {type: mutualTLS}
+    oidc: {type: openIdConnect, openIdConnectUrl: "https://example.com/.well-known/openid-configuration"}
+    key_query: {type: apiKey, in: query, name: key}
+  schemas:
+    GetThingResponse:
+      description: Named like the response type of an operation.
+      type: object
+      properties:
+        x: {type: string}
+    Client:
+      type: object
+      properties:
+        name: {type: string}
+    ApiError:
+      description: Becomes `APIError` in Swift, like the client's error type.
+      type: object
+      properties:
+        code: {type: integer}
+    OldThing:
+      deprecated: true
+      type: object
+      properties:
+        name: {type: string}
+    Shape:
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    Problem:
+      type: object
+      properties:
+        title: {type: string}
+    Settings:
+      type: object
+      properties:
+        name: {type: [string, "null"]}
+        level: {type: integer}
+        flags: {type: array, items: {type: boolean}}
+    Blob:
+      type: object
+      properties:
+        data: {type: string, format: binary}
+        label: {type: string}
+    Short:
+      type: object
+      required: [t]
+      properties:
+        t: {type: integer}
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/SmallTree"
+        - $ref: "#/components/schemas/BigTree"
+    SmallTree:
+      type: object
+      required: [v]
+      properties:
+        v: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    BigTree:
+      type: object
+      required: [v, w]
+      properties:
+        v: {type: integer}
+        w: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    ShortOrOrder:
+      anyOf:
+        - $ref: "#/components/schemas/Short"
+        - $ref: "#/components/schemas/BestFitOrder"
+    BestFitOrder:
+      type: object
+      required: [t, order]
+      properties:
+        t: {type: integer}
+        order: {type: integer}

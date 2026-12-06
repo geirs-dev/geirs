@@ -1,0 +1,70 @@
+# Explicit discriminators: with and without mapping, $ref variants that
+# declare the tag property (a copy without it becomes the payload).
+openapi: 3.0.3
+info: {title: tagged-union-internal-explicit, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Pet:
+      x-geirs-open: true
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+        - $ref: "#/components/schemas/Lizard"
+      discriminator:
+        propertyName: petType
+        mapping:
+          cat: "#/components/schemas/Cat"
+          kitty: "#/components/schemas/Cat"
+          dog: Dog
+    Cat:
+      type: object
+      required: [petType, name]
+      properties:
+        petType: {type: string}
+        name: {type: string}
+        indoor: {type: boolean}
+    Dog:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        bark: {type: string, enum: [loud, quiet]}
+    Lizard:
+      description: No mapping entry; the tag value is the component name.
+      type: object
+      properties:
+        petType: {type: string}
+        scales: {type: integer}
+    Snake:
+      type: object
+      required: [petType]
+      properties:
+        petType: {type: string}
+        venomous: {type: boolean}
+    Reptile:
+      description: >-
+        A second union over Lizard with another tag value for it: Lizard
+        disagrees with itself and its tag field stays unfixed; Snake is in one
+        union only.
+      oneOf:
+        - $ref: "#/components/schemas/Lizard"
+        - $ref: "#/components/schemas/Snake"
+      discriminator:
+        propertyName: petType
+        mapping:
+          gecko: "#/components/schemas/Lizard"
+    Event:
+      description: Discriminator over inline variants with const tags.
+      oneOf:
+        - type: object
+          required: [event]
+          properties:
+            event: {type: string, enum: [created]}
+            id: {type: string}
+        - type: object
+          required: [event]
+          properties:
+            event: {type: string, enum: [deleted]}
+      discriminator:
+        propertyName: event

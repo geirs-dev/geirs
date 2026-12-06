@@ -1,0 +1,10 @@
+spec: filters
+scenarios:
+  - name: kept_operation
+    description: Only the operation the fixture's [filter] keeps exists in the client.
+    operation: list_docs
+    request: {method: GET, path: /public/docs}
+    response:
+      status: 200
+      body: {json: {id: d1}}
+    expect: {ok: {json: {id: d1}}}

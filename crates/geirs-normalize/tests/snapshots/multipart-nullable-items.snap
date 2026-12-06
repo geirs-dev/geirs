@@ -1,0 +1,164 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "multipart-nullable-items",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Tag": {
+        "name": {
+          "original": "Tag",
+          "words": [
+            "tag"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tag",
+        "usage": {
+          "json": false,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Tag/properties/name"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "upload",
+        "name": {
+          "original": "upload",
+          "words": [
+            "upload"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/upload",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/upload"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "parts": [
+                  {
+                    "wire_name": "files",
+                    "name": {
+                      "original": "files",
+                      "words": [
+                        "files"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "nullable",
+                        "inner": {
+                          "kind": "primitive",
+                          "type": "binary"
+                        }
+                      }
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "tags",
+                    "name": {
+                      "original": "tags",
+                      "words": [
+                        "tags"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "nullable",
+                        "inner": {
+                          "kind": "named",
+                          "id": "Tag"
+                        }
+                      }
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1upload/post"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "multipart_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1upload/post"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 2,
+      "sources": [
+        "#/paths/~1upload/post"
+      ]
+    },
+    {
+      "feature": "form_only_types",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Tag"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+spec: params-styles
+scenarios:
+  - name: every_style
+    description: >
+      Two path params in one segment, form-exploded arrays, a pipe-delimited
+      array, allowReserved, deepObject maps and structs, a header and a cookie.
+    operation: get_item
+    input:
+      params:
+        id: 7
+        format: json
+        verbose: 2
+        tags: [a, b c]
+        ids: [1, 2, 3]
+        q: "a/b?c"
+        filter: {color: red}
+        range: {gte: "2024-01-01", lte: "2024-12-31"}
+        labels: [x, y]
+        attrs: {env: prod}
+        window: {from: a, to: b}
+        X-Request-Id: 123e4567-e89b-12d3-a456-426614174000
+        session: s1
+    request:
+      method: GET
+      path: /items/7.json
+      query:
+        - [verbose, "2"]
+        - [tags, a]
+        - [tags, b c]
+        - [ids, "1|2|3"]
+        - [q, "a/b?c"]
+        - ["filter[color]", red]
+        - ["range[gte]", "2024-01-01"]
+        - ["range[lte]", "2024-12-31"]
+        - [labels, x]
+        - [labels, y]
+        - ["attrs[env]", prod]
+        - ["window[from]", a]
+        - ["window[to]", b]
+      headers: {X-Request-Id: 123e4567-e89b-12d3-a456-426614174000}
+      cookies: {session: s1}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: required_only
+    operation: get_item
+    input:
+      params: {id: 1, format: csv, X-Request-Id: 00000000-0000-0000-0000-000000000000}
+    request:
+      method: GET
+      path: /items/1.csv
+      headers: {X-Request-Id: 00000000-0000-0000-0000-000000000000}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: label_style_exploded_array
+    operation: get_label
+    input:
+      params: {label: [a, b]}
+    request:
+      method: GET
+      path: /labels/.a.b
+    response: {status: 200}
+    expect: {ok: null}

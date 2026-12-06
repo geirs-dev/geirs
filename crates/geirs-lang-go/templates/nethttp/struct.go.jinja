@@ -1,0 +1,14 @@
+{# geirs:template nethttp/struct.go.jinja v1 #}
+{#- View: doc (comment lines), name, fields: [{decl (`Name Type`), doc
+    (comment lines)}]. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} struct {
+{% for f in fields %}
+{% for line in f.doc %}
+	{{ line }}
+{% endfor %}
+	{{ f.decl }}
+{% endfor %}
+}

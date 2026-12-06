@@ -1,0 +1,92 @@
+# Streaming responses described without `itemSchema` (OpenAPI 3.0 `schema`
+# only; I-STREAM-ITEM-SCHEMA).
+spec: streaming-3.0
+scenarios:
+  - name: event_object_with_json_data
+    description: The schema is an event object whose data is a JSON string - the data is untyped JSON, the event name is kept.
+    operation: stream_event_objects
+    request:
+      method: GET
+      path: /events
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "event: tick\nid: 9\ndata: {\"n\": [1, 2]}\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: tick, data: {json: {n: [1, 2]}}, id: "9"}
+
+  - name: named_events_from_enums
+    operation: stream_named
+    request:
+      method: GET
+      path: /named
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "event: created\ndata: new\n\nevent: closed\ndata:\n\nevent: closed\ndata: ignored\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: created, data: {json: {event: created, data: new}}}
+          - {event: closed, data: {json: {event: closed}}}
+          - {event: closed, data: {json: {event: closed}}}
+
+  - name: schema_is_the_data_schema
+    operation: stream_ticks
+    request:
+      method: GET
+      path: /ticks
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: {\"at\": 1}\n\ndata: {\"at\": 9007199254740993}\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {json: {at: 1}}}
+          - {event: message, data: {json: {at: 9007199254740993}}}
+
+  - name: schema_is_one_line_item
+    operation: stream_tick_lines
+    request:
+      method: GET
+      path: /ticks.ndjson
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      body: {text: "{\"at\": 1}\n{\"at\": 2}\n"}
+    expect: {ok: {lines: [{at: 1}, {at: 2}]}}
+
+  - name: array_schema_is_its_items
+    operation: stream_tick_arrays
+    request:
+      method: GET
+      path: /tick-lists
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: {\"at\": 5}\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {json: {at: 5}}}
+
+  - name: error_status_is_text
+    description: Outside 2xx a text/event-stream response is plain text.
+    operation: stream_tick_arrays
+    request:
+      method: GET
+      path: /tick-lists
+      headers: {Accept: text/event-stream}
+    response:
+      status: 404
+      headers: {Content-Type: text/event-stream}
+      body: {text: "gone"}
+    expect: {error: {kind: status, status: 404, body: {text: gone}}}

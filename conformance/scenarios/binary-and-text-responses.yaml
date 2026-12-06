@@ -1,0 +1,79 @@
+spec: binary-and-text-responses
+scenarios:
+  - name: text_response_with_header
+    description: A text/csv body comes back as a string; the declared header is read.
+    operation: export_csv
+    request: {method: GET, path: /export.csv}
+    response:
+      status: 200
+      headers: {Content-Type: text/csv, X-Rate-Limit: "10"}
+      body: {text: "a,b\n1,2\n"}
+    expect: {ok: {text: "a,b\n1,2\n"}}
+
+  - name: binary_request_and_response
+    operation: export_zip
+    input:
+      body: {bytes_base64: "UEsDBAo="}
+    request:
+      method: POST
+      path: /export.zip
+      headers: {Content-Type: application/octet-stream}
+      body: {bytes_base64: "UEsDBAo="}
+    response:
+      status: 200
+      headers: {Content-Type: application/zip}
+      body: {bytes_base64: "UEsFBgAAAAA="}
+    expect: {ok: {bytes_base64: "UEsFBgAAAAA="}}
+
+  - name: declared_error_range
+    description: A 4XX range with a problem+json body is a status error carrying the decoded body.
+    operation: export_zip
+    input:
+      body: {bytes_base64: "AA=="}
+    request:
+      method: POST
+      path: /export.zip
+      body: {bytes_base64: "AA=="}
+    response:
+      status: 404
+      headers: {Content-Type: application/problem+json}
+      body: {json: {title: not found}}
+    expect: {error: {kind: status, status: 404, body: {json: {title: not found}}}}
+
+  - name: default_error_without_body
+    operation: export_zip
+    input:
+      body: {bytes_base64: "AA=="}
+    request:
+      method: POST
+      path: /export.zip
+      body: {bytes_base64: "AA=="}
+    response: {status: 500}
+    expect: {error: {kind: status, status: 500}}
+
+  - name: text_request_no_content
+    operation: put_note
+    input:
+      body: {text: "# Title\n"}
+    request:
+      method: PUT
+      path: /notes
+      headers: {Content-Type: text/markdown}
+      body: {text: "# Title\n"}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: raw_xml_response
+    description: A non-JSON response with a schema is returned as raw bytes.
+    operation: put_note
+    input:
+      body: {text: "x"}
+    request:
+      method: PUT
+      path: /notes
+      body: {text: "x"}
+    response:
+      status: 200
+      headers: {Content-Type: application/xml}
+      body: {bytes_base64: "PHgvPg=="}
+    expect: {ok: {bytes_base64: "PHgvPg=="}}

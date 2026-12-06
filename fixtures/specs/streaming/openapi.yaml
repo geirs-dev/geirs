@@ -1,0 +1,185 @@
+# Streaming responses (OpenAPI 3.1 with `itemSchema`): Server-Sent Events
+# with text, JSON and named events, newline-delimited JSON and JSON text
+# sequences, a 4xx error before the stream, and JSON+stream responses (the
+# `<operation> stream` alternative).
+openapi: 3.1.0
+info: {title: streaming, version: "1.0.0"}
+paths:
+  /text:
+    get:
+      operationId: stream_text
+      responses:
+        "200":
+          description: plain text events
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /messages:
+    get:
+      operationId: stream_messages
+      parameters:
+        - {name: topic, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: JSON events
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema: {$ref: "#/components/schemas/Message"}
+        "404":
+          description: no such topic
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /chat:
+    post:
+      operationId: stream_chat
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatRequest"}
+      responses:
+        "200":
+          description: chat events
+          content:
+            text/event-stream:
+              itemSchema:
+                x-geirs-open: true
+                oneOf:
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {const: delta}
+                      data:
+                        type: string
+                        contentMediaType: application/json
+                        contentSchema: {$ref: "#/components/schemas/Delta"}
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {const: ping}
+                      data: {type: string}
+                  - type: object
+                    required: [event]
+                    properties:
+                      event: {const: done}
+        default:
+          description: error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /rows:
+    get:
+      operationId: stream_rows
+      responses:
+        "200":
+          description: ndjson, array schema
+          content:
+            application/x-ndjson:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Row"}
+  /items:
+    get:
+      operationId: stream_items
+      responses:
+        "200":
+          description: jsonl with itemSchema and a declared header
+          headers:
+            X-Request-Id: {schema: {type: string}}
+          content:
+            application/jsonl:
+              itemSchema: {$ref: "#/components/schemas/Item"}
+  /seq:
+    get:
+      operationId: stream_seq
+      responses:
+        "200":
+          description: JSON text sequence
+          content:
+            application/json-seq:
+              itemSchema: {$ref: "#/components/schemas/Item"}
+  /either:
+    get:
+      operationId: stream_or_json
+      responses:
+        "200":
+          description: JSON or a stream
+          content:
+            application/json:
+              schema: {type: array, items: {$ref: "#/components/schemas/Item"}}
+            application/x-ndjson:
+              itemSchema: {$ref: "#/components/schemas/Item"}
+  /complete:
+    post:
+      operationId: complete
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/ChatRequest"}
+      responses:
+        "200":
+          description: the whole answer, or its deltas as they are produced
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Completion"}
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema: {$ref: "#/components/schemas/Delta"}
+        default:
+          description: error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+components:
+  schemas:
+    Message:
+      type: object
+      required: [id, text]
+      properties:
+        id: {type: string}
+        text: {type: string}
+    Delta:
+      type: object
+      required: [content]
+      properties:
+        content: {type: string}
+    ChatRequest:
+      type: object
+      required: [prompt]
+      properties:
+        prompt: {type: string}
+        stream: {type: boolean}
+    Completion:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}
+    Problem:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+    Row:
+      type: object
+      required: [n]
+      properties:
+        n: {type: integer, format: int32}
+    Item:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        score: {type: number}

@@ -1,0 +1,346 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/StringOrNumber",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Shape",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-SCHEMA-MULTI-TYPE",
+      "severity": "warning",
+      "message": "`type` lists several types (string, integer); emitted as an untagged union",
+      "location": "#/components/schemas/Loose"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "untagged-union",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "StringOrNumber": {
+        "name": {
+          "original": "StringOrNumber",
+          "words": [
+            "string",
+            "or",
+            "number"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/StringOrNumber",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "name": {
+              "original": "number",
+              "words": [
+                "number"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            }
+          }
+        ]
+      },
+      "Shape": {
+        "name": {
+          "original": "Shape",
+          "words": [
+            "shape"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shape",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Circle",
+              "words": [
+                "circle"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Circle"
+            }
+          },
+          {
+            "name": {
+              "original": "Square",
+              "words": [
+                "square"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Square"
+            }
+          },
+          {
+            "name": {
+              "original": "array",
+              "words": [
+                "array"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          },
+          {
+            "name": {
+              "original": "ShapeVariant4",
+              "words": [
+                "shape",
+                "variant",
+                "4"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ShapeVariant4"
+            }
+          }
+        ]
+      },
+      "Circle": {
+        "name": {
+          "original": "Circle",
+          "words": [
+            "circle"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Circle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "radius",
+            "name": {
+              "original": "radius",
+              "words": [
+                "radius"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Circle/properties/radius"
+          }
+        ]
+      },
+      "Square": {
+        "name": {
+          "original": "Square",
+          "words": [
+            "square"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Square",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "side",
+            "name": {
+              "original": "side",
+              "words": [
+                "side"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Square/properties/side"
+          }
+        ]
+      },
+      "Loose": {
+        "name": {
+          "original": "Loose",
+          "words": [
+            "loose"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Loose",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "name": {
+              "original": "integer",
+              "words": [
+                "integer"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            }
+          }
+        ]
+      },
+      "ShapeVariant4": {
+        "name": {
+          "original": "ShapeVariant4",
+          "words": [
+            "shape",
+            "variant",
+            "4"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/anyOf/3",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "free",
+            "name": {
+              "original": "free",
+              "words": [
+                "free"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/anyOf/3/properties/free"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "StringOrNumber",
+      "Shape",
+      "Circle",
+      "Square",
+      "Loose"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "untagged_union",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Loose",
+        "#/components/schemas/Shape",
+        "#/components/schemas/StringOrNumber"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Loose",
+        "#/components/schemas/Shape"
+      ]
+    }
+  ]
+}

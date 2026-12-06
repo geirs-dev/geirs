@@ -1,0 +1,42 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Outer:
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/Inner"
+            - type: object
+              required: [type, extra]
+              properties:
+                type: {type: string, enum: [a]}
+                extra: {type: string}
+        - allOf:
+            - $ref: "#/components/schemas/External"
+            - type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [b]}
+    Inner:
+      oneOf:
+        - {type: object, required: [type], properties: {type: {type: string, enum: [x]}}}
+        - {type: object, required: [type], properties: {type: {type: string, enum: [y]}}}
+    External:
+      oneOf:
+        - {type: object, required: [P], properties: {P: {type: string}}}
+        - {type: object, required: [Q], properties: {Q: {type: string}}}
+    # Each nested union has a tag of its own, but `NestB` nests `NestA` back:
+    # `{"x": "deep", "y": "deep"}` would send a decoder back to the tag `x`.
+    NestA:
+      oneOf:
+        - {type: object, required: [x, p], properties: {x: {const: leaf}, p: {type: integer}}}
+        - allOf:
+            - $ref: "#/components/schemas/NestB"
+            - {type: object, required: [x], properties: {x: {const: deep}}}
+    NestB:
+      oneOf:
+        - {type: object, required: [y, q], properties: {y: {const: leaf}, q: {type: integer}}}
+        - allOf:
+            - $ref: "#/components/schemas/NestA"
+            - {type: object, required: [y], properties: {y: {const: deep}}}

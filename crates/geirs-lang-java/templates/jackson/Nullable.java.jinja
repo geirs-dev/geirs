@@ -1,0 +1,131 @@
+{# geirs:template jackson/Nullable.java.jinja v1 #}
+{#- View: package. -#}
+package {{ package }};
+
+/**
+ * The value of an optional property that may also be {@code null}: absent
+ * (not sent), {@code null} (sent as {@code null}) or a value. Absent and
+ * {@code null} differ on the wire and are kept apart on re-encoding.
+ *
+ * @param <T> the type of the value
+ */
+public final class Nullable<T> {
+    private enum State {
+        ABSENT,
+        NULL,
+        PRESENT
+    }
+
+    private final State state;
+    private final T value;
+
+    private Nullable(State state, T value) {
+        this.state = state;
+        this.value = value;
+    }
+
+    /**
+     * The property is not sent.
+     *
+     * @param <T> the type of the value
+     * @return an absent value
+     */
+    public static <T> Nullable<T> absent() {
+        return new Nullable<>(State.ABSENT, null);
+    }
+
+    /**
+     * The property is sent as {@code null}.
+     *
+     * @param <T> the type of the value
+     * @return a {@code null} value
+     */
+    public static <T> Nullable<T> ofNull() {
+        return new Nullable<>(State.NULL, null);
+    }
+
+    /**
+     * The property holds {@code value}.
+     *
+     * @param <T> the type of the value
+     * @param value the value; {@code null} gives {@link #ofNull()}
+     * @return a present value
+     */
+    public static <T> Nullable<T> of(T value) {
+        return value == null ? ofNull() : new Nullable<>(State.PRESENT, value);
+    }
+
+    /**
+     * Whether the property is absent.
+     *
+     * @return {@code true} when absent
+     */
+    public boolean isAbsent() {
+        return this.state == State.ABSENT;
+    }
+
+    /**
+     * Whether the property is {@code null}.
+     *
+     * @return {@code true} when sent as {@code null}
+     */
+    public boolean isNull() {
+        return this.state == State.NULL;
+    }
+
+    /**
+     * Whether the property holds a value.
+     *
+     * @return {@code true} when present and not {@code null}
+     */
+    public boolean isPresent() {
+        return this.state == State.PRESENT;
+    }
+
+    /**
+     * The value.
+     *
+     * @return the value
+     * @throws java.util.NoSuchElementException when absent or {@code null}
+     */
+    public T get() {
+        if (this.state != State.PRESENT) {
+            throw new java.util.NoSuchElementException("no value: " + this.state.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        return this.value;
+    }
+
+    /**
+     * The value, or {@code other} when absent or {@code null}.
+     *
+     * @param other the fallback
+     * @return the value or {@code other}
+     */
+    public T orElse(T other) {
+        return this.state == State.PRESENT ? this.value : other;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof Nullable<?> n
+                && n.state == this.state
+                && java.util.Objects.equals(n.value, this.value);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(this.state, this.value);
+    }
+
+    @Override
+    public String toString() {
+        switch (this.state) {
+            case ABSENT:
+                return "Nullable.absent";
+            case NULL:
+                return "Nullable.null";
+            default:
+                return "Nullable[" + this.value + "]";
+        }
+    }
+}

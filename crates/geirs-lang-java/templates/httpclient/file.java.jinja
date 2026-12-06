@@ -1,0 +1,18 @@
+{# geirs:template httpclient/file.java.jinja v1 #}
+{#- View: package, doc (Javadoc lines), annotations (lines), header
+    (`public final class X {` or `public record X(…) {`), body (finished, indented
+    lines; "" is a blank line), footer (the closing line). One class per
+    file. -#}
+package {{ package }};
+
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for line in annotations %}
+{{ line }}
+{% endfor %}
+{{ header }}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+{{ footer }}

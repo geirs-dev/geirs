@@ -1,0 +1,23 @@
+spec: multipart-nullable-items
+scenarios:
+  - name: nullable_items_as_files_and_json
+    description: Nullable binary items go as files, nullable model items as JSON parts.
+    operation: upload
+    input:
+      body:
+        multipart:
+          - {name: files, bytes_base64: "YQ==", file_name: a.txt}
+          - {name: files, bytes_base64: "Yg==", file_name: b.txt}
+          - {name: tags, json: {name: x}}
+          - {name: tags, json: {name: y}}
+    request:
+      method: POST
+      path: /upload
+      body:
+        multipart:
+          - {name: files, bytes_base64: "YQ==", file_name: a.txt}
+          - {name: files, bytes_base64: "Yg==", file_name: b.txt}
+          - {name: tags, json: {name: x}, content_type: application/json}
+          - {name: tags, json: {name: y}, content_type: application/json}
+    response: {status: 204}
+    expect: {ok: null}

@@ -1,0 +1,3960 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/TextOrSummary",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/TextOrLogin",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Lists",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "variant name `array` collides with another in the same scope; using `array_2`",
+      "location": "#/components/schemas/Lists/anyOf/1"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Plain",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Items",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Values",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Pos",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Extra",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Opt",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Chain",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Dirs",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Internal",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/External",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Adjacent",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Nulls",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Tie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Link",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Rec",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Plain`, all required properties of `PlainA` are properties of `PlainB`, so a value of `PlainB` may also decode as `PlainA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Plain",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Items`, all required properties of `ItemsA` are properties of `ItemsB`, so a value of `ItemsB` may also decode as `ItemsA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Items",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Values`, all required properties of `ValuesA` are properties of `ValuesB`, so a value of `ValuesB` may also decode as `ValuesA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Values",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Pos`, all required properties of `PosA` are properties of `PosB`, so a value of `PosB` may also decode as `PosA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Pos",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Extra`, all required properties of `ExtraA` are properties of `ExtraB`, so a value of `ExtraB` may also decode as `ExtraA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Extra",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Opt`, all required properties of `OptA` are properties of `OptB`, so a value of `OptB` may also decode as `OptA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Opt",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Chain`, all required properties of `ChainA` are properties of `ChainB`, so a value of `ChainB` may also decode as `ChainA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Chain",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Dirs`, all required properties of `DirsA` are properties of `DirsB`, so a value of `DirsB` may also decode as `DirsA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Dirs",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Internal`, all required properties of `InternalA` are properties of `InternalB`, so a value of `InternalB` may also decode as `InternalA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Internal",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `External`, all required properties of `ExternalA` are properties of `ExternalB`, so a value of `ExternalB` may also decode as `ExternalA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/External",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Adjacent`, all required properties of `AdjacentA` are properties of `AdjacentB`, so a value of `AdjacentB` may also decode as `AdjacentA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Adjacent",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Tie`, all required properties of `TieA` are properties of `TieB`, so a value of `TieB` may also decode as `TieA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Tie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Link`, all required properties of `LinkA` are properties of `LinkB`, so a value of `LinkB` may also decode as `LinkA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Link",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Rec`, all required properties of `RecA` are properties of `RecB`, so a value of `RecB` may also decode as `RecA`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Rec",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "untagged-union-keys",
+      "version": "1",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "TextOrSummary": {
+        "name": {
+          "original": "TextOrSummary",
+          "words": [
+            "text",
+            "or",
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TextOrSummary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          }
+        ]
+      },
+      "Summary": {
+        "name": {
+          "original": "Summary",
+          "words": [
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Summary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Summary/properties/total"
+          },
+          {
+            "wire_name": "note",
+            "name": {
+              "original": "note",
+              "words": [
+                "note"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Summary/properties/note"
+          }
+        ]
+      },
+      "TextOrLogin": {
+        "name": {
+          "original": "TextOrLogin",
+          "words": [
+            "text",
+            "or",
+            "login"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TextOrLogin",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          },
+          {
+            "name": {
+              "original": "Login",
+              "words": [
+                "login"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Login"
+            }
+          }
+        ]
+      },
+      "Login": {
+        "name": {
+          "original": "Login",
+          "words": [
+            "login"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Login",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "user",
+            "name": {
+              "original": "user",
+              "words": [
+                "user"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Login/properties/user"
+          },
+          {
+            "wire_name": "password",
+            "name": {
+              "original": "password",
+              "words": [
+                "password"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "write_only": true,
+            "source": "#/components/schemas/Login/properties/password"
+          }
+        ]
+      },
+      "Lists": {
+        "name": {
+          "original": "Lists",
+          "words": [
+            "lists"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Lists",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "array",
+              "words": [
+                "array"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Foo"
+              }
+            }
+          },
+          {
+            "name": {
+              "original": "array",
+              "words": [
+                "array",
+                "2"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Bar"
+              }
+            }
+          }
+        ]
+      },
+      "Foo": {
+        "name": {
+          "original": "Foo",
+          "words": [
+            "foo"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Foo",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "f",
+            "name": {
+              "original": "f",
+              "words": [
+                "f"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Foo/properties/f"
+          }
+        ]
+      },
+      "Bar": {
+        "name": {
+          "original": "Bar",
+          "words": [
+            "bar"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Bar",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Bar/properties/b"
+          }
+        ]
+      },
+      "NeedX": {
+        "name": {
+          "original": "NeedX",
+          "words": [
+            "need",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NeedX",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NeedX/properties/x"
+          },
+          {
+            "wire_name": "o",
+            "name": {
+              "original": "o",
+              "words": [
+                "o"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/NeedX/properties/o"
+          }
+        ]
+      },
+      "NeedY": {
+        "name": {
+          "original": "NeedY",
+          "words": [
+            "need",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NeedY",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NeedY/properties/y"
+          },
+          {
+            "wire_name": "o",
+            "name": {
+              "original": "o",
+              "words": [
+                "o"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/NeedY/properties/o"
+          }
+        ]
+      },
+      "Plain": {
+        "name": {
+          "original": "Plain",
+          "words": [
+            "plain"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Plain",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "PlainA",
+              "words": [
+                "plain",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PlainA"
+            }
+          },
+          {
+            "name": {
+              "original": "PlainB",
+              "words": [
+                "plain",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PlainB"
+            }
+          }
+        ]
+      },
+      "PlainA": {
+        "name": {
+          "original": "PlainA",
+          "words": [
+            "plain",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PlainA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PlainA/properties/data"
+          }
+        ]
+      },
+      "PlainB": {
+        "name": {
+          "original": "PlainB",
+          "words": [
+            "plain",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PlainB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PlainB/properties/data"
+          }
+        ]
+      },
+      "Items": {
+        "name": {
+          "original": "Items",
+          "words": [
+            "items"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Items",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "ItemsA",
+              "words": [
+                "items",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ItemsA"
+            }
+          },
+          {
+            "name": {
+              "original": "ItemsB",
+              "words": [
+                "items",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ItemsB"
+            }
+          }
+        ]
+      },
+      "ItemsA": {
+        "name": {
+          "original": "ItemsA",
+          "words": [
+            "items",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ItemsA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "nullable",
+                "inner": {
+                  "kind": "named",
+                  "id": "NeedX"
+                }
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ItemsA/properties/data"
+          }
+        ]
+      },
+      "ItemsB": {
+        "name": {
+          "original": "ItemsB",
+          "words": [
+            "items",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ItemsB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "nullable",
+                "inner": {
+                  "kind": "named",
+                  "id": "NeedY"
+                }
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ItemsB/properties/data"
+          }
+        ]
+      },
+      "Values": {
+        "name": {
+          "original": "Values",
+          "words": [
+            "values"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Values",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "ValuesA",
+              "words": [
+                "values",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ValuesA"
+            }
+          },
+          {
+            "name": {
+              "original": "ValuesB",
+              "words": [
+                "values",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ValuesB"
+            }
+          }
+        ]
+      },
+      "ValuesA": {
+        "name": {
+          "original": "ValuesA",
+          "words": [
+            "values",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ValuesA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "NeedX"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ValuesA/properties/data"
+          }
+        ]
+      },
+      "ValuesB": {
+        "name": {
+          "original": "ValuesB",
+          "words": [
+            "values",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ValuesB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "NeedY"
+              }
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ValuesB/properties/data"
+          }
+        ]
+      },
+      "Pos": {
+        "name": {
+          "original": "Pos",
+          "words": [
+            "pos"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pos",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "PosA",
+              "words": [
+                "pos",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PosA"
+            }
+          },
+          {
+            "name": {
+              "original": "PosB",
+              "words": [
+                "pos",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PosB"
+            }
+          }
+        ]
+      },
+      "PosA": {
+        "name": {
+          "original": "PosA",
+          "words": [
+            "pos",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PosA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PosAData"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PosA/properties/data"
+          }
+        ]
+      },
+      "PosB": {
+        "name": {
+          "original": "PosB",
+          "words": [
+            "pos",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PosB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PosBData"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/PosB/properties/data"
+          }
+        ]
+      },
+      "Extra": {
+        "name": {
+          "original": "Extra",
+          "words": [
+            "extra"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Extra",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "ExtraA",
+              "words": [
+                "extra",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExtraA"
+            }
+          },
+          {
+            "name": {
+              "original": "ExtraB",
+              "words": [
+                "extra",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExtraB"
+            }
+          }
+        ]
+      },
+      "ExtraA": {
+        "name": {
+          "original": "ExtraA",
+          "words": [
+            "extra",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExtraA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExtraX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ExtraA/properties/data"
+          }
+        ]
+      },
+      "ExtraB": {
+        "name": {
+          "original": "ExtraB",
+          "words": [
+            "extra",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExtraB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExtraY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ExtraB/properties/data"
+          }
+        ]
+      },
+      "ExtraX": {
+        "name": {
+          "original": "ExtraX",
+          "words": [
+            "extra",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExtraX",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ExtraX/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "named",
+          "id": "NeedX"
+        }
+      },
+      "ExtraY": {
+        "name": {
+          "original": "ExtraY",
+          "words": [
+            "extra",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExtraY",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ExtraY/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "named",
+          "id": "NeedY"
+        }
+      },
+      "Opt": {
+        "name": {
+          "original": "Opt",
+          "words": [
+            "opt"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Opt",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "OptA",
+              "words": [
+                "opt",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OptA"
+            }
+          },
+          {
+            "name": {
+              "original": "OptB",
+              "words": [
+                "opt",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OptB"
+            }
+          }
+        ]
+      },
+      "OptA": {
+        "name": {
+          "original": "OptA",
+          "words": [
+            "opt",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OptA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Foo"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OptA/properties/data"
+          }
+        ]
+      },
+      "OptB": {
+        "name": {
+          "original": "OptB",
+          "words": [
+            "opt",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OptB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Bar"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OptB/properties/data"
+          }
+        ]
+      },
+      "Chain": {
+        "name": {
+          "original": "Chain",
+          "words": [
+            "chain"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Chain",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "ChainA",
+              "words": [
+                "chain",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainA"
+            }
+          },
+          {
+            "name": {
+              "original": "ChainB",
+              "words": [
+                "chain",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainB"
+            }
+          }
+        ]
+      },
+      "ChainA": {
+        "name": {
+          "original": "ChainA",
+          "words": [
+            "chain",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChainA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ChainA/properties/data"
+          }
+        ]
+      },
+      "ChainB": {
+        "name": {
+          "original": "ChainB",
+          "words": [
+            "chain",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChainB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ChainB/properties/data"
+          }
+        ]
+      },
+      "ChainX": {
+        "name": {
+          "original": "ChainX",
+          "words": [
+            "chain",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChainX",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "ChainX",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ChainX/properties/x"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainX"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ChainX/properties/next"
+          }
+        ]
+      },
+      "ChainY": {
+        "name": {
+          "original": "ChainY",
+          "words": [
+            "chain",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChainY",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "ChainY",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ChainY/properties/y"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainY"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ChainY/properties/next"
+          }
+        ]
+      },
+      "Dirs": {
+        "name": {
+          "original": "Dirs",
+          "words": [
+            "dirs"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Dirs",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "DirsA",
+              "words": [
+                "dirs",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DirsA"
+            }
+          },
+          {
+            "name": {
+              "original": "DirsB",
+              "words": [
+                "dirs",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DirsB"
+            }
+          }
+        ]
+      },
+      "DirsA": {
+        "name": {
+          "original": "DirsA",
+          "words": [
+            "dirs",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DirsA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DirX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/DirsA/properties/data"
+          }
+        ]
+      },
+      "DirsB": {
+        "name": {
+          "original": "DirsB",
+          "words": [
+            "dirs",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DirsB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DirY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/DirsB/properties/data"
+          }
+        ]
+      },
+      "DirX": {
+        "name": {
+          "original": "DirX",
+          "words": [
+            "dir",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DirX",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "alias_target"
+            },
+            "target": "DirX",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "named",
+            "id": "DirX"
+          }
+        }
+      },
+      "DirY": {
+        "name": {
+          "original": "DirY",
+          "words": [
+            "dir",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DirY",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "alias_target"
+            },
+            "target": "DirY",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "named",
+            "id": "DirY"
+          }
+        }
+      },
+      "Internal": {
+        "name": {
+          "original": "Internal",
+          "words": [
+            "internal"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Internal",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "InternalA",
+              "words": [
+                "internal",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "InternalA"
+            }
+          },
+          {
+            "name": {
+              "original": "InternalB",
+              "words": [
+                "internal",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "InternalB"
+            }
+          }
+        ]
+      },
+      "InternalA": {
+        "name": {
+          "original": "InternalA",
+          "words": [
+            "internal",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/InternalA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "InternalX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/InternalA/properties/data"
+          }
+        ]
+      },
+      "InternalB": {
+        "name": {
+          "original": "InternalB",
+          "words": [
+            "internal",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/InternalB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "InternalY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/InternalB/properties/data"
+          }
+        ]
+      },
+      "External": {
+        "name": {
+          "original": "External",
+          "words": [
+            "external"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/External",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "ExternalA",
+              "words": [
+                "external",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExternalA"
+            }
+          },
+          {
+            "name": {
+              "original": "ExternalB",
+              "words": [
+                "external",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExternalB"
+            }
+          }
+        ]
+      },
+      "ExternalA": {
+        "name": {
+          "original": "ExternalA",
+          "words": [
+            "external",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExternalA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExternalX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ExternalA/properties/data"
+          }
+        ]
+      },
+      "ExternalB": {
+        "name": {
+          "original": "ExternalB",
+          "words": [
+            "external",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExternalB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ExternalY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ExternalB/properties/data"
+          }
+        ]
+      },
+      "Adjacent": {
+        "name": {
+          "original": "Adjacent",
+          "words": [
+            "adjacent"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Adjacent",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "AdjacentA",
+              "words": [
+                "adjacent",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "AdjacentA"
+            }
+          },
+          {
+            "name": {
+              "original": "AdjacentB",
+              "words": [
+                "adjacent",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "AdjacentB"
+            }
+          }
+        ]
+      },
+      "AdjacentA": {
+        "name": {
+          "original": "AdjacentA",
+          "words": [
+            "adjacent",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AdjacentA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "AdjacentX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/AdjacentA/properties/data"
+          }
+        ]
+      },
+      "AdjacentB": {
+        "name": {
+          "original": "AdjacentB",
+          "words": [
+            "adjacent",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AdjacentB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "AdjacentY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/AdjacentB/properties/data"
+          }
+        ]
+      },
+      "InternalX": {
+        "name": {
+          "original": "InternalX",
+          "words": [
+            "internal",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/InternalX",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "InternalXOne"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ExternalX": {
+        "name": {
+          "original": "ExternalX",
+          "words": [
+            "external",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExternalX",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "external"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "NeedX"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ],
+        "open": false
+      },
+      "AdjacentX": {
+        "name": {
+          "original": "AdjacentX",
+          "words": [
+            "adjacent",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AdjacentX",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "adjacent",
+          "tag": "t",
+          "content": "c"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "NeedX"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ],
+        "open": false
+      },
+      "InternalY": {
+        "name": {
+          "original": "InternalY",
+          "words": [
+            "internal",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/InternalY",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "InternalYOne"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ExternalY": {
+        "name": {
+          "original": "ExternalY",
+          "words": [
+            "external",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ExternalY",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "external"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "NeedY"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ],
+        "open": false
+      },
+      "AdjacentY": {
+        "name": {
+          "original": "AdjacentY",
+          "words": [
+            "adjacent",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AdjacentY",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "adjacent",
+          "tag": "t",
+          "content": "c"
+        },
+        "variants": [
+          {
+            "tag_value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "NeedY"
+            }
+          },
+          {
+            "tag_value": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ],
+        "open": false
+      },
+      "Nulls": {
+        "name": {
+          "original": "Nulls",
+          "words": [
+            "nulls"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nulls",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "NullsA",
+              "words": [
+                "nulls",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NullsA"
+            }
+          },
+          {
+            "name": {
+              "original": "NullsB",
+              "words": [
+                "nulls",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NullsB"
+            }
+          }
+        ]
+      },
+      "NullsA": {
+        "name": {
+          "original": "NullsA",
+          "words": [
+            "nulls",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NullsA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "n",
+            "name": {
+              "original": "n",
+              "words": [
+                "n"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": true,
+            "source": "#/components/schemas/NullsA/properties/n"
+          },
+          {
+            "wire_name": "j",
+            "name": {
+              "original": "j",
+              "words": [
+                "j"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "json_value"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NullsA/properties/j"
+          },
+          {
+            "wire_name": "q",
+            "name": {
+              "original": "q",
+              "words": [
+                "q"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NullsA/properties/q"
+          },
+          {
+            "wire_name": "o",
+            "name": {
+              "original": "o",
+              "words": [
+                "o"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/NullsA/properties/o"
+          }
+        ]
+      },
+      "NullsB": {
+        "name": {
+          "original": "NullsB",
+          "words": [
+            "nulls",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NullsB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "z",
+            "name": {
+              "original": "z",
+              "words": [
+                "z"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NullsB/properties/z"
+          }
+        ]
+      },
+      "Tie": {
+        "name": {
+          "original": "Tie",
+          "words": [
+            "tie"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tie",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 0
+            },
+            "target": "TieA",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 1
+            },
+            "target": "TieB",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "TieA",
+              "words": [
+                "tie",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "TieA"
+            }
+          },
+          {
+            "name": {
+              "original": "TieB",
+              "words": [
+                "tie",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "TieB"
+            }
+          }
+        ]
+      },
+      "TieA": {
+        "name": {
+          "original": "TieA",
+          "words": [
+            "tie",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TieA",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tie",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TieA/properties/v"
+          },
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/TieA/properties/a"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tie"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/TieA/properties/next"
+          }
+        ]
+      },
+      "TieB": {
+        "name": {
+          "original": "TieB",
+          "words": [
+            "tie",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TieB",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tie",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TieB/properties/v"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/TieB/properties/b"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tie"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/TieB/properties/next"
+          }
+        ]
+      },
+      "Link": {
+        "name": {
+          "original": "Link",
+          "words": [
+            "link"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Link",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "LinkA",
+              "words": [
+                "link",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "LinkA"
+            }
+          },
+          {
+            "name": {
+              "original": "LinkB",
+              "words": [
+                "link",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "LinkB"
+            }
+          }
+        ]
+      },
+      "LinkA": {
+        "name": {
+          "original": "LinkA",
+          "words": [
+            "link",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/LinkA",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PairX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/LinkA/properties/data"
+          }
+        ]
+      },
+      "PairX": {
+        "name": {
+          "original": "PairX",
+          "words": [
+            "pair",
+            "x"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PairX",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "tuple_item",
+              "index": 1
+            },
+            "target": "PairX",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedX"
+            },
+            "source": "#/components/schemas/PairX/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "PairX"
+              }
+            },
+            "source": "#/components/schemas/PairX/prefixItems/1"
+          }
+        ]
+      },
+      "LinkB": {
+        "name": {
+          "original": "LinkB",
+          "words": [
+            "link",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/LinkB",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PairY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/LinkB/properties/data"
+          }
+        ]
+      },
+      "PairY": {
+        "name": {
+          "original": "PairY",
+          "words": [
+            "pair",
+            "y"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PairY",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "tuple_item",
+              "index": 1
+            },
+            "target": "PairY",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedY"
+            },
+            "source": "#/components/schemas/PairY/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "PairY"
+              }
+            },
+            "source": "#/components/schemas/PairY/prefixItems/1"
+          }
+        ]
+      },
+      "Rec": {
+        "name": {
+          "original": "Rec",
+          "words": [
+            "rec"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Rec",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 0
+            },
+            "target": "RecA",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 1
+            },
+            "target": "RecB",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "RecA",
+              "words": [
+                "rec",
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "RecA"
+            }
+          },
+          {
+            "name": {
+              "original": "RecB",
+              "words": [
+                "rec",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "RecB"
+            }
+          }
+        ]
+      },
+      "RecA": {
+        "name": {
+          "original": "RecA",
+          "words": [
+            "rec",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/RecA",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Rec",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Rec"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/RecA/properties/next"
+          },
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedX"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/RecA/properties/data"
+          }
+        ]
+      },
+      "RecB": {
+        "name": {
+          "original": "RecB",
+          "words": [
+            "rec",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/RecB",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Rec",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Rec"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/RecB/properties/next"
+          },
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedY"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/RecB/properties/data"
+          }
+        ]
+      },
+      "Open": {
+        "name": {
+          "original": "Open",
+          "words": [
+            "open"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Open",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Open/properties/id"
+          },
+          {
+            "wire_name": "a\"b",
+            "name": {
+              "original": "a\"b",
+              "words": [
+                "a",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Open/properties/a\"b"
+          }
+        ],
+        "additional": {
+          "kind": "primitive",
+          "type": "integer",
+          "bits": 64,
+          "signed": true
+        }
+      },
+      "PosAData": {
+        "name": {
+          "original": "PosAData",
+          "words": [
+            "pos",
+            "a",
+            "data"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/PosA/properties/data",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/PosA/properties/data/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedX"
+            },
+            "source": "#/components/schemas/PosA/properties/data/prefixItems/1"
+          }
+        ]
+      },
+      "PosBData": {
+        "name": {
+          "original": "PosBData",
+          "words": [
+            "pos",
+            "b",
+            "data"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/PosB/properties/data",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/PosB/properties/data/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "NeedY"
+            },
+            "source": "#/components/schemas/PosB/properties/data/prefixItems/1"
+          }
+        ]
+      },
+      "InternalXOne": {
+        "name": {
+          "original": "InternalXOne",
+          "words": [
+            "internal",
+            "x",
+            "one"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/InternalX/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/InternalX/oneOf/0/properties/x"
+          },
+          {
+            "wire_name": "o",
+            "name": {
+              "original": "o",
+              "words": [
+                "o"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/InternalX/oneOf/0/properties/o"
+          }
+        ]
+      },
+      "InternalYOne": {
+        "name": {
+          "original": "InternalYOne",
+          "words": [
+            "internal",
+            "y",
+            "one"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/InternalY/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/InternalY/oneOf/0/properties/y"
+          },
+          {
+            "wire_name": "o",
+            "name": {
+              "original": "o",
+              "words": [
+                "o"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/InternalY/oneOf/0/properties/o"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "TextOrSummary",
+      "Summary",
+      "TextOrLogin",
+      "Login",
+      "Lists",
+      "Foo",
+      "Bar",
+      "NeedX",
+      "NeedY",
+      "Plain",
+      "PlainA",
+      "PlainB",
+      "Items",
+      "ItemsA",
+      "ItemsB",
+      "Values",
+      "ValuesA",
+      "ValuesB",
+      "Pos",
+      "PosA",
+      "PosB",
+      "Extra",
+      "ExtraA",
+      "ExtraB",
+      "ExtraX",
+      "ExtraY",
+      "Opt",
+      "OptA",
+      "OptB",
+      "Chain",
+      "ChainA",
+      "ChainB",
+      "ChainX",
+      "ChainY",
+      "Dirs",
+      "DirsA",
+      "DirsB",
+      "DirX",
+      "DirY",
+      "Internal",
+      "InternalA",
+      "InternalB",
+      "External",
+      "ExternalA",
+      "ExternalB",
+      "Adjacent",
+      "AdjacentA",
+      "AdjacentB",
+      "InternalX",
+      "ExternalX",
+      "AdjacentX",
+      "InternalY",
+      "ExternalY",
+      "AdjacentY",
+      "Nulls",
+      "NullsA",
+      "NullsB",
+      "Tie",
+      "TieA",
+      "TieB",
+      "Link",
+      "LinkA",
+      "PairX",
+      "LinkB",
+      "PairY",
+      "Rec",
+      "RecA",
+      "RecB",
+      "Open"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tagged_union_internal",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/InternalX",
+        "#/components/schemas/InternalY"
+      ]
+    },
+    {
+      "feature": "tagged_union_external",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/ExternalX",
+        "#/components/schemas/ExternalY"
+      ]
+    },
+    {
+      "feature": "tagged_union_adjacent",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/AdjacentX",
+        "#/components/schemas/AdjacentY"
+      ]
+    },
+    {
+      "feature": "untagged_union",
+      "count": 18,
+      "sources": [
+        "#/components/schemas/Adjacent",
+        "#/components/schemas/Chain",
+        "#/components/schemas/Dirs",
+        "#/components/schemas/External",
+        "#/components/schemas/Extra"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 12,
+      "sources": [
+        "#/components/schemas/ChainX",
+        "#/components/schemas/ChainY",
+        "#/components/schemas/DirX",
+        "#/components/schemas/DirY",
+        "#/components/schemas/PairX"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/DirX",
+        "#/components/schemas/DirY",
+        "#/components/schemas/ValuesA/properties/data",
+        "#/components/schemas/ValuesB/properties/data"
+      ]
+    },
+    {
+      "feature": "tuples",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/PairX",
+        "#/components/schemas/PairY",
+        "#/components/schemas/PosA/properties/data",
+        "#/components/schemas/PosB/properties/data"
+      ]
+    },
+    {
+      "feature": "additional_properties",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/ExtraX",
+        "#/components/schemas/ExtraY",
+        "#/components/schemas/Open"
+      ]
+    },
+    {
+      "feature": "required_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/NullsA/properties/n"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Summary/properties/note"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/ItemsA/properties/data",
+        "#/components/schemas/ItemsB/properties/data"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 31,
+      "sources": [
+        "#/components/schemas/AdjacentX",
+        "#/components/schemas/AdjacentY",
+        "#/components/schemas/Bar/properties/b",
+        "#/components/schemas/ChainX/properties/x",
+        "#/components/schemas/ChainY/properties/y"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/NullsA/properties/j"
+      ]
+    },
+    {
+      "feature": "write_only_fields",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Login/properties/password"
+      ]
+    }
+  ]
+}

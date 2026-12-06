@@ -1,0 +1,18 @@
+[
+  {"type": "Outer", "cases": [
+    {"name": "fit:a_nested_variant_without_its_keys_does_not_score", "json": {"t": 1, "x": 2, "y": 3}, "expect": "roundtrip", "encoded": {"t": 1, "x": 2}},
+    {"name": "fit:a_nested_variant_with_its_keys_scores", "json": {"t": 1, "z": 2, "y": 3}, "expect": "roundtrip"}
+  ]},
+  {"type": "Inner", "cases": [
+    {"name": "fit:shared_keys_keep_the_shorter_variant", "json": {"t": 1, "x": 2}, "expect": "roundtrip", "encoded": {"t": 1}}
+  ]},
+  {"type": "Tree", "cases": [
+    {"name": "fit:an_unknown_key_at_every_level", "json": {"v": 1, "w": 2, "next": {"v": 1, "w": 2, "extra": true}, "extra": true}, "expect": "roundtrip", "encoded": {"v": 1, "w": 2, "next": {"v": 1, "w": 2}}}
+  ]},
+  {"type": "Nul", "cases": [
+    {"name": "fit:a_missing_nullable_key_does_not_rule_a_variant_out", "json": {"a": 1, "b": 2}, "expect": "roundtrip", "encoded": {"a": 1, "b": 2, "n": null}}
+  ]},
+  {"type": "NulOther", "cases": [
+    {"name": "fit:a_missing_nullable_key_does_not_rule_a_variant_out", "json": {"a": 1, "b": 2}, "expect": "roundtrip", "encoded": {"a": 1, "b": 2, "n": null}}
+  ]}
+]

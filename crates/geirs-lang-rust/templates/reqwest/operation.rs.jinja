@@ -1,0 +1,15 @@
+{# geirs:template reqwest/operation.rs.jinja v1 #}
+{#- View: doc (`///` lines), attrs (attribute lines: deprecation), name,
+    args (each `name: Type`), ret (the `ApiResult<..>` type),
+    body (the statements of the method, one per line). -#}
+{% for line in doc %}
+    {{ line }}
+{% endfor %}
+{% for a in attrs %}
+    {{ a }}
+{% endfor %}
+    pub async fn {{ name }}(&self{% for a in args %}, {{ a }}{% endfor %}) -> {{ ret }} {
+{% for line in body %}
+        {{ line }}
+{% endfor %}
+    }

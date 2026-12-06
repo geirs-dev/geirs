@@ -1,0 +1,45 @@
+# Enums with awkward values, integer enums, x-enum-varnames, open enums
+# (`x-geirs-open: true`) next to closed ones (the default, and explicit).
+openapi: 3.1.0
+info: {title: enums, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Awkward:
+      x-geirs-open: true
+      type: string
+      enum: ["-", "+", 1st, snake_and-kebab, snake-and_kebab, "", "update:route", HTTPServer, already exists, a, A]
+    Priority:
+      x-geirs-open: true
+      type: integer
+      enum: [1, 2, 3]
+    Signed:
+      type: integer
+      format: int32
+      enum: [-1, 0, 1]
+    Unsigned:
+      type: integer
+      format: int32
+      minimum: 0
+      enum: [0, 1]
+    Named:
+      type: integer
+      enum: [0, 1]
+      x-enum-varnames: [Off, On]
+      x-enum-descriptions: [Turned off., Turned on.]
+    Closed:
+      type: string
+      enum: [x, y]
+      x-geirs-open: false
+    Duplicates:
+      type: string
+      enum: [a, a, b]
+    Holder:
+      type: object
+      properties:
+        inline_enum:
+          type: string
+          enum: [one, two]
+        single:
+          type: string
+          const: only

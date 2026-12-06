@@ -1,0 +1,16 @@
+{#- View: doc (the finished JSDoc block of the type, "" for none), name (the
+    type name), empty (the type has no properties at all: a
+    `Record<string, never>` alias), fields (the properties in order, the
+    additional-properties property last: [{doc (the finished JSDoc block of
+    the property, "" for none), decl (the finished property declaration,
+    `[readonly ]name[?]: T;`, a long union spread one member per line)}]).
+    Every string ends in a newline. The decoder, encoder and guard follow in
+    the module's body, outside this template. -#}
+{{ doc }}{% if empty %}
+export type {{ name }} = Record<string, never>;
+{% else %}
+export interface {{ name }} {
+{% for f in fields %}
+{{ f.doc }}{{ f.decl }}{% endfor %}
+}
+{% endif %}

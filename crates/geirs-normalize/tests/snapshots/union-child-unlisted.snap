@@ -1,0 +1,363 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-SUBTYPE-UNLISTED",
+      "severity": "warning",
+      "message": "`Dog` extends `Pet` with `allOf` but is not listed in its `oneOf`; it is left out of the union",
+      "location": "#/components/schemas/Pet",
+      "hint": "list the missing components in the `oneOf` of `Pet`"
+    },
+    {
+      "code": "W-UNION-SUBTYPE-UNLISTED",
+      "severity": "warning",
+      "message": "`Bike` extends `Vehicle` with `allOf` but is not listed in its `oneOf`; it is left out of the union",
+      "location": "#/components/schemas/Vehicle",
+      "hint": "list the missing components in the `oneOf` of `Vehicle`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "t",
+      "version": "1",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Pet": {
+        "name": {
+          "original": "Pet",
+          "words": [
+            "pet"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Pet",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Cat"
+        }
+      },
+      "Cat": {
+        "name": {
+          "original": "Cat",
+          "words": [
+            "cat"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Cat",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Cat/allOf/1/properties/kind"
+          }
+        ]
+      },
+      "Dog": {
+        "name": {
+          "original": "Dog",
+          "words": [
+            "dog"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Dog",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Cat/allOf/1/properties/kind"
+          }
+        ]
+      },
+      "Vehicle": {
+        "name": {
+          "original": "Vehicle",
+          "words": [
+            "vehicle"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Vehicle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/kind"
+          },
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          },
+          {
+            "wire_name": "seats",
+            "name": {
+              "original": "seats",
+              "words": [
+                "seats"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Car/allOf/1/properties/seats"
+          }
+        ]
+      },
+      "Car": {
+        "name": {
+          "original": "Car",
+          "words": [
+            "car"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Car",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/kind"
+          },
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          },
+          {
+            "wire_name": "seats",
+            "name": {
+              "original": "seats",
+              "words": [
+                "seats"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Car/allOf/1/properties/seats"
+          }
+        ]
+      },
+      "Bike": {
+        "name": {
+          "original": "Bike",
+          "words": [
+            "bike"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Bike",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/kind"
+          },
+          {
+            "wire_name": "wheels",
+            "name": {
+              "original": "wheels",
+              "words": [
+                "wheels"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Vehicle/properties/wheels"
+          },
+          {
+            "wire_name": "gears",
+            "name": {
+              "original": "gears",
+              "words": [
+                "gears"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Bike/allOf/1/properties/gears"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Pet",
+      "Cat",
+      "Dog",
+      "Vehicle",
+      "Car",
+      "Bike"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "int64",
+      "count": 6,
+      "sources": [
+        "#/components/schemas/Bike/allOf/1/properties/gears",
+        "#/components/schemas/Car/allOf/1/properties/seats",
+        "#/components/schemas/Vehicle/properties/wheels"
+      ]
+    }
+  ]
+}

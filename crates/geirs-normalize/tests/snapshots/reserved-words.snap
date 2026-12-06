@@ -1,0 +1,612 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "field name `foo_bar` collides with another in the same scope; using `foo_bar_2`",
+      "location": "#/components/schemas/Type/properties/foo_bar"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "enum variant name `self` collides with another in the same scope; using `self_2`",
+      "location": "#/components/schemas/Self"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "operation name `foobar` collides with another in the same scope; using `foobar_2`",
+      "location": "#/paths/~1module~1foobar/get"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "reserved-words",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Type": {
+        "name": {
+          "original": "Type",
+          "words": [
+            "type"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Type",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "type",
+            "name": {
+              "original": "type",
+              "words": [
+                "type"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/type"
+          },
+          {
+            "wire_name": "self",
+            "name": {
+              "original": "self",
+              "words": [
+                "self"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/self"
+          },
+          {
+            "wire_name": "fn",
+            "name": {
+              "original": "fn",
+              "words": [
+                "fn"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/fn"
+          },
+          {
+            "wire_name": "import",
+            "name": {
+              "original": "import",
+              "words": [
+                "import"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/import"
+          },
+          {
+            "wire_name": "func",
+            "name": {
+              "original": "func",
+              "words": [
+                "func"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/func"
+          },
+          {
+            "wire_name": "default",
+            "name": {
+              "original": "default",
+              "words": [
+                "default"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/default"
+          },
+          {
+            "wire_name": "None",
+            "name": {
+              "original": "None",
+              "words": [
+                "none"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/None"
+          },
+          {
+            "wire_name": "struct",
+            "name": {
+              "original": "struct",
+              "words": [
+                "struct"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/struct"
+          },
+          {
+            "wire_name": "1st",
+            "name": {
+              "original": "1st",
+              "words": [
+                "1st"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/1st"
+          },
+          {
+            "wire_name": "$ref",
+            "name": {
+              "original": "$ref",
+              "words": [
+                "ref"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/$ref"
+          },
+          {
+            "wire_name": "@id",
+            "name": {
+              "original": "@id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/@id"
+          },
+          {
+            "wire_name": "fooBar",
+            "name": {
+              "original": "fooBar",
+              "words": [
+                "foo",
+                "bar"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/fooBar"
+          },
+          {
+            "wire_name": "foo_bar",
+            "name": {
+              "original": "foo_bar",
+              "words": [
+                "foo",
+                "bar",
+                "2"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Type/properties/foo_bar"
+          }
+        ]
+      },
+      "Self": {
+        "name": {
+          "original": "Self",
+          "words": [
+            "self"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Self",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "self",
+            "name": {
+              "original": "self",
+              "words": [
+                "self"
+              ]
+            }
+          },
+          {
+            "value": "Self",
+            "name": {
+              "original": "Self",
+              "words": [
+                "self",
+                "2"
+              ]
+            }
+          },
+          {
+            "value": "None",
+            "name": {
+              "original": "None",
+              "words": [
+                "none"
+              ]
+            }
+          },
+          {
+            "value": "true",
+            "name": {
+              "original": "true",
+              "words": [
+                "true"
+              ]
+            }
+          },
+          {
+            "value": "false",
+            "name": {
+              "original": "false",
+              "words": [
+                "false"
+              ]
+            }
+          },
+          {
+            "value": "null",
+            "name": {
+              "original": "null",
+              "words": [
+                "null"
+              ]
+            }
+          }
+        ],
+        "open": true
+      }
+    },
+    "operations": [
+      {
+        "id": "match",
+        "name": {
+          "original": "match",
+          "words": [
+            "match"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/type/{self}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/type/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "self"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "self",
+            "name": {
+              "original": "self",
+              "words": [
+                "self"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1type~1{self}/get/parameters/0"
+          },
+          {
+            "wire_name": "class",
+            "name": {
+              "original": "class",
+              "words": [
+                "class"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1type~1{self}/get/parameters/1"
+          },
+          {
+            "wire_name": "async",
+            "name": {
+              "original": "async",
+              "words": [
+                "async"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "source": "#/paths/~1type~1{self}/get/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Type"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1type~1{self}/get"
+      },
+      {
+        "id": "index",
+        "name": {
+          "original": "index",
+          "words": [
+            "index"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/module/index",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/module/index"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1module~1index/get"
+      },
+      {
+        "id": "con",
+        "name": {
+          "original": "con",
+          "words": [
+            "con"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/module/con",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/module/con"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1module~1con/get"
+      },
+      {
+        "id": "fooBar",
+        "name": {
+          "original": "fooBar",
+          "words": [
+            "foo",
+            "bar"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/module/fooBar",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/module/fooBar"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1module~1fooBar/get"
+      },
+      {
+        "id": "foobar",
+        "name": {
+          "original": "foobar",
+          "words": [
+            "foobar",
+            "2"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/module/foobar",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/module/foobar"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1module~1foobar/get"
+      }
+    ],
+    "unreached_components": [
+      "Self"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1type~1{self}/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1type~1{self}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 2,
+      "sources": [
+        "#/paths/~1type~1{self}/get/parameters/1",
+        "#/paths/~1type~1{self}/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Self"
+      ]
+    }
+  ]
+}

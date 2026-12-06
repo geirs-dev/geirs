@@ -1,0 +1,42 @@
+# allOf [internally tagged union, {extra props}] is
+# distributed over the union's variants. (Variants carry two fields so the
+# union is internally tagged, not adjacent; see tagged-union-adjacent.)
+openapi: 3.1.0
+info: {title: allof-union-distribute, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Inline:
+      oneOf:
+        - type: object
+          required: [type, content]
+          properties:
+            type: {type: string, enum: [text]}
+            content: {type: string}
+            lang: {type: string}
+        - type: object
+          required: [type]
+          properties:
+            type: {type: string, enum: [break]}
+    Styled:
+      allOf:
+        - $ref: "#/components/schemas/Inline"
+        - type: object
+          properties:
+            bold: {type: boolean}
+    WithSiblings:
+      description: Properties next to a oneOf behave like allOf [props, oneOf].
+      type: object
+      properties:
+        id: {type: string}
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type: {type: string, enum: [a]}
+        - type: object
+          required: [type, n]
+          properties:
+            type: {type: string, enum: [b]}
+            n: {type: integer}
+            m: {type: integer}

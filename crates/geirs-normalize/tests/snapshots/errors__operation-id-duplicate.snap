@@ -1,0 +1,15 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-OPERATION-ID-DUPLICATE",
+      "severity": "error",
+      "message": "`operationId` `same` is used by more than one operation",
+      "location": "#/paths/~1b/get"
+    }
+  ],
+  "ir": null
+}

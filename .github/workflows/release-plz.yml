@@ -1,0 +1,61 @@
+# Releases with release-plz (configuration in release-plz.toml). On a push
+# to main:
+#   - `release-pr` opens or updates the release PR: the next version and its
+#     CHANGELOG.md section, built from the squash-merge subjects;
+#   - `release` runs once that PR is merged: it tags `vX.Y.Z` and creates
+#     the GitHub release with the section as its body. Nothing goes to
+#     crates.io (`publish = false` in release-plz.toml).
+# A PR opened with GITHUB_TOKEN does not trigger other workflows: run CI on
+# the release PR by closing and reopening it, or with workflow_dispatch.
+# Actions are pinned by commit SHA (the tag is in the comment).
+name: release-plz
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    name: release
+    if: github.repository_owner == 'geirs-dev'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" --profile minimal
+      - uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
+        with:
+          command: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-pr:
+    name: release PR
+    if: github.repository_owner == 'geirs-dev'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    # One release PR update at a time; a newer push waits instead of
+    # canceling one half done.
+    concurrency:
+      group: release-plz-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install "$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" --profile minimal
+      - uses: release-plz/action@66b324fd6c72d05d2a08568492ecdd62bfb8a62b # v0.5.148
+        with:
+          command: release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

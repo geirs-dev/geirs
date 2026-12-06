@@ -1,0 +1,54 @@
+name: OpenAPI support
+description: geirs reports an OpenAPI construct as unsupported, and your spec needs it.
+labels: ["openapi-support", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        geirs reports a construct it cannot generate as an error, never as a silent drop. If one of those errors blocks your spec, tell us here.
+        If geirs accepts the construct but generates wrong code, use the **Bug report** template instead.
+  - type: input
+    id: diagnostic
+    attributes:
+      label: Diagnostic code
+      description: The code geirs prints (for example `E-SCHEMA-UNSUPPORTED` or `E-CAPABILITY-MISSING`), from `geirs lint openapi.yaml -v` or `geirs generate`.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Full diagnostic
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Minimal spec
+      description: The smallest OpenAPI document that uses the construct. Please remove anything private.
+      render: yaml
+    validations:
+      required: true
+  - type: dropdown
+    id: languages
+    attributes:
+      label: Target languages you need it in
+      multiple: true
+      options:
+        - Rust
+        - Python
+        - Go
+        - TypeScript
+        - Swift
+        - Kotlin
+        - Java
+  - type: textarea
+    id: generated
+    attributes:
+      label: What the generated code should look like
+      description: The types or functions you would write by hand for this construct, in the language you care about.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Where the spec comes from (a framework that generates it, a public API), and how common the construct is there.

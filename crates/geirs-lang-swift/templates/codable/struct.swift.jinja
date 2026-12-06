@@ -1,0 +1,119 @@
+{# geirs:template codable/struct.swift.jinja v3 min v3 #}
+{#- View: doc (finished comment lines), vis ("public " or ""), name, form_only (no Codable
+    conformance and no coding code), fields: [{name, storage, ty, doc, deprecated, indirect,
+    optional, nullable, read_only, param_default ("nil", ".absent" or ""), case (the name after
+    `case ` in CodingKeys), wire (the finished string literal when it differs from `case`, else
+    ""), decode_ty (the type decoded from the container), fixed (the finished literal of a fixed field:
+    never an init parameter, never decoded, always encoded, else "")}] (see `_macros.swift.jinja`),
+    additional (null, or {name, ty (the value type)}), init_lines (the finished lines of the
+    memberwise initializer's signature, wrapped at 100 columns; the template adds the body),
+    after (finished lines of the deprecated alias). -#}
+{% import "codable/_macros.swift.jinja" as m %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{{ vis }}struct {{ name }}: {% if not form_only %}Codable, {% endif %}Hashable, Sendable {
+{% for f in fields %}
+{% if not loop.first and (f.doc or f.deprecated) %}
+
+{% endif %}
+    {{ m.member(f, vis) | indent(4) }}
+{% endfor %}
+{% if additional %}
+{% if fields %}
+
+{% endif %}
+    /// Properties not declared by the schema.
+    {{ vis }}var {{ additional.name }}: [String: {{ additional.ty }}]
+{% endif %}
+{% if fields or additional %}
+
+{% endif %}
+{% if not init_lines %}
+    {{ vis }}init() {}
+{% else %}
+{{ init_lines | join("\n") }}
+{% for f in fields if not f.fixed %}
+        self.{{ f.storage }} = {{ f.name }}
+{% endfor %}
+{% if additional %}
+        self.{{ additional.name }} = {{ additional.name }}
+{% endif %}
+    }
+{% endif %}
+{% if not form_only %}
+
+{% if fields %}
+    private enum CodingKeys: String, CodingKey {
+{% for f in fields %}
+{% if f.wire %}
+        case {{ f.case }} = {{ f.wire }}
+{% else %}
+        case {{ f.case }}
+{% endif %}
+{% endfor %}
+    }
+
+{% endif %}
+{% if additional %}
+    {{ vis }}init(from decoder: any Decoder) throws {
+        try self.init(from: decoder, excluding: [])
+    }
+
+    init(from decoder: any Decoder, excluding: [String]) throws {
+{% else %}
+    {{ vis }}init(from decoder: any Decoder) throws {
+{% endif %}
+{% set nd = namespace(decoded=false) %}
+{% for f in fields if not f.fixed %}
+{% set nd.decoded = true %}
+{% endfor %}
+{% if nd.decoded %}
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+{% elif fields %}
+        _ = try decoder.container(keyedBy: CodingKeys.self)
+{% else %}
+        _ = try decoder.container(keyedBy: DynamicKey.self)
+{% endif %}
+{% for f in fields if not f.fixed %}
+        self.{{ f.storage }} = try c.{% if f.optional and f.nullable %}decodeNullable{% elif f.optional or f.nullable %}decodeIfPresent{% else %}decode{% endif %}({{ f.decode_ty }}.self, forKey: .{{ f.storage }})
+{% endfor %}
+{% if additional %}
+        let extra = try decoder.container(keyedBy: DynamicKey.self)
+        var additional: [String: {{ additional.ty }}] = [:]
+        for key in extra.allKeys where {% if fields %}CodingKeys(stringValue: key.stringValue) == nil && {% endif %}!excluding.contains(key.stringValue) {
+            additional[key.stringValue] = try extra.decode({{ additional.ty }}.self, forKey: key)
+        }
+        self.{{ additional.name }} = additional
+{% endif %}
+    }
+
+    {{ vis }}func encode(to encoder: any Encoder) throws {
+{% set ns = namespace(encodable=false) %}
+{% for f in fields if f.fixed or not f.read_only %}
+{% set ns.encodable = true %}
+{% endfor %}
+{% if ns.encodable %}
+        var c = encoder.container(keyedBy: CodingKeys.self)
+{% elif not additional or fields %}
+        _ = encoder.container(keyedBy: {% if fields %}CodingKeys{% else %}DynamicKey{% endif %}.self)
+{% endif %}
+{% for f in fields if f.fixed or not f.read_only %}
+{% if f.fixed %}
+        try c.encode({{ f.fixed }}, forKey: .{{ f.storage }})
+{% else %}
+        try c.{% if f.optional and f.nullable %}encodeNullable{% elif f.optional %}encodeIfPresent{% else %}encode{% endif %}(self.{{ f.storage }}, forKey: .{{ f.storage }})
+{% endif %}
+{% endfor %}
+{% if additional %}
+        var extra = encoder.container(keyedBy: DynamicKey.self)
+        for (key, value) in self.{{ additional.name }}.sorted(by: { $0.key < $1.key }){% if fields %} where CodingKeys(stringValue: key) == nil{% endif %} {
+            try extra.encode(value, forKey: DynamicKey(key))
+        }
+{% endif %}
+    }
+{% endif %}
+}
+{% for line in after %}
+{{ line }}
+{% endfor %}

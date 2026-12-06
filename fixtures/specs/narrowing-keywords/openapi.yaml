@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info: {title: keywords that only narrow, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [a]
+      properties:
+        a: {type: string}
+        b: {type: string}
+    NotString:
+      type: string
+      not: {enum: [""]}
+    Conditional:
+      type: object
+      properties:
+        a: {type: string}
+        b: {type: string}
+      if:
+        properties:
+          a: {const: x}
+      then:
+        required: [b]
+      else:
+        properties:
+          b: {maxLength: 3}
+    Dependent:
+      type: object
+      properties:
+        a: {type: string}
+        b: {type: string}
+      dependentSchemas:
+        a:
+          required: [b]
+    AllOfNotMember:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - not: {required: [b]}
+    NullableWithNot:
+      oneOf:
+        - type: 'null'
+        - $ref: '#/components/schemas/Base'
+      not: {required: [b]}
+    Anchored:
+      $anchor: anchored
+      type: object
+      properties:
+        a: {type: string}

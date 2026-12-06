@@ -1,0 +1,43 @@
+{# geirs:template encoding-json-v2/enum.go.jinja v1 #}
+{#- View: name, doc, base (string | int64 | uint64), consts: [{name, value, doc}],
+    known (the constant names, comma separated), closed. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} {{ base }}
+
+const (
+{% for c in consts %}
+{% if c.doc and not loop.first %}
+
+{% endif %}
+{% for line in c.doc %}
+	{{ line }}
+{% endfor %}
+	{{ c.name }} {{ name }} = {{ c.value }}
+{% endfor %}
+)
+
+// IsKnown reports whether x is one of the values the spec declares.
+func (x {{ name }}) IsKnown() bool {
+	switch x {
+	case {{ known }}:
+		return true
+	}
+	return false
+}
+{% if closed %}
+
+// UnmarshalJSON decodes {{ name }} and rejects values the spec does not declare.
+func (x *{{ name }}) UnmarshalJSON(data []byte) error {
+	var v {{ base }}
+	if err := json.Unmarshal(data, &v); err != nil {
+		return err
+	}
+	if !{{ name }}(v).IsKnown() {
+		return unknownValue("{{ name }}", v)
+	}
+	*x = {{ name }}(v)
+	return nil
+}
+{% endif %}

@@ -1,0 +1,46 @@
+spec: reserved-words
+scenarios:
+  - name: keyword_names
+    operation: match
+    input:
+      params: {self: me, class: c, async: true}
+    request:
+      method: GET
+      path: /type/me
+      query: [[class, c], [async, "true"]]
+    response:
+      status: 200
+      body: {json: {type: t, self: s, "1st": one, "$ref": r, "@id": i, fooBar: fb, foo_bar: f_b}}
+    expect: {ok: {json: {type: t, self: s, "1st": one, "$ref": r, "@id": i, fooBar: fb, foo_bar: f_b}}}
+  - name: module_index
+    operation: index
+    request:
+      method: GET
+      path: /module/index
+    response:
+      status: 204
+    expect: {ok: null}
+  - name: module_con
+    operation: con
+    request:
+      method: GET
+      path: /module/con
+    response:
+      status: 204
+    expect: {ok: null}
+  - name: module_fooBar
+    operation: fooBar
+    request:
+      method: GET
+      path: /module/fooBar
+    response:
+      status: 204
+    expect: {ok: null}
+  - name: module_foobar
+    operation: foobar
+    request:
+      method: GET
+      path: /module/foobar
+    response:
+      status: 204
+    expect: {ok: null}

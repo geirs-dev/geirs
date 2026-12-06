@@ -1,0 +1,13 @@
+spec: unknown-fields
+scenarios:
+  - name: object_response
+    description: >
+      Properties the schema does not declare are tolerated when decoding and
+      are not kept (`Thing` has no `additionalProperties`, docs/ir.md §4), so
+      the returned value re-encodes without them.
+    operation: list_things
+    request: {method: GET, path: /things}
+    response:
+      status: 200
+      body: {json: {a: 1, b: [true]}}
+    expect: {ok: {json: {}}}

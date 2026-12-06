@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Tuple:
+      type: array
+      prefixItems: [{type: string}]
+      items: {type: integer}
+    Base:
+      type: object
+      properties:
+        a: {type: string}
+    OnlyNotMember:
+      oneOf:
+        - type: string
+        - not: {type: integer}
+    ConditionalAddsProperty:
+      type: object
+      properties:
+        a: {type: string}
+      if: {properties: {a: {const: x}}}
+      then:
+        properties:
+          b: {type: string}
+    DependentAddsProperty:
+      type: object
+      properties:
+        a: {type: string}
+      dependentSchemas:
+        a:
+          properties:
+            c: {type: string}
+    AllOfConditionalMember:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - properties:
+            c: {type: string}
+          if: {properties: {a: {const: x}}}
+          then:
+            properties:
+              e: {type: string}
+    NullableWrapperConditional:
+      oneOf:
+        - type: 'null'
+        - $ref: '#/components/schemas/Base'
+      if: {properties: {a: {const: x}}}
+      then:
+        properties:
+          d: {type: string}
+    RefBranch:
+      type: object
+      properties:
+        a: {type: string}
+      if: {properties: {a: {const: x}}}
+      then: {$ref: '#/components/schemas/Base'}
+    PatternAndAdditionalDiffer:
+      type: object
+      patternProperties:
+        "^a-": {type: string}
+      additionalProperties: {type: integer}
+    UnevaluatedAndAdditionalDiffer:
+      type: object
+      additionalProperties: {type: integer}
+      unevaluatedProperties: false
+    UnevaluatedItemsSchema:
+      type: array
+      prefixItems: [{type: string}]
+      items: false
+      unevaluatedItems: {type: integer}

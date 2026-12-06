@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths:
+  /unnamed:
+    get:
+      operationId: unnamed_events
+      responses:
+        "200":
+          description: a union of events needs names
+          content:
+            text/event-stream:
+              itemSchema:
+                oneOf:
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {const: a}
+                      data: {type: string}
+                  - type: object
+                    required: [data]
+                    properties:
+                      event: {type: string}
+                      data: {type: string}
+  /duplicate:
+    get:
+      operationId: duplicate_events
+      responses:
+        "200":
+          description: the same event twice
+          content:
+            text/event-stream:
+              itemSchema:
+                oneOf:
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {const: a}
+                      data: {type: string}
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {const: a}
+                      data: {type: string}
+  /binary-data:
+    get:
+      operationId: binary_data
+      responses:
+        "200":
+          description: data that is neither JSON nor a string
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: integer
+                    contentMediaType: image/png
+  /two-successes:
+    get:
+      operationId: two_successes
+      responses:
+        "200":
+          description: stream
+          content:
+            application/x-ndjson:
+              itemSchema: {type: string}
+        "202":
+          description: accepted, not streamed
+          content:
+            application/json:
+              schema: {type: object}

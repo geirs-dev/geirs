@@ -1,0 +1,914 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/circle` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "paths/shapes.yaml#/post/requestBody/content/application~1json/schema/oneOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Circle` is already taken by `circle`; using `CirclePayload`",
+      "location": "schemas/circle.yaml#"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/square` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "paths/shapes.yaml#/post/requestBody/content/application~1json/schema/oneOf/1"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Square` is already taken by `square`; using `SquarePayload`",
+      "location": "schemas/square.yaml#"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "external-refs",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Error": {
+        "name": {
+          "original": "Error",
+          "words": [
+            "error"
+          ]
+        },
+        "doc": {
+          "description": "The root's own Error; the one in common.yaml is renamed."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Error",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "root_only",
+            "name": {
+              "original": "root_only",
+              "words": [
+                "root",
+                "only"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Error/properties/root_only"
+          }
+        ]
+      },
+      "Tag": {
+        "name": {
+          "original": "Tag",
+          "words": [
+            "tag"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tag",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "good",
+            "name": {
+              "original": "good",
+              "words": [
+                "good"
+              ]
+            }
+          },
+          {
+            "value": "bad",
+            "name": {
+              "original": "bad",
+              "words": [
+                "bad"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "pet": {
+        "name": {
+          "original": "pet",
+          "words": [
+            "pet"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/pet",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "owner"
+            },
+            "target": "owner",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/pet/properties/id"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/pet/properties/name"
+          },
+          {
+            "wire_name": "owner",
+            "name": {
+              "original": "owner",
+              "words": [
+                "owner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "owner"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/pet/properties/owner"
+          }
+        ]
+      },
+      "owner": {
+        "name": {
+          "original": "owner",
+          "words": [
+            "owner"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/owner",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "pets"
+            },
+            "target": "pet",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/owner/properties/name"
+          },
+          {
+            "wire_name": "tag",
+            "name": {
+              "original": "tag",
+              "words": [
+                "tag"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tag"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/owner/properties/tag"
+          },
+          {
+            "wire_name": "pets",
+            "name": {
+              "original": "pets",
+              "words": [
+                "pets"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "pet"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/owner/properties/pets"
+          }
+        ]
+      },
+      "common_Error": {
+        "name": {
+          "original": "common_Error",
+          "words": [
+            "common",
+            "error"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/common_Error",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "code",
+            "name": {
+              "original": "code",
+              "words": [
+                "code"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ErrorCode"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/common_Error/properties/code"
+          },
+          {
+            "wire_name": "message",
+            "name": {
+              "original": "message",
+              "words": [
+                "message"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/common_Error/properties/message"
+          }
+        ]
+      },
+      "ErrorCode": {
+        "name": {
+          "original": "ErrorCode",
+          "words": [
+            "error",
+            "code"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ErrorCode",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "not_found",
+            "name": {
+              "original": "not_found",
+              "words": [
+                "not",
+                "found"
+              ]
+            }
+          },
+          {
+            "value": "invalid",
+            "name": {
+              "original": "invalid",
+              "words": [
+                "invalid"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "with_space": {
+        "name": {
+          "original": "with_space",
+          "words": [
+            "with",
+            "space"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/with_space",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "note",
+            "name": {
+              "original": "note",
+              "words": [
+                "note"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/with_space/properties/note"
+          }
+        ]
+      },
+      "circle": {
+        "name": {
+          "original": "circle",
+          "words": [
+            "circle"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/circle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "round",
+            "source": "#/components/schemas/circle/properties/kind"
+          },
+          {
+            "wire_name": "radius",
+            "name": {
+              "original": "radius",
+              "words": [
+                "radius"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/circle/properties/radius"
+          }
+        ]
+      },
+      "square": {
+        "name": {
+          "original": "square",
+          "words": [
+            "square"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/square",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "fixed": "box",
+            "source": "#/components/schemas/square/properties/kind"
+          },
+          {
+            "wire_name": "side",
+            "name": {
+              "original": "side",
+              "words": [
+                "side"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/square/properties/side"
+          }
+        ]
+      },
+      "CirclePayload": {
+        "name": {
+          "original": "CirclePayload",
+          "words": [
+            "circle",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/circle",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "radius",
+            "name": {
+              "original": "radius",
+              "words": [
+                "radius"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/circle/properties/radius"
+          }
+        ]
+      },
+      "SquarePayload": {
+        "name": {
+          "original": "SquarePayload",
+          "words": [
+            "square",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/square",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "side",
+            "name": {
+              "original": "side",
+              "words": [
+                "side"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/square/properties/side"
+          }
+        ]
+      },
+      "CreateShapeRequest": {
+        "name": {
+          "original": "CreateShapeRequest",
+          "words": [
+            "create",
+            "shape",
+            "request"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1shapes/post/requestBody/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "kind"
+        },
+        "variants": [
+          {
+            "tag_value": "round",
+            "name": {
+              "original": "round",
+              "words": [
+                "round"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "CirclePayload"
+            }
+          },
+          {
+            "tag_value": "box",
+            "name": {
+              "original": "box",
+              "words": [
+                "box"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "SquarePayload"
+            }
+          }
+        ],
+        "open": false
+      }
+    },
+    "operations": [
+      {
+        "id": "get_pet",
+        "name": {
+          "original": "get_pet",
+          "words": [
+            "get",
+            "pet"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/pets/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/pets/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "source": "#/paths/~1pets~1{id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "pet"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "A pet."
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "common_Error"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "The shared error."
+            }
+          }
+        ],
+        "source": "#/paths/~1pets~1{id}/get"
+      },
+      {
+        "id": "create_owner",
+        "name": {
+          "original": "create_owner",
+          "words": [
+            "create",
+            "owner"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/owners",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/owners"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "owner"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "with_space"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1owners/post"
+      },
+      {
+        "id": "create_shape",
+        "name": {
+          "original": "create_shape",
+          "words": [
+            "create",
+            "shape"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/shapes",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/shapes"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "CreateShapeRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "created"
+            }
+          }
+        ],
+        "source": "#/paths/~1shapes/post"
+      }
+    ],
+    "unreached_components": [
+      "Error",
+      "circle",
+      "square"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1owners/post",
+        "#/paths/~1shapes/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 3,
+      "sources": [
+        "#/paths/~1owners/post",
+        "#/paths/~1pets~1{id}/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1pets~1{id}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/ErrorCode",
+        "#/components/schemas/Tag"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/paths/~1shapes/post/requestBody/content/application~1json/schema"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/owner",
+        "#/components/schemas/pet"
+      ]
+    },
+    {
+      "feature": "uuid",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/pet/properties/id",
+        "#/paths/~1pets~1{id}/get"
+      ]
+    }
+  ]
+}

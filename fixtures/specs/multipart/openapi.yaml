@@ -1,0 +1,85 @@
+# Multipart and form-urlencoded bodies: parts from the object schema,
+# encodings, file parts (binary), repeated parts (arrays). Types only used
+# by form bodies get `usage.form` without `usage.json`; raw bytes in a JSON
+# type warn (W-BYTES-IN-JSON).
+openapi: 3.1.0
+info: {title: multipart, version: "1.0.0"}
+paths:
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/UploadForm"}
+            encoding:
+              file: {contentType: application/zip}
+      responses:
+        "204": {description: done}
+  /inline-upload:
+    post:
+      operationId: inline_upload
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  items: {type: string, format: binary}
+                meta:
+                  type: object
+                  properties:
+                    tag: {type: string}
+      responses:
+        "204": {description: done}
+  /attachments/{id}:
+    get:
+      operationId: get_attachment
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: JSON with raw bytes inside (should be format byte)
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Attachment"}
+  /login:
+    post:
+      operationId: login
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string, format: password}
+                remember: {type: boolean}
+          application/json:
+            schema: {$ref: "#/components/schemas/Credentials"}
+      responses:
+        "204": {description: done}
+components:
+  schemas:
+    UploadForm:
+      type: object
+      required: [file]
+      properties:
+        file: {type: string, format: binary}
+        name: {type: [string, "null"]}
+        dry_run: {type: boolean}
+    Credentials:
+      type: object
+      properties:
+        username: {type: string}
+    Attachment:
+      type: object
+      properties:
+        name: {type: string}
+        content: {type: string, format: binary}
+        thumbnail: {type: string, format: byte}

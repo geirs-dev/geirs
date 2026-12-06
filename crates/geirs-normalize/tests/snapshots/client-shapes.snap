@@ -1,0 +1,1606 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "client-shapes",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Small": {
+        "name": {
+          "original": "Small",
+          "words": [
+            "small"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Small",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Small/properties/name"
+          }
+        ]
+      },
+      "Job": {
+        "name": {
+          "original": "Job",
+          "words": [
+            "job"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Job",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Job/properties/id"
+          }
+        ]
+      },
+      "Big": {
+        "name": {
+          "original": "Big",
+          "words": [
+            "big"
+          ]
+        },
+        "doc": {
+          "description": "Large enough that an enum holding it boxes the payload."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Big",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "f1",
+            "name": {
+              "original": "f1",
+              "words": [
+                "f1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f1"
+          },
+          {
+            "wire_name": "f2",
+            "name": {
+              "original": "f2",
+              "words": [
+                "f2"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f2"
+          },
+          {
+            "wire_name": "f3",
+            "name": {
+              "original": "f3",
+              "words": [
+                "f3"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f3"
+          },
+          {
+            "wire_name": "f4",
+            "name": {
+              "original": "f4",
+              "words": [
+                "f4"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f4"
+          },
+          {
+            "wire_name": "f5",
+            "name": {
+              "original": "f5",
+              "words": [
+                "f5"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f5"
+          },
+          {
+            "wire_name": "f6",
+            "name": {
+              "original": "f6",
+              "words": [
+                "f6"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f6"
+          },
+          {
+            "wire_name": "f7",
+            "name": {
+              "original": "f7",
+              "words": [
+                "f7"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f7"
+          },
+          {
+            "wire_name": "f8",
+            "name": {
+              "original": "f8",
+              "words": [
+                "f8"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Big/properties/f8"
+          }
+        ]
+      },
+      "PathStylesMatrix": {
+        "name": {
+          "original": "PathStylesMatrix",
+          "words": [
+            "path",
+            "styles",
+            "matrix"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2/schema/properties/x"
+          },
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2/schema/properties/y"
+          }
+        ]
+      },
+      "QueryStylesPt": {
+        "name": {
+          "original": "QueryStylesPt",
+          "words": [
+            "query",
+            "styles",
+            "pt"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1q/get/parameters/1/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1q/get/parameters/1/schema/properties/x"
+          },
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1q/get/parameters/1/schema/properties/y"
+          }
+        ]
+      },
+      "QueryStylesFlat": {
+        "name": {
+          "original": "QueryStylesFlat",
+          "words": [
+            "query",
+            "styles",
+            "flat"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1q/get/parameters/4/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "m",
+            "name": {
+              "original": "m",
+              "words": [
+                "m"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1q/get/parameters/4/schema/properties/m"
+          },
+          {
+            "wire_name": "n",
+            "name": {
+              "original": "n",
+              "words": [
+                "n"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1q/get/parameters/4/schema/properties/n"
+          }
+        ]
+      },
+      "HeaderAndCookieShapesXObj": {
+        "name": {
+          "original": "HeaderAndCookieShapesXObj",
+          "words": [
+            "header",
+            "and",
+            "cookie",
+            "shapes",
+            "x",
+            "obj"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1h/get/parameters/1/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1h/get/parameters/1/schema/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1h/get/parameters/1/schema/properties/b"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "many_inputs",
+        "name": {
+          "original": "many_inputs",
+          "words": [
+            "many",
+            "inputs"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/many/{a}/{b}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/many/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "a"
+            },
+            {
+              "kind": "literal",
+              "value": "/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "b"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/0"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/1"
+          },
+          {
+            "wire_name": "q1",
+            "name": {
+              "original": "q1",
+              "words": [
+                "q1"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/2"
+          },
+          {
+            "wire_name": "q2",
+            "name": {
+              "original": "q2",
+              "words": [
+                "q2"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/3"
+          },
+          {
+            "wire_name": "q3",
+            "name": {
+              "original": "q3",
+              "words": [
+                "q3"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/4"
+          },
+          {
+            "wire_name": "q4",
+            "name": {
+              "original": "q4",
+              "words": [
+                "q4"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/5"
+          },
+          {
+            "wire_name": "X-Trace",
+            "name": {
+              "original": "X-Trace",
+              "words": [
+                "x",
+                "trace"
+              ]
+            },
+            "location": "header",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/6"
+          },
+          {
+            "wire_name": "opt",
+            "name": {
+              "original": "opt",
+              "words": [
+                "opt"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1many~1{a}~1{b}/get/parameters/7"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Small"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "basic"
+              }
+            ]
+          }
+        ],
+        "doc": {
+          "description": "Seven required inputs and an optional one."
+        },
+        "source": "#/paths/~1many~1{a}~1{b}/get"
+      },
+      {
+        "id": "path_styles",
+        "name": {
+          "original": "path_styles",
+          "words": [
+            "path",
+            "styles"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/styles/{simple}/{label}/{matrix}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/styles/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "simple"
+            },
+            {
+              "kind": "literal",
+              "value": "/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "label"
+            },
+            {
+              "kind": "literal",
+              "value": "/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "matrix"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "simple",
+            "name": {
+              "original": "simple",
+              "words": [
+                "simple"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            },
+            "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/0"
+          },
+          {
+            "wire_name": "label",
+            "name": {
+              "original": "label",
+              "words": [
+                "label"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "label",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/1"
+          },
+          {
+            "wire_name": "matrix",
+            "name": {
+              "original": "matrix",
+              "words": [
+                "matrix"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "matrix",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "PathStylesMatrix"
+            },
+            "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get"
+      },
+      {
+        "id": "query_styles",
+        "name": {
+          "original": "query_styles",
+          "words": [
+            "query",
+            "styles"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/q",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/q"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "words",
+            "name": {
+              "original": "words",
+              "words": [
+                "words"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "space_delimited",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "source": "#/paths/~1q/get/parameters/0"
+          },
+          {
+            "wire_name": "pt",
+            "name": {
+              "original": "pt",
+              "words": [
+                "pt"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "QueryStylesPt"
+            },
+            "source": "#/paths/~1q/get/parameters/1"
+          },
+          {
+            "wire_name": "maybe",
+            "name": {
+              "original": "maybe",
+              "words": [
+                "maybe"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "nullable": true,
+            "source": "#/paths/~1q/get/parameters/2"
+          },
+          {
+            "wire_name": "when",
+            "name": {
+              "original": "when",
+              "words": [
+                "when"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": "#/paths/~1q/get/parameters/3"
+          },
+          {
+            "wire_name": "flat",
+            "name": {
+              "original": "flat",
+              "words": [
+                "flat"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "QueryStylesFlat"
+            },
+            "doc": {
+              "description": "An exploded form object (the default style); `m=3&n=z`."
+            },
+            "source": "#/paths/~1q/get/parameters/4"
+          },
+          {
+            "wire_name": "extra",
+            "name": {
+              "original": "extra",
+              "words": [
+                "extra"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "An exploded form map; one pair per entry."
+            },
+            "source": "#/paths/~1q/get/parameters/5"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1q/get"
+      },
+      {
+        "id": "header_and_cookie_shapes",
+        "name": {
+          "original": "header_and_cookie_shapes",
+          "words": [
+            "header",
+            "and",
+            "cookie",
+            "shapes"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/h",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/h"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "X-Ids",
+            "name": {
+              "original": "X-Ids",
+              "words": [
+                "x",
+                "ids"
+              ]
+            },
+            "location": "header",
+            "presence": "optional",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            },
+            "source": "#/paths/~1h/get/parameters/0"
+          },
+          {
+            "wire_name": "X-Obj",
+            "name": {
+              "original": "X-Obj",
+              "words": [
+                "x",
+                "obj"
+              ]
+            },
+            "location": "header",
+            "presence": "optional",
+            "style": "simple",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "HeaderAndCookieShapesXObj"
+            },
+            "source": "#/paths/~1h/get/parameters/1"
+          },
+          {
+            "wire_name": "ids",
+            "name": {
+              "original": "ids",
+              "words": [
+                "ids"
+              ]
+            },
+            "location": "cookie",
+            "presence": "optional",
+            "style": "form",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            },
+            "source": "#/paths/~1h/get/parameters/2"
+          },
+          {
+            "wire_name": "flag",
+            "name": {
+              "original": "flag",
+              "words": [
+                "flag"
+              ]
+            },
+            "location": "cookie",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "source": "#/paths/~1h/get/parameters/3"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "basic"
+              }
+            ]
+          }
+        ],
+        "source": "#/paths/~1h/get"
+      },
+      {
+        "id": "multi_success",
+        "name": {
+          "original": "multi_success",
+          "words": [
+            "multi",
+            "success"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/multi",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/multi"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "Small"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Small"
+                  }
+                }
+              }
+            ],
+            "headers": [
+              {
+                "wire_name": "X-Mode",
+                "name": {
+                  "original": "X-Mode",
+                  "words": [
+                    "x",
+                    "mode"
+                  ]
+                },
+                "ty": {
+                  "kind": "primitive",
+                  "type": "string"
+                },
+                "presence": "optional",
+                "source": "#/paths/~1multi/post/responses/200/headers/X-Mode"
+              },
+              {
+                "wire_name": "X-Request-Id",
+                "name": {
+                  "original": "X-Request-Id",
+                  "words": [
+                    "x",
+                    "request",
+                    "id"
+                  ]
+                },
+                "ty": {
+                  "kind": "primitive",
+                  "type": "string"
+                },
+                "presence": "optional",
+                "nullable": true,
+                "constraints": {
+                  "max_length": 64
+                },
+                "source": "#/paths/~1multi/post/responses/200/headers/X-Request-Id"
+              }
+            ],
+            "doc": {
+              "description": "done"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 202
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Job"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "accepted"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "nothing to do"
+            }
+          },
+          {
+            "status": {
+              "kind": "range",
+              "first_digit": 4
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Big"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "client error"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 503
+            },
+            "contents": [
+              {
+                "content_type": "text/plain",
+                "kind": {
+                  "kind": "text"
+                }
+              }
+            ],
+            "doc": {
+              "description": "busy"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "doc": {
+              "description": "anything else"
+            }
+          }
+        ],
+        "source": "#/paths/~1multi/post"
+      },
+      {
+        "id": "submit_form",
+        "name": {
+          "original": "submit_form",
+          "words": [
+            "submit",
+            "form"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/form",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/form"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/x-www-form-urlencoded",
+              "kind": {
+                "kind": "form_url_encoded",
+                "parts": [
+                  {
+                    "wire_name": "name",
+                    "name": {
+                      "original": "name",
+                      "words": [
+                        "name"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "tags",
+                    "name": {
+                      "original": "tags",
+                      "words": [
+                        "tags"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "primitive",
+                        "type": "string"
+                      }
+                    },
+                    "presence": "optional"
+                  },
+                  {
+                    "wire_name": "count",
+                    "name": {
+                      "original": "count",
+                      "words": [
+                        "count"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "integer",
+                      "bits": 64,
+                      "signed": true
+                    },
+                    "presence": "optional"
+                  },
+                  {
+                    "wire_name": "active",
+                    "name": {
+                      "original": "active",
+                      "words": [
+                        "active"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "bool"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1form/post"
+      },
+      {
+        "id": "put_optional",
+        "name": {
+          "original": "put_optional",
+          "words": [
+            "put",
+            "optional"
+          ]
+        },
+        "method": "put",
+        "path": {
+          "template": "/opt",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/opt"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1opt/put/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "Small"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1opt/put"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": [
+      {
+        "id": "basic",
+        "name": {
+          "original": "basic",
+          "words": [
+            "basic"
+          ]
+        },
+        "kind": {
+          "type": "http_basic"
+        },
+        "source": "#/components/securitySchemes/basic"
+      }
+    ]
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1multi/post",
+        "#/paths/~1opt/put"
+      ]
+    },
+    {
+      "feature": "url_encoded_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1form/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 4,
+      "sources": [
+        "#/paths/~1many~1{a}~1{b}/get",
+        "#/paths/~1multi/post"
+      ]
+    },
+    {
+      "feature": "text_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1multi/post"
+      ]
+    },
+    {
+      "feature": "response_headers",
+      "count": 1,
+      "sources": [
+        "#/paths/~1multi/post"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 5,
+      "sources": [
+        "#/paths/~1many~1{a}~1{b}/get/parameters/0",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/1",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/0",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/1",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 12,
+      "sources": [
+        "#/paths/~1many~1{a}~1{b}/get/parameters/2",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/3",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/4",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/5",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/7"
+      ]
+    },
+    {
+      "feature": "header_params",
+      "count": 3,
+      "sources": [
+        "#/paths/~1h/get/parameters/0",
+        "#/paths/~1h/get/parameters/1",
+        "#/paths/~1many~1{a}~1{b}/get/parameters/6"
+      ]
+    },
+    {
+      "feature": "cookie_params",
+      "count": 2,
+      "sources": [
+        "#/paths/~1h/get/parameters/2",
+        "#/paths/~1h/get/parameters/3"
+      ]
+    },
+    {
+      "feature": "array_params",
+      "count": 5,
+      "sources": [
+        "#/paths/~1h/get/parameters/0",
+        "#/paths/~1h/get/parameters/2",
+        "#/paths/~1q/get/parameters/0",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/0",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/1"
+      ]
+    },
+    {
+      "feature": "object_params",
+      "count": 5,
+      "sources": [
+        "#/paths/~1h/get/parameters/1",
+        "#/paths/~1q/get/parameters/1",
+        "#/paths/~1q/get/parameters/4",
+        "#/paths/~1q/get/parameters/5",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "uncommon_param_styles",
+      "count": 3,
+      "sources": [
+        "#/paths/~1q/get/parameters/0",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/1",
+        "#/paths/~1styles~1{simple}~1{label}~1{matrix}/get/parameters/2"
+      ]
+    },
+    {
+      "feature": "http_basic",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/basic"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 1,
+      "sources": [
+        "#/paths/~1q/get"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 12,
+      "sources": [
+        "#/paths/~1form/post",
+        "#/paths/~1h/get",
+        "#/paths/~1h/get/parameters/1/schema/properties/a",
+        "#/paths/~1h/get/parameters/1/schema/properties/b",
+        "#/paths/~1opt/put"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 1,
+      "sources": [
+        "#/paths/~1q/get"
+      ]
+    },
+    {
+      "feature": "constraints",
+      "count": 1,
+      "sources": [
+        "#/paths/~1multi/post/responses/200/headers/X-Request-Id"
+      ]
+    }
+  ]
+}

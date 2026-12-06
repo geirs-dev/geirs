@@ -1,0 +1,21 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-SECURITY-UNSUPPORTED",
+      "severity": "error",
+      "message": "HTTP auth scheme Some(\"digest\") is not supported (bearer and basic are)",
+      "location": "#/components/securitySchemes/digest"
+    },
+    {
+      "code": "E-SECURITY-UNSUPPORTED",
+      "severity": "error",
+      "message": "security scheme type `carrierPigeon` is not supported",
+      "location": "#/components/securitySchemes/weird"
+    }
+  ],
+  "ir": null
+}

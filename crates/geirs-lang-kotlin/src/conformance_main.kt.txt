@@ -1,0 +1,426 @@
+// Conformance runner (generated for tests): runs the scenarios of every spec
+// against geirs-mock with the generated okhttp clients.
+//
+//   gradle run --args="<mock base URL>"
+
+package geirs.cf
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import java.util.Base64
+import kotlin.system.exitProcess
+
+internal class Failure(message: String) : Exception(message)
+
+internal class Part(
+    val name: String,
+    val text: String?,
+    val json: JsonElement?,
+    val bytes: String?,
+    val fileName: String?,
+    val contentType: String?,
+)
+
+internal class Input(
+    val params: JsonObject,
+    val body: JsonObject,
+    val contentType: String,
+    val auth: Map<String, String>,
+    val stream: Boolean,
+    val headers: Map<String, String>,
+)
+
+internal class Scenario(
+    val name: String,
+    val operation: String,
+    val input: Input,
+    val expect: JsonObject,
+    val status: Int,
+    val stream: JsonObject,
+)
+
+/** A value a call returned (or an error body): "json", "text", "bytes", or "raw" (an undecoded error body). */
+internal class Value(val kind: String, val data: ByteArray)
+
+/** What a stream handle reported: the response's status and headers (names lowercased), the last event ID and the retry. */
+internal class StreamMeta(val status: Int?, val headers: Map<String, String>, val lastEventId: String?, val retry: Long?)
+
+/** "ok", "status", "decode" or "transport". */
+internal class Outcome(val kind: String, val status: Int = 0, val value: Value? = null, val meta: StreamMeta? = null)
+
+private fun JsonElement?.obj(): JsonObject = this as? JsonObject ?: JsonObject(emptyMap())
+
+private fun JsonElement?.str(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
+
+// -- inputs -------------------------------------------------------------------
+
+internal fun <T> req(input: Input, name: String, read: (String) -> T): T {
+    val value = input.params[name] ?: throw Failure("missing input param $name")
+    return read(value.toString())
+}
+
+internal fun <T> opt(input: Input, name: String, read: (String) -> T): T? {
+    val value = input.params[name] ?: return null
+    if (value is JsonNull) return null
+    return read(value.toString())
+}
+
+internal fun <T> bodyJson(input: Input, read: (String) -> T): T {
+    val value = input.body["json"] ?: throw Failure("missing json input body")
+    return read(value.toString())
+}
+
+internal fun <T> bodyJsonOpt(input: Input, read: (String) -> T): T? {
+    if (input.body["json"] == null) return null
+    return bodyJson(input, read)
+}
+
+internal fun bodyTextOpt(input: Input): String? {
+    val value = input.body["text"] ?: return null
+    return value.str() ?: throw Failure("text body is not a string")
+}
+
+internal fun bodyText(input: Input): String = bodyTextOpt(input) ?: throw Failure("missing text input body")
+
+internal fun bodyBytesOpt(input: Input): ByteArray? {
+    val value = input.body["bytes_base64"] ?: return null
+    return Base64.getDecoder().decode(value.str() ?: throw Failure("bytes body is not base64"))
+}
+
+internal fun bodyBytes(input: Input): ByteArray = bodyBytesOpt(input) ?: throw Failure("missing bytes input body")
+
+/** The multipart parts, or the urlencoded pairs as text parts, of the input body. */
+internal fun bodyParts(input: Input): List<Part> {
+    val parts = mutableListOf<Part>()
+    (input.body["multipart"] as? JsonArray)?.forEach {
+        val o = it.obj()
+        parts += Part(
+            o["name"].str() ?: "",
+            o["text"].str(),
+            o["json"],
+            o["bytes_base64"].str(),
+            o["file_name"].str(),
+            o["content_type"].str(),
+        )
+    }
+    (input.body["form"] as? JsonArray)?.forEach {
+        val kv = it.jsonArray
+        parts += Part(kv[0].str() ?: "", kv[1].str(), null, null, null, null)
+    }
+    return parts
+}
+
+/** Reads a part as a value: JSON as is, bytes as base64 text, text as JSON when it parses ("3", "true"), else as a string. */
+internal fun <T> decodePart(part: Part, read: (String) -> T): T {
+    part.json?.let { return read(it.toString()) }
+    part.bytes?.let { return read(JsonPrimitive(it).toString()) }
+    val text = part.text ?: throw Failure("part ${part.name} has no value")
+    return try {
+        read(text)
+    } catch (e: IllegalArgumentException) {
+        read(JsonPrimitive(text).toString())
+    }
+}
+
+internal fun partBytes(part: Part): ByteArray =
+    part.bytes?.let { Base64.getDecoder().decode(it) } ?: part.text?.encodeToByteArray() ?: ByteArray(0)
+
+internal fun <F> uploadPart(part: Part, make: (ByteArray, String?, String?) -> F): F =
+    make(partBytes(part), part.fileName, part.contentType)
+
+internal fun <T> partOne(parts: List<Part>, name: String, read: (Part) -> T): T =
+    read(parts.firstOrNull { it.name == name } ?: throw Failure("missing part $name"))
+
+internal fun <T> partMaybe(parts: List<Part>, name: String, read: (Part) -> T): T? =
+    parts.firstOrNull { it.name == name }?.let(read)
+
+internal fun <T> partAll(parts: List<Part>, name: String, read: (Part) -> T): List<T> =
+    parts.filter { it.name == name }.map(read)
+
+internal fun <T> partAllMaybe(parts: List<Part>, name: String, read: (Part) -> T): List<T>? =
+    partAll(parts, name, read).ifEmpty { null }
+
+// -- results ------------------------------------------------------------------
+
+internal fun okNone(): Outcome = Outcome("ok")
+
+internal fun okJson(json: String): Outcome = Outcome("ok", value = Value("json", json.encodeToByteArray()))
+
+internal fun okText(text: String): Outcome = Outcome("ok", value = Value("text", text.encodeToByteArray()))
+
+internal fun okBytes(data: ByteArray): Outcome = Outcome("ok", value = Value("bytes", data))
+
+internal fun json(text: String): Value = Value("json", text.encodeToByteArray())
+
+internal fun text(text: String): Value = Value("text", text.encodeToByteArray())
+
+internal fun status(code: Int, body: ByteArray, parsed: Value?): Outcome =
+    Outcome("status", code, parsed ?: Value("raw", body))
+
+/** One event of a stream, `data` as a value (JSON or text). */
+internal class Ev(val event: String, val data: Value, val id: String?, val retry: Long?)
+
+private fun lowercased(headers: okhttp3.Headers): Map<String, String> =
+    headers.toMultimap().mapValues { it.value.joinToString(", ") }.mapKeys { it.key.lowercase() }
+
+/**
+ * Collects an event stream and reports `{"events": [...]}` (docs/conformance.md) with the
+ * handle's metadata; a read failure is a "transport" outcome that keeps what the handle saw.
+ */
+internal suspend fun <E> okEvents(
+    flow: Flow<E>,
+    status: Int,
+    headers: okhttp3.Headers,
+    seen: () -> Pair<String?, Long?>,
+    map: (E) -> Ev,
+): Outcome {
+    val events = mutableListOf<JsonElement>()
+    try {
+        flow.collect {
+            val ev = map(it)
+            val data = if (ev.data.kind == "json") {
+                JsonObject(mapOf("json" to Json.parseToJsonElement(ev.data.data.decodeToString())))
+            } else {
+                JsonObject(mapOf("text" to JsonPrimitive(ev.data.data.decodeToString())))
+            }
+            val entry = mutableMapOf<String, JsonElement>("event" to JsonPrimitive(ev.event), "data" to data)
+            ev.id?.let { id -> entry["id"] = JsonPrimitive(id) }
+            ev.retry?.let { retry -> entry["retry"] = JsonPrimitive(retry) }
+            events += JsonObject(entry)
+        }
+    } catch (e: java.io.IOException) {
+        val (id, retry) = seen()
+        return Outcome("transport", meta = StreamMeta(null, emptyMap(), id, retry))
+    }
+    val (id, retry) = seen()
+    return okJson(JsonObject(mapOf("events" to JsonArray(events))).toString())
+        .let { Outcome(it.kind, value = it.value, meta = StreamMeta(status, lowercased(headers), id, retry)) }
+}
+
+/** Collects a JSON-lines stream and reports `{"lines": [...]}` with the handle's metadata. */
+internal suspend fun <T> okLines(flow: Flow<T>, status: Int, headers: okhttp3.Headers, json: (T) -> String): Outcome {
+    val lines = mutableListOf<JsonElement>()
+    try {
+        flow.collect { lines += Json.parseToJsonElement(json(it)) }
+    } catch (e: java.io.IOException) {
+        return Outcome("transport", meta = StreamMeta(null, emptyMap(), null, null))
+    }
+    return okJson(JsonObject(mapOf("lines" to JsonArray(lines))).toString())
+        .let { Outcome(it.kind, value = it.value, meta = StreamMeta(status, lowercased(headers), null, null)) }
+}
+
+internal fun decodeError(): Outcome = Outcome("decode")
+
+// -- comparing ----------------------------------------------------------------
+
+/** Semantic equality: key order ignored, numbers by value. */
+internal fun same(a: JsonElement, b: JsonElement): Boolean = when {
+    a is JsonObject && b is JsonObject -> a.keys == b.keys && a.all { (k, v) -> same(v, b.getValue(k)) }
+    a is JsonArray && b is JsonArray -> a.size == b.size && a.indices.all { same(a[it], b[it]) }
+    a is JsonNull || b is JsonNull -> a is JsonNull && b is JsonNull
+    a is JsonPrimitive && b is JsonPrimitive && !a.isString && !b.isString ->
+        a.content == b.content ||
+            (a.content.toBigDecimalOrNull()?.let { x -> b.content.toBigDecimalOrNull()?.let { x.compareTo(it) == 0 } } ?: false)
+    a is JsonPrimitive && b is JsonPrimitive -> a.isString == b.isString && a.content == b.content
+    else -> false
+}
+
+private fun parse(data: ByteArray): JsonElement? = try {
+    Json.parseToJsonElement(data.decodeToString())
+} catch (e: IllegalArgumentException) {
+    null
+}
+
+private fun expected(body: JsonElement?): Value {
+    val o = body.obj()
+    o["json"]?.let { return Value("json", it.toString().encodeToByteArray()) }
+    // A collected stream is reported in the same shape.
+    if (o.containsKey("events") || o.containsKey("lines")) return Value("json", o.toString().encodeToByteArray())
+    o["text"].str()?.let { return Value("text", it.encodeToByteArray()) }
+    o["bytes_base64"].str()?.let { return Value("bytes", Base64.getDecoder().decode(it)) }
+    throw Failure("unsupported expected body $body")
+}
+
+private fun same(got: Value, want: Value): Boolean = when {
+    want.kind == "json" && (got.kind == "json" || got.kind == "raw") -> {
+        val a = parse(got.data)
+        val b = parse(want.data)
+        a != null && b != null && same(a, b)
+    }
+    want.kind == "json" -> {
+        val b = parse(want.data)
+        b != null && same(JsonPrimitive(got.data.decodeToString()), b)
+    }
+    else -> got.data.contentEquals(want.data)
+}
+
+private fun isNull(value: JsonElement?): Boolean = value == null || value is JsonNull
+
+/** The handle's metadata against the scenario's `response.status` and `stream` expectation. */
+private fun checkMeta(sc: Scenario, outcome: Outcome) {
+    val meta = outcome.meta ?: return
+    if (outcome.kind == "ok" && meta.status != sc.status) throw Failure("stream status ${meta.status}, expected ${sc.status}")
+    for ((name, want) in sc.stream["headers"].obj()) {
+        val got = meta.headers[name.lowercase()] ?: throw Failure("header $name is missing from the stream")
+        if (got != want.str()) throw Failure("header $name is $got, expected ${want.str()}")
+    }
+    sc.stream["last_event_id"].str()?.let {
+        if (meta.lastEventId != it) throw Failure("last_event_id is ${meta.lastEventId}, expected $it")
+    }
+    (sc.stream["retry"] as? JsonPrimitive)?.content?.toLongOrNull()?.let {
+        if (meta.retry != it) throw Failure("retry is ${meta.retry}, expected $it")
+    }
+}
+
+private fun check(sc: Scenario, outcome: Outcome) {
+    checkBody(sc, outcome)
+    checkMeta(sc, outcome)
+}
+
+private fun checkBody(sc: Scenario, outcome: Outcome) {
+    val expect = sc.expect
+    if (expect.containsKey("ok")) {
+        if (outcome.kind != "ok") throw Failure("expected success, got ${outcome.kind} (status ${outcome.status})")
+        val ok = expect["ok"]
+        if (isNull(ok)) {
+            outcome.value?.let { throw Failure("expected no value, got ${it.data.decodeToString()}") }
+            return
+        }
+        val value = outcome.value ?: throw Failure("expected a value, got none")
+        val want = expected(ok)
+        if (!same(value, want)) {
+            throw Failure("returned ${value.kind} ${value.data.decodeToString()}, expected ${want.kind} ${want.data.decodeToString()}")
+        }
+        return
+    }
+    val error = expect["error"].obj()
+    when (error["kind"].str()) {
+        "decode" -> if (outcome.kind != "decode") throw Failure("expected a decode error, got ${outcome.kind}")
+        "transport" -> if (outcome.kind != "transport") throw Failure("expected a transport error, got ${outcome.kind}")
+        "status" -> {
+            if (outcome.kind != "status") throw Failure("expected a status error, got ${outcome.kind}")
+            val status = (error["status"] as? JsonPrimitive)?.content?.toIntOrNull()
+            if (status != null && status != outcome.status) throw Failure("status ${outcome.status}, expected $status")
+            if (isNull(error["body"])) return
+            val want = expected(error["body"])
+            val value = outcome.value
+            if (value == null || !same(value, want)) {
+                throw Failure("the error body ${value?.kind} ${value?.data?.decodeToString()} differs from ${want.data.decodeToString()}")
+            }
+        }
+        else -> throw Failure("unknown error kind")
+    }
+}
+
+// -- running ------------------------------------------------------------------
+
+internal class Runner(val base: String) {
+    val http: OkHttpClient = OkHttpClient()
+    private var passed = 0
+    private val failures = mutableListOf<String>()
+
+    private fun scenarios(label: String): Pair<String, List<Scenario>> {
+        val root = Json.parseToJsonElement(File("scenarios/$label.json").readText()).jsonObject
+        val spec = root.getValue("spec").jsonPrimitive.content
+        val list = root.getValue("scenarios").jsonArray.map { item ->
+            val o = item.jsonObject
+            val input = o["input"].obj()
+            Scenario(
+                o["name"].str() ?: "",
+                o["operation"].str() ?: "",
+                Input(
+                    input["params"].obj(),
+                    input["body"].obj(),
+                    input["content_type"].str() ?: "",
+                    input["auth"].obj().mapValues { it.value.str() ?: "" },
+                    (input["stream"] as? JsonPrimitive)?.content == "true",
+                    input["headers"].obj().mapValues { it.value.str() ?: "" },
+                ),
+                o["expect"].obj(),
+                (o["response"].obj()["status"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0,
+                o["stream"].obj(),
+            )
+        }
+        return spec to list
+    }
+
+    private fun post(path: String, body: String): Int {
+        val request = Request.Builder()
+            .url(base + path)
+            .post(body.toRequestBody("application/json".toMediaType()))
+            .build()
+        return http.newCall(request).execute().use { it.code }
+    }
+
+    private fun report(): JsonObject {
+        val request = Request.Builder().url("$base/__geirs/report").build()
+        return http.newCall(request).execute().use { Json.parseToJsonElement(it.body.string()).jsonObject }
+    }
+
+    suspend fun run(label: String, call: suspend (Scenario) -> Outcome) {
+        val (spec, list) = scenarios(label)
+        var specPassed = 0
+        var specFailed = 0
+        for (sc in list) {
+            val id = "$spec/${sc.name}"
+            try {
+                val armed = post("/__geirs/arm", JsonObject(mapOf("scenario" to JsonPrimitive(id))).toString())
+                if (armed != 204) throw Failure("arming failed: $armed")
+                var outcome: Outcome? = null
+                var callError: Exception? = null
+                try {
+                    outcome = call(sc)
+                } catch (e: Exception) {
+                    callError = e
+                }
+                val report = report()
+                val mismatches = (report["mismatches"] as? JsonArray).orEmpty().mapNotNull { it.str() }
+                if (mismatches.isNotEmpty()) throw Failure("the mock saw a different request: ${mismatches.joinToString("; ")}")
+                if (callError != null) throw callError
+                val requests = (report["requests"] as? JsonPrimitive)?.content?.toIntOrNull()
+                if (requests != 1) throw Failure("$requests requests, expected 1")
+                check(sc, outcome ?: throw Failure("no outcome"))
+                specPassed++
+            } catch (e: Exception) {
+                specFailed++
+                failures += "FAIL $id: $e"
+            }
+        }
+        passed += specPassed
+        println("$spec: $specPassed passed, $specFailed failed")
+    }
+
+    fun finish() {
+        failures.forEach(::println)
+        println("total: $passed passed, ${failures.size} failed")
+        http.dispatcher.executorService.shutdown()
+        http.connectionPool.evictAll()
+        exitProcess(if (failures.isEmpty()) 0 else 1)
+    }
+}
+
+public fun main(args: Array<String>) {
+    if (args.size != 1) {
+        System.err.println("usage: runner <mock base URL>")
+        exitProcess(2)
+    }
+    val rt = Runner(args[0])
+    runBlocking {
+//__CALLS__
+    }
+    rt.finish()
+}

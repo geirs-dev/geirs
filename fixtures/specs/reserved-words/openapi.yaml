@@ -1,0 +1,60 @@
+# Names that are reserved words somewhere. The IR keeps plain words;
+# escaping is each plugin's job.
+openapi: 3.1.0
+info: {title: reserved-words, version: "1.0.0"}
+paths:
+  /type/{self}:
+    get:
+      operationId: match
+      parameters:
+        - {name: self, in: path, required: true, schema: {type: string}}
+        - {name: class, in: query, schema: {type: string}}
+        - {name: async, in: query, schema: {type: boolean}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Type"}
+  /module/index:
+    get:
+      operationId: index
+      responses:
+        "204": {description: ok}
+  /module/con:
+    get:
+      operationId: con
+      responses:
+        "204": {description: ok}
+  /module/fooBar:
+    get:
+      operationId: fooBar
+      responses:
+        "204": {description: ok}
+  /module/foobar:
+    get:
+      operationId: foobar
+      responses:
+        "204": {description: ok}
+components:
+  schemas:
+    Type:
+      type: object
+      properties:
+        type: {type: string}
+        self: {type: string}
+        fn: {type: string}
+        import: {type: string}
+        func: {type: string}
+        default: {type: string}
+        None: {type: string}
+        struct: {type: string}
+        "1st": {type: string}
+        "$ref": {type: string}
+        "@id": {type: string}
+        fooBar: {type: string}
+        foo_bar: {type: string}
+    Self:
+      x-geirs-open: true
+      type: string
+      enum: [self, Self, None, "true", "false", "null"]

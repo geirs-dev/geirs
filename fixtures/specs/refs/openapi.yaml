@@ -1,0 +1,64 @@
+# $ref forms: escaped pointers (~0, ~1), percent-encoding, refs into a
+# schema's properties and into $defs, non-schema components (parameters,
+# responses, request bodies, headers, examples), $ref chains.
+openapi: 3.1.0
+info: {title: refs, version: "1.0.0"}
+paths:
+  /a/{id}:
+    get:
+      operationId: get_a
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      requestBody:
+        $ref: "#/components/requestBodies/Body"
+      responses:
+        "200":
+          $ref: "#/components/responses/Ok"
+components:
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {$ref: "#/components/schemas/Id"}}
+  requestBodies:
+    Body:
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/a~1b~0c"}
+          examples:
+            one: {$ref: "#/components/examples/One"}
+  responses:
+    Ok:
+      description: ok
+      headers:
+        X-Trace: {$ref: "#/components/headers/Trace"}
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/Holder"}
+  headers:
+    Trace: {schema: {type: string}}
+  examples:
+    One: {value: {x: 1}}
+  schemas:
+    Id: {$ref: "#/components/schemas/IdChain"}
+    IdChain: {type: string, format: uuid}
+    a/b~c:
+      type: object
+      properties:
+        x: {type: integer}
+    Holder:
+      type: object
+      properties:
+        inner: {$ref: "#/components/schemas/Outer/properties/inner"}
+        inner_again: {$ref: "#/components/schemas/Outer/properties/inner"}
+        percent: {$ref: "#/components/schemas/a~1b~0c/properties/x"}
+        defs: {$ref: "#/components/schemas/Outer/$defs/Point"}
+    Outer:
+      type: object
+      properties:
+        inner:
+          type: object
+          properties:
+            y: {type: string}
+      $defs:
+        Point:
+          type: object
+          properties:
+            px: {type: number}

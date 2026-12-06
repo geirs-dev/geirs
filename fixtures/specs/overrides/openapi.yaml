@@ -1,0 +1,57 @@
+# Pass 7: x-geirs-name and [names] renames; x-geirs-ignore on operations,
+# properties, parameters and schemas.
+openapi: 3.1.0
+info: {title: overrides, version: "1.0.0"}
+paths:
+  /docs:
+    get:
+      operationId: list_documents_handler
+      x-geirs-name: listDocs
+      parameters:
+        - {name: q, in: query, schema: {type: string}, x-geirs-name: query}
+        - {name: page_size, in: query, schema: {type: integer}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/BlockObject"}
+  /internal:
+    get:
+      operationId: internal_debug
+      x-geirs-ignore: true
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DebugInfo"}
+components:
+  schemas:
+    BlockObject:
+      x-geirs-name: Block
+      type: object
+      properties:
+        r#type: {type: string, x-geirs-name: kind}
+        legacy: {type: string, x-geirs-ignore: true}
+        state:
+          type: string
+          enum: [on, off]
+        shape:
+          oneOf:
+            - type: object
+              x-geirs-name: Round
+              required: [t]
+              properties:
+                t: {type: string, enum: [circle]}
+            - type: object
+              required: [t]
+              properties:
+                t: {type: string, enum: [square]}
+    DebugInfo:
+      type: object
+      properties:
+        trace: {type: string}
+    Hidden:
+      x-geirs-ignore: true
+      type: object

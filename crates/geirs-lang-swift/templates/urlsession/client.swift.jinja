@@ -1,0 +1,619 @@
+{# geirs:template urlsession/client.swift.jinja v3 min v3 #}
+{#- View: vis (`public ` or ""), imports (extra modules to import),
+    client_doc (doc comment lines of the Client type), file_upload (declare
+    FileUpload), credentials (declare Credentials), bearer / basic /
+    api_key: {doc (doc comment lines)} or none, schemes: [{id, kind
+    (`bearer`, `basic`, `apiKey`), place (`header`, `query`, `cookie`), name}]
+    (id and name are Swift string literals; empty: no authentication code),
+    multipart, form (helpers for those bodies), stream (some operation
+    streams: `_open` and the body reader), sse / lines (the event-stream and
+    JSON-lines decoders and types), event_union (by-event streams: the
+    `eventObject` helper), operations (rendered
+    methods), types (rendered declarations), n: the type names of the client by
+    their usual name (`n.Client`, `n.APIError`, ...; a name a model already
+    declares has a number). -#}
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+{% for i in imports %}
+import {{ i }}
+{% endfor %}
+
+/// A limit on how long one call may wait for the server.
+///
+/// It is set as the `timeoutInterval` of the `URLRequest`: the call fails with
+/// `URLError.timedOut` when no data arrives for that long. `URLSession` has no
+/// per-request switch to turn the timeout off, so `disabled` sets the longest
+/// interval a request can carry (`Int32.max` seconds); the session's
+/// `timeoutIntervalForResource` (seven days by default) still applies.
+{{ vis }}enum {{ n.Timeout }}: Hashable, Sendable {
+    /// Wait for this many seconds. Zero or less is `disabled`.
+    case seconds(TimeInterval)
+    /// No timeout.
+    case disabled
+
+    /// The `timeoutInterval` of the request.
+    var interval: TimeInterval {
+        switch self {
+        case .seconds(let value):
+            return value > 0 ? value : Self.longest
+        case .disabled:
+            return Self.longest
+        }
+    }
+
+    private static let longest = TimeInterval(Int32.max)
+}
+
+/// Settings of one call: pass it as the last argument of an operation method,
+/// or as the client's defaults (`defaultHeaders`, `timeout`).
+///
+/// - `headers` replace the header of the same name (in any case) that the
+///   client's default headers, the operation's parameters, its credentials, its
+///   cookies or its content type would send, `Authorization` and `Cookie`
+///   included. When two names differ only in case, the one that sorts last wins.
+/// - `timeout` replaces the client's timeout for this call (`nil` keeps it).
+///   The call also ends when its `Task` is canceled.
+{{ vis }}struct {{ n.RequestOptions }}: Sendable {
+    /// Headers sent with the call, by name.
+    {{ vis }}var headers: [String: String]
+    /// The timeout of the call, or `nil` for the client's.
+    {{ vis }}var timeout: {{ n.Timeout }}?
+
+    {{ vis }}init(headers: [String: String] = [:], timeout: {{ n.Timeout }}? = nil) {
+        self.headers = headers
+        self.timeout = timeout
+    }
+}
+
+/// Header fields of a response; names are compared without regard to case.
+{{ vis }}struct {{ n.HTTPHeaders }}: Sendable, Equatable {
+    /// One header field.
+    {{ vis }}struct Field: Sendable, Equatable {
+        {{ vis }}let name: String
+        {{ vis }}let value: String
+    }
+
+    /// Every field, in the order received (sorted by name for a `URLSession`
+    /// response).
+    {{ vis }}private(set) var fields: [Field]
+
+    init(fields: [Field] = []) {
+        self.fields = fields
+    }
+
+    /// The first value of the field `name`.
+    {{ vis }}func value(for name: String) -> String? {
+        let key = name.lowercased()
+        return fields.first { $0.name.lowercased() == key }?.value
+    }
+
+    /// Every value of the field `name`.
+    {{ vis }}func values(for name: String) -> [String] {
+        let key = name.lowercased()
+        return fields.filter { $0.name.lowercased() == key }.map(\.value)
+    }
+
+    {{ vis }}subscript(name: String) -> String? {
+        value(for: name)
+    }
+
+    mutating func append(_ name: String, _ value: String) {
+        fields.append(Field(name: name, value: value))
+    }
+
+    /// Sets the field `name`, replacing every field of that name (any case).
+    mutating func set(_ name: String, _ value: String) {
+        let key = name.lowercased()
+        fields.removeAll { $0.name.lowercased() == key }
+        fields.append(Field(name: name, value: value))
+    }
+}
+{% if credentials %}
+
+/// The credentials of the security schemes the operations use.
+{{ vis }}struct {{ n.Credentials }}: Sendable {
+{% if bearer %}
+    /// The token sent as `Authorization: Bearer <token>` by the operations that
+    /// use these security schemes (OAuth 2.0 and OpenID Connect access tokens
+    /// are obtained by the caller):
+    ///
+{% for line in bearer.doc %}
+    {{ line }}
+{% endfor %}
+    {{ vis }}var bearerToken: String?
+{% endif %}
+{% if basic %}
+    /// The user and password sent with HTTP basic authentication by the
+    /// operations that use these security schemes:
+    ///
+{% for line in basic.doc %}
+    {{ line }}
+{% endfor %}
+    {{ vis }}var basicAuth: (user: String, password: String)?
+{% endif %}
+{% if api_key %}
+    /// The keys of the API key security schemes, by the scheme's name in the
+    /// API description. The scheme says where the key is sent:
+    ///
+{% for line in api_key.doc %}
+    {{ line }}
+{% endfor %}
+    {{ vis }}var apiKeys: [String: String]
+{% endif %}
+
+    {{ vis }}init(
+{% if bearer %}
+        bearerToken: String? = nil{{ "," if basic or api_key }}
+{% endif %}
+{% if basic %}
+        basicAuth: (user: String, password: String)? = nil{{ "," if api_key }}
+{% endif %}
+{% if api_key %}
+        apiKeys: [String: String] = [:]
+{% endif %}
+    ) {
+{% if bearer %}
+        self.bearerToken = bearerToken
+{% endif %}
+{% if basic %}
+        self.basicAuth = basicAuth
+{% endif %}
+{% if api_key %}
+        self.apiKeys = apiKeys
+{% endif %}
+    }
+}
+{% endif %}
+{% if file_upload %}
+
+/// A file sent in a multipart or form body.
+{{ vis }}struct FileUpload: Hashable, Sendable {
+    {{ vis }}var data: Data
+    {{ vis }}var fileName: String?
+    {{ vis }}var contentType: String?
+
+    {{ vis }}init(data: Data, fileName: String? = nil, contentType: String? = nil) {
+        self.data = data
+        self.fileName = fileName
+        self.contentType = contentType
+    }
+}
+{% endif %}
+
+/// The server answered with a status the operation documents as an error.
+///
+/// `parsed` is the body decoded as documented for that status: a model value
+/// for a JSON body, a `String` for a text body; `nil` when the status documents
+/// no body or the body did not decode. `body` is always the raw body.
+{{ vis }}struct {{ n.APIError }}: Error, Sendable {
+    /// The HTTP status code.
+    {{ vis }}let statusCode: Int
+    /// The response headers.
+    {{ vis }}let headers: {{ n.HTTPHeaders }}
+    /// The response body, as received.
+    {{ vis }}let body: Data
+    /// The body decoded as documented for this status.
+    {{ vis }}let parsed: (any Sendable)?
+
+    {{ vis }}init(statusCode: Int, headers: {{ n.HTTPHeaders }}, body: Data, parsed: (any Sendable)? = nil) {
+        self.statusCode = statusCode
+        self.headers = headers
+        self.body = body
+        self.parsed = parsed
+    }
+}
+
+extension {{ n.APIError }}: LocalizedError {
+    {{ vis }}var errorDescription: String? {
+        "the server answered with status \(statusCode) \(HTTPURLResponse.localizedString(forStatusCode: statusCode))"
+    }
+}
+
+/// The server answered with a status the operation does not document (a
+/// success status other than the documented ones counts too).
+{{ vis }}struct {{ n.UnexpectedStatusError }}: Error, Sendable {
+    /// The HTTP status code.
+    {{ vis }}let statusCode: Int
+    /// The response headers.
+    {{ vis }}let headers: {{ n.HTTPHeaders }}
+    /// The response body, as received.
+    {{ vis }}let body: Data
+
+    {{ vis }}init(statusCode: Int, headers: {{ n.HTTPHeaders }}, body: Data) {
+        self.statusCode = statusCode
+        self.headers = headers
+        self.body = body
+    }
+}
+
+extension {{ n.UnexpectedStatusError }}: LocalizedError {
+    {{ vis }}var errorDescription: String? {
+        "the server answered with the undocumented status \(statusCode) \(HTTPURLResponse.localizedString(forStatusCode: statusCode))"
+    }
+}
+
+/// The body of a success response does not decode as documented.
+{{ vis }}struct {{ n.DecodeError }}: Error, Sendable {
+    /// The HTTP status code.
+    {{ vis }}let statusCode: Int
+    /// The response headers.
+    {{ vis }}let headers: {{ n.HTTPHeaders }}
+    /// The response body, as received.
+    {{ vis }}let body: Data
+    /// The decoder's error.
+    {{ vis }}let underlying: any Error
+
+    {{ vis }}init(statusCode: Int, headers: {{ n.HTTPHeaders }}, body: Data, underlying: any Error) {
+        self.statusCode = statusCode
+        self.headers = headers
+        self.body = body
+        self.underlying = underlying
+    }
+}
+
+extension {{ n.DecodeError }}: LocalizedError {
+    {{ vis }}var errorDescription: String? {
+        "decode the response body (status \(statusCode)): \(underlying)"
+    }
+}
+{% if schemes %}
+
+/// None of the security requirements of an operation can be met with the
+/// client's credentials. Nothing was sent.
+{{ vis }}struct {{ n.MissingCredentialsError }}: Error, Sendable {
+    /// The operation id.
+    {{ vis }}let operation: String
+    /// The security requirements: the security schemes of each one apply
+    /// together; one of them is enough.
+    {{ vis }}let alternatives: [[String]]
+
+    {{ vis }}init(operation: String, alternatives: [[String]]) {
+        self.operation = operation
+        self.alternatives = alternatives
+    }
+}
+
+extension {{ n.MissingCredentialsError }}: LocalizedError {
+    {{ vis }}var errorDescription: String? {
+        "\(operation): missing credentials: set those of "
+            + alternatives.map { $0.joined(separator: " and ") }.joined(separator: " or ")
+    }
+}
+{% endif %}
+
+{% for line in client_doc %}
+{{ line }}
+{% endfor %}
+{{ vis }}struct {{ n.Client }}: Sendable {
+    /// The base URL of the API.
+    {{ vis }}let baseURL: URL
+    /// The session that sends the requests. Configure proxies, caches and TLS
+    /// client certificates (mutual TLS) on it, through its configuration and
+    /// its delegate.
+    {{ vis }}let session: URLSession
+    let _base: String
+    let _headers: [String: String]
+    let _timeout: {{ n.Timeout }}?
+    let _cookies: [String: String]
+{% if credentials %}
+    let _credentials: {{ n.Credentials }}
+{% endif %}
+
+    /// Creates a client of the API served at `baseURL`: the scheme, the host and
+    /// any path prefix of the API (`https://api.example.com/v1`), without the
+    /// paths of the operations.
+    ///
+    /// - Parameters:
+    ///   - session: sends the requests (`URLSession.shared` by default).
+    ///   - defaultHeaders: headers of every call; the operation's headers and
+    ///     the call's `RequestOptions.headers` replace those of the same name.
+    ///   - timeout: the timeout of every call (`nil`: the `URLRequest` default).
+    ///   - cookies: cookies of every request, next to those of the operations'
+    ///     parameters and credentials; values are sent as given.
+{% if credentials %}
+    ///   - credentials: see ``{{ n.Credentials }}``.
+{% endif %}
+    {{ vis }}init(
+        baseURL: URL,
+        session: URLSession = .shared,
+        defaultHeaders: [String: String] = [:],
+        timeout: {{ n.Timeout }}? = nil,
+        cookies: [String: String] = [:]{{ "," if credentials }}
+{% if credentials %}
+        credentials: {{ n.Credentials }} = {{ n.Credentials }}()
+{% endif %}
+    ) {
+        var base = baseURL.absoluteString
+        while base.hasSuffix("/") {
+            base.removeLast()
+        }
+        self.baseURL = baseURL
+        self.session = session
+        self._base = base
+        self._headers = defaultHeaders
+        self._timeout = timeout
+        self._cookies = cookies
+{% if credentials %}
+        self._credentials = credentials
+{% endif %}
+    }
+
+    /// Builds the request and applies the call's options. Headers come from
+    /// the client's defaults, then the operation (which replaces them), then
+    /// the call's options (which replace both).
+    func _request(_ builder: {{ n.GeirsWire }}.Builder, _ options: {{ n.RequestOptions }}) throws -> URLRequest {
+        var target = _base + builder.path
+        if !builder.query.isEmpty {
+            target += "?" + builder.query.joined(separator: "&")
+        }
+        guard let url = URL(string: target) else {
+            throw URLError(.badURL)
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = builder.method
+        var headers = {{ n.HTTPHeaders }}()
+        for (name, value) in _headers.sorted(by: { $0.key < $1.key }) {
+            headers.set(name, value)
+        }
+        for field in builder.headers.fields {
+            headers.set(field.name, field.value)
+        }
+        if let contentType = builder.contentType {
+            headers.set("Content-Type", contentType)
+        }
+        let cookies = _cookies.sorted(by: { $0.key < $1.key }).map { "\($0.key)=\($0.value)" } + builder.cookies
+        if !cookies.isEmpty {
+            headers.set("Cookie", cookies.joined(separator: "; "))
+            // The Cookie header is the whole truth: the session's cookie storage adds nothing.
+            request.httpShouldHandleCookies = false
+        }
+        for (name, value) in options.headers.sorted(by: { $0.key < $1.key }) {
+            headers.set(name, value)
+        }
+        for field in headers.fields {
+            request.setValue(field.value, forHTTPHeaderField: field.name)
+        }
+        if let timeout = options.timeout ?? _timeout {
+            request.timeoutInterval = timeout.interval
+        }
+        request.httpBody = builder.body
+        return request
+    }
+
+    /// Sends the request and reads the whole response.
+    func _send(_ builder: {{ n.GeirsWire }}.Builder, _ options: {{ n.RequestOptions }}) async throws -> (Data, HTTPURLResponse) {
+        let (data, response) = try await session.data(for: _request(builder, options))
+        guard let http = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        return (data, http)
+    }
+{% if stream %}
+
+    /// Sends the request of a streaming operation and returns as soon as the
+    /// response head arrives; the body is read from the returned `Body`.
+    func _open(_ builder: {{ n.GeirsWire }}.Builder, _ options: {{ n.RequestOptions }}) async throws -> ({{ n.GeirsWire }}.Body, HTTPURLResponse) {
+        let request = try _request(builder, options)
+        let live = {{ n.GeirsWire }}.Live()
+#if canImport(FoundationNetworking)
+        // FoundationNetworking has no task delegates: a session with the same
+        // configuration delivers the body to the delegate; the delegate
+        // invalidates it when its one task completes.
+        let task = URLSession(configuration: session.configuration, delegate: live, delegateQueue: nil)
+            .dataTask(with: request)
+#else
+        let task = session.dataTask(with: request)
+        task.delegate = live
+#endif
+        let http = try await live.start(task)
+        return ({{ n.GeirsWire }}.Body(live), http)
+    }
+{% endif %}
+{% if schemes %}
+
+    /// Applies the first alternative whose schemes all have credentials.
+    /// Without one, the call goes on anonymously when the operation allows it,
+    /// and fails with ``{{ n.MissingCredentialsError }}`` otherwise.
+    func _authorize(
+        _ builder: inout {{ n.GeirsWire }}.Builder,
+        operation: String,
+        anonymous: Bool,
+        alternatives: [[String]]
+    ) throws {
+        for alternative in alternatives {
+            let resolved = alternative.compactMap { _credential(for: $0) }
+            guard resolved.count == alternative.count else {
+                continue
+            }
+            for credential in resolved {
+                switch credential.place {
+                case .query:
+                    builder.addQuery(credential.name, credential.value, allowReserved: false)
+                case .cookie:
+                    builder.addCookie(credential.name, credential.value)
+                case .header:
+                    builder.headers.set(credential.name, credential.value)
+                }
+            }
+            return
+        }
+        if anonymous {
+            return
+        }
+        throw {{ n.MissingCredentialsError }}(operation: operation, alternatives: alternatives)
+    }
+
+    /// Where and how the credential of a security scheme is sent.
+    func _credential(for scheme: String) -> (place: {{ n.GeirsWire }}.Place, name: String, value: String)? {
+        switch scheme {
+{% for s in schemes %}
+        case {{ s.id }}:
+{% if s.kind == "bearer" %}
+            guard let token = _credentials.bearerToken else {
+                return nil
+            }
+            return (.header, "Authorization", "Bearer " + token)
+{% elif s.kind == "basic" %}
+            guard let auth = _credentials.basicAuth else {
+                return nil
+            }
+            return (.header, "Authorization", "Basic " + Data("\(auth.user):\(auth.password)".utf8).base64EncodedString())
+{% else %}
+            guard let key = _credentials.apiKeys[{{ s.id }}] else {
+                return nil
+            }
+            return (.{{ s.place }}, {{ s.name }}, key)
+{% endif %}
+{% endfor %}
+        default:
+            return nil
+        }
+    }
+{% endif %}
+}
+
+{% if operations %}
+
+extension {{ n.Client }} {
+{% for item in operations %}
+{% if not loop.first %}
+
+{% endif %}
+{{ item }}
+{% endfor %}
+}
+{% endif %}
+{% if sse %}
+
+/// One event of a `text/event-stream` response.
+///
+/// `event` is the event name (`message` when the block had no `event:` line);
+/// `id` is the last event ID in effect (it persists from one event to the
+/// next); `retry` is the reconnection time in milliseconds, set only on the
+/// event whose block carried a valid `retry:` line.
+{{ vis }}struct {{ n.SseEvent }}<T: Sendable>: Sendable {
+    /// The event name.
+    {{ vis }}let event: String
+    /// The decoded data.
+    {{ vis }}let data: T
+    /// The last event ID in effect.
+    {{ vis }}let id: String?
+    /// The reconnection time in milliseconds.
+    {{ vis }}let retry: Int?
+
+    {{ vis }}init(event: String, data: T, id: String? = nil, retry: Int? = nil) {
+        self.event = event
+        self.data = data
+        self.id = id
+        self.retry = retry
+    }
+}
+
+/// The events of a `text/event-stream` response: an `AsyncSequence` of
+/// ``{{ n.SseEvent }}`` to iterate once, with what the response and the stream
+/// have shown so far.
+///
+/// `statusCode` and `headers` are those of the response (declared headers are
+/// not typed: read them here). `lastEventID` is the last event ID of the stream
+/// as the WHATWG specification defines it (updated at every blank line from the
+/// `id:` buffer, even for a block without data; `nil` when none was sent), and
+/// `retry` the latest valid `retry:` value in milliseconds. Both stay readable
+/// after the iteration fails, so a caller can resume with a `Last-Event-ID`
+/// header (`RequestOptions.headers`) after the delay it likes; the client
+/// itself never reconnects.
+///
+/// The response stays open until the iteration ends; canceling the iterating
+/// `Task`, or dropping the stream and its iterator, cancels the request.
+{{ vis }}struct {{ n.EventStream }}<T: Sendable>: AsyncSequence, Sendable {
+    {{ vis }}typealias Element = {{ n.SseEvent }}<T>
+
+    /// The HTTP status code.
+    {{ vis }}let statusCode: Int
+    /// The response headers.
+    {{ vis }}let headers: {{ n.HTTPHeaders }}
+    let body: {{ n.GeirsWire }}.Body
+    let state: {{ n.GeirsWire }}.SseState
+    let decode: @Sendable (_ event: String, _ data: String) throws -> T
+
+    /// The last event ID of the stream so far (`nil` when none).
+    {{ vis }}var lastEventID: String? {
+        state.lastEventID
+    }
+
+    /// The latest valid `retry:` value in milliseconds (`nil` when none).
+    {{ vis }}var retry: Int? {
+        state.retry
+    }
+
+    {{ vis }}func makeAsyncIterator() -> AsyncIterator {
+        AsyncIterator(stream: self, reader: {{ n.GeirsWire }}.SseReader(body, state))
+    }
+
+    /// Reads the events. An event whose data does not decode throws a
+    /// ``{{ n.DecodeError }}``; a read failure throws the `URLError`.
+    {{ vis }}struct AsyncIterator: AsyncIteratorProtocol {
+        let stream: {{ n.EventStream }}
+        var reader: {{ n.GeirsWire }}.SseReader
+
+        {{ vis }}mutating func next() async throws -> {{ n.SseEvent }}<T>? {
+            guard let raw = try await reader.next() else {
+                return nil
+            }
+            let data: T
+            do {
+                data = try stream.decode(raw.event, raw.data)
+            } catch {
+                throw {{ n.DecodeError }}(statusCode: stream.statusCode, headers: stream.headers, body: Data(raw.data.utf8), underlying: error)
+            }
+            return {{ n.SseEvent }}(event: raw.event, data: data, id: raw.id, retry: raw.retry)
+        }
+    }
+}
+{% endif %}
+{% if lines %}
+
+/// The items of a JSON-lines response: an `AsyncSequence` to iterate once,
+/// with the `statusCode` and the `headers` of the response (declared headers
+/// are not typed: read them here).
+///
+/// The response stays open until the iteration ends; canceling the iterating
+/// `Task`, or dropping the stream and its iterator, cancels the request.
+{{ vis }}struct {{ n.JsonLines }}<T: Sendable>: AsyncSequence, Sendable {
+    {{ vis }}typealias Element = T
+
+    /// The HTTP status code.
+    {{ vis }}let statusCode: Int
+    /// The response headers.
+    {{ vis }}let headers: {{ n.HTTPHeaders }}
+    let body: {{ n.GeirsWire }}.Body
+    let decode: @Sendable (Data) throws -> T
+
+    {{ vis }}func makeAsyncIterator() -> AsyncIterator {
+        AsyncIterator(stream: self, reader: {{ n.GeirsWire }}.LineReader(body, crEnds: false, lastLine: true))
+    }
+
+    /// Reads the items. A line that does not decode throws a
+    /// ``{{ n.DecodeError }}``; a read failure throws the `URLError`.
+    {{ vis }}struct AsyncIterator: AsyncIteratorProtocol {
+        let stream: {{ n.JsonLines }}
+        var reader: {{ n.GeirsWire }}.LineReader
+
+        {{ vis }}mutating func next() async throws -> T? {
+            guard let line = try await {{ n.GeirsWire }}.nextLine(&reader) else {
+                return nil
+            }
+            do {
+                return try stream.decode(line)
+            } catch {
+                throw {{ n.DecodeError }}(statusCode: stream.statusCode, headers: stream.headers, body: line, underlying: error)
+            }
+        }
+    }
+}
+{% endif %}
+{% for item in types %}
+
+{{ item }}
+{% endfor %}

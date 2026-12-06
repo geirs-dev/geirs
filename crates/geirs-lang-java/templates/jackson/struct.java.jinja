@@ -1,0 +1,202 @@
+{# geirs:template jackson/struct.java.jinja v2 #}
+{#- View: package, name, doc (finished Javadoc lines), annotations (finished lines),
+    components (the record components, `Type name`, the extra-properties map last; wrapped
+    by the template), builder (the record has a `Builder`), form_only (no JSON codec),
+    deprecated_message, json_value (the `@JsonValue` annotation), json_node and object_node
+    (the Jackson node types), creator (finished lines of `fromJson`), decode_doc (the finished
+    Javadoc line of `decodeJson`), known_list (the finished `java.util.List.of(...)` of the
+    declared wire names), after (extra code appended after the record, "" for none),
+    fixed: [{name, wire, wire_code, lit}] (fields with one value: an accessor returning `lit`, written by
+    `toJson`, neither a component nor read by `decodeJson`),
+    fields: [{name, name_lit, wire, wire_code, decl (the component type), boxed (builder field
+    type), value (the boxed value type), optional, nullable, primitive (the component type is a
+    Java primitive), read_only, deprecated, enc_fn, enc_call, dec (finished codec expressions;
+    "" for a read-only field's encoder and everywhere in a form-only record)}],
+    additional (null, or {name, ty (the map type), enc_fn, dec_fn}). -#}
+package {{ package }};
+
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for line in annotations %}
+{{ line }}
+{% endfor %}
+{{ wrap_call(components, "public record " ~ name ~ "(", ") {", 100, indent="", part_indent="        ", close_on_last=true) | join("\n") }}
+{% set ns = namespace(started=false, checks=false) %}
+{% if additional %}
+{% set ns.checks = true %}
+{% endif %}
+{% for f in fields %}
+{% if (not f.optional and not f.nullable and not f.primitive) or (f.optional and f.nullable) %}
+{% set ns.checks = true %}
+{% endif %}
+{% endfor %}
+{% if ns.checks %}
+    /** Checks the required values; an optional nullable value given as {@code null} is absent. */
+    public {{ name }} {
+{% for f in fields %}
+{% if not f.optional and not f.nullable and not f.primitive %}
+        java.util.Objects.requireNonNull({{ f.name }}, {{ f.name_lit }});
+{% elif f.optional and f.nullable %}
+        {{ f.name }} = {{ f.name }} == null ? Nullable.absent() : {{ f.name }};
+{% endif %}
+{% endfor %}
+{% if additional %}
+        {{ additional.name }} = {{ additional.name }} == null ? new java.util.LinkedHashMap<>() : {{ additional.name }};
+{% endif %}
+    }
+{% set ns.started = true %}
+{% endif %}
+{% for f in fields if f.deprecated %}
+{% if ns.started %}
+
+{% endif %}
+    /**
+     * The value of {{ f.wire_code }}.
+     *
+     * @return the value
+     * @deprecated {{ deprecated_message }}
+     */
+    @Deprecated
+    public {{ f.decl }} {{ f.name }}() {
+        return this.{{ f.name }};
+    }
+{% set ns.started = true %}
+{% endfor %}
+{% for f in fixed %}
+{% if ns.started %}
+
+{% endif %}
+    /**
+     * The value of {{ f.wire_code }}: always this constant, sent on encoding.
+     *
+     * @return the constant
+     */
+    public String {{ f.name }}() {
+        return {{ f.lit }};
+    }
+{% set ns.started = true %}
+{% endfor %}
+{% if not form_only %}
+{% if ns.started %}
+
+{% endif %}
+    /** This value as JSON; read-only properties are left out. */
+    {{ json_value }}
+    public {{ json_node }} toJson() {
+        {{ object_node }} _o = GeirsJson.object();
+{% for f in fixed %}
+        _o.set({{ f.wire }}, GeirsJson.encodeString({{ f.lit }}));
+{% endfor %}
+{% for f in fields if not f.read_only %}
+{% if not f.optional and not f.nullable %}
+        _o.set({{ f.wire }}, {{ f.enc_call }});
+{% elif not f.optional %}
+        _o.set({{ f.wire }}, GeirsJson.orNull(this.{{ f.name }}, {{ f.enc_fn }}));
+{% elif not f.nullable %}
+        GeirsJson.putOptional(_o, {{ f.wire }}, this.{{ f.name }}, {{ f.enc_fn }});
+{% else %}
+        GeirsJson.putNullable(_o, {{ f.wire }}, this.{{ f.name }}, {{ f.enc_fn }});
+{% endif %}
+{% endfor %}
+{% if additional %}
+        GeirsJson.putAdditional(_o, this.{{ additional.name }}, {{ known_list }}, {{ additional.enc_fn }});
+{% endif %}
+        return _o;
+    }
+
+{{ creator | join("\n") }}
+
+{{ decode_doc | join("\n") }}
+    public static {{ name }} decodeJson({{ json_node }} node, String path) {
+        {{ object_node }} _o = GeirsJson.expectObject(node, path);
+{% if not fields and not additional %}
+        return new {{ name }}();
+{% else %}
+        return new {{ name }}(
+{% for f in fields %}
+                GeirsJson.{% if not f.optional and not f.nullable %}required{% elif not f.optional %}requiredNullable{% elif not f.nullable %}optional{% else %}optionalNullable{% endif %}(_o, {{ f.wire }}, path, {{ f.dec }}){% if not loop.last or additional %},{% else %});{% endif %}
+
+{% endfor %}
+{% if additional %}
+                GeirsJson.additional(_o, path, {{ known_list }}, {{ additional.dec_fn }}));
+{% endif %}
+{% endif %}
+    }
+{% set ns.started = true %}
+{% endif %}
+{% if builder %}
+{% if ns.started %}
+
+{% endif %}
+    /** A new builder of {@link {{ name }}}; unset optional values are absent. */
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    /** Builds a {@link {{ name }}}. */
+    public static final class Builder {
+{% for f in fields %}
+        private {{ f.boxed }} {{ f.name }}{% if f.optional and f.nullable %} = Nullable.absent(){% endif %};
+{% endfor %}
+{% if additional %}
+        private {{ additional.ty }} {{ additional.name }} = new java.util.LinkedHashMap<>();
+{% endif %}
+{% if fields or additional %}
+
+{% endif %}
+        private Builder() {}
+{% for f in fields %}
+
+        /** Sets {{ f.wire_code }}; returns this builder. */
+{% if f.deprecated %}
+        @Deprecated
+{% endif %}
+        public Builder {{ f.name }}({{ f.decl }} {{ f.name }}) {
+            this.{{ f.name }} = {{ f.name }};
+            return this;
+        }
+{% if f.optional and f.nullable %}
+
+        /** Sets {{ f.wire_code }} to a value ({@code null} sends {@code null}); returns this builder. */
+{% if f.deprecated %}
+        @Deprecated
+{% endif %}
+        public Builder {{ f.name }}({{ f.value }} {{ f.name }}) {
+            this.{{ f.name }} = Nullable.of({{ f.name }});
+            return this;
+        }
+{% endif %}
+{% endfor %}
+{% if additional %}
+
+        /** Sets the properties the schema does not declare; returns this builder. */
+        public Builder {{ additional.name }}({{ additional.ty }} {{ additional.name }}) {
+            this.{{ additional.name }} = {{ additional.name }};
+            return this;
+        }
+{% endif %}
+
+        /** Builds the {@link {{ name }}}; throws {@code NullPointerException} when a required value is not set. */
+        public {{ name }} build() {
+{% if not fields and not additional %}
+            return new {{ name }}();
+{% else %}
+            return new {{ name }}(
+{% for f in fields %}
+{% set arg = ("java.util.Objects.requireNonNull(this." ~ f.name ~ ", " ~ f.name_lit ~ ")") if (not f.optional and not f.nullable and f.primitive) else ("this." ~ f.name) %}
+                    {{ arg }}{% if not loop.last or additional %},{% else %});{% endif %}
+
+{% endfor %}
+{% if additional %}
+                    this.{{ additional.name }});
+{% endif %}
+{% endif %}
+        }
+    }
+{% endif %}
+}
+{% if after %}
+
+{{ after }}
+{% endif %}

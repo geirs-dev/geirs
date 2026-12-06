@@ -1,0 +1,530 @@
+/*
+ * Tokens. A quiet grayscale with one blue accent, monospace headings and a
+ * sans-serif body; the docs pages share them with the landing page.
+ */
+:root {
+  --g-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --g-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --g-bg: #ffffff;
+  --g-surface: #f5f5f7;
+  --g-text: #1d1d1f;
+  --g-text-2: #424245;
+  --g-muted: #6e6e73;
+  --g-border: #d2d2d7;
+  --g-border-muted: #e5e5ea;
+  --g-accent: #2563eb;
+  --g-accent-hover: #1d4ed8;
+  --g-panel: #111113;
+  --g-panel-border: #26262a;
+  --g-panel-text: #e4e4e7;
+  --g-panel-muted: #8b8b93;
+
+  --vp-font-family-base: var(--g-sans);
+  --vp-font-family-mono: var(--g-mono);
+
+  --vp-c-bg: var(--g-bg);
+  --vp-c-bg-alt: var(--g-surface);
+  --vp-c-bg-soft: var(--g-surface);
+  --vp-c-text-1: var(--g-text);
+  --vp-c-text-2: var(--g-text-2);
+  --vp-c-text-3: var(--g-muted);
+  --vp-c-divider: var(--g-border-muted);
+  --vp-c-border: var(--g-border);
+  --vp-c-gutter: var(--g-border-muted);
+
+  --vp-c-brand-1: var(--g-accent);
+  --vp-c-brand-2: var(--g-accent-hover);
+  --vp-c-brand-3: var(--g-accent);
+  --vp-c-brand-soft: rgba(37, 99, 235, 0.12);
+
+  --vp-button-brand-bg: var(--g-text);
+  --vp-button-brand-border: var(--g-text);
+  --vp-button-brand-text: var(--g-bg);
+  --vp-button-brand-hover-bg: #000;
+  --vp-button-brand-hover-border: #000;
+  --vp-button-brand-hover-text: var(--g-bg);
+
+  --vp-code-block-bg: var(--g-surface);
+  --g-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8' rx='1.5'/%3E%3Cpath d='M10.5 3.5v-.5A1 1 0 0 0 9.5 2h-6A1 1 0 0 0 2.5 3v6a1 1 0 0 0 1 1h.5'/%3E%3C/svg%3E");
+  --g-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+  --vp-code-color: var(--g-text);
+  --vp-home-hero-name-color: var(--g-text);
+}
+
+.dark {
+  --g-bg: #0c0c0e;
+  --g-surface: #161618;
+  --g-text: #f5f5f7;
+  --g-text-2: #c7c7cc;
+  --g-muted: #a1a1a6;
+  --g-border: #38383a;
+  --g-border-muted: #2c2c2e;
+  --g-accent: #60a5fa;
+  --g-accent-hover: #93c5fd;
+  --g-panel: #161618;
+  --g-panel-border: #2c2c2e;
+
+  --vp-c-brand-soft: rgba(96, 165, 250, 0.14);
+  --vp-button-brand-hover-bg: #fff;
+  --vp-button-brand-hover-border: #fff;
+  --vp-c-bg-elv: #161618;
+}
+
+/* Docs pages: monospace headings and navigation, square corners. */
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4,
+.VPNavBarTitle .title,
+.VPSidebarItem.level-0 > .item .text,
+.VPNavBarMenuLink,
+.VPDocOutlineItem,
+.VPDocAsideOutline .outline-title {
+  font-family: var(--g-mono);
+}
+
+.vp-doc h1 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.vp-doc h2 {
+  font-weight: 500;
+  font-size: 20px;
+  border-top-color: var(--g-border-muted);
+}
+
+/* Each level below h2 is smaller, so it reads as a sub-part. */
+.vp-doc h3 {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.vp-doc h4 {
+  font-weight: 500;
+  font-size: 15px;
+}
+
+/* An hr opens a section on its own; the h2 after it drops its rule. */
+.vp-doc hr {
+  margin: 56px 0 0;
+  border-top: 1px solid var(--g-border);
+}
+
+.vp-doc hr + h2 {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.vp-doc h2 > .lang-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  vertical-align: -3px;
+}
+
+.vp-doc h3:has(> .lang-icon) {
+  margin-top: 56px;
+}
+
+.vp-doc h3 > .lang-icon {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: -2px;
+}
+
+.vp-doc a {
+  color: var(--g-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.vp-doc a:hover {
+  color: var(--g-text);
+  text-decoration-thickness: 2px;
+}
+
+.vp-doc a > code,
+.vp-doc a:hover > code {
+  color: inherit;
+}
+
+/* The arrow of the landing page's GitHub button. */
+.vp-doc a[href^='http']:not(.header-anchor)::after {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 2px;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 11l6-6M6 5h5v5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 11l6-6M6 5h5v5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.vp-doc .license-note {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+/* Sits on the text's first line, like GitHub's license row. */
+.vp-doc .license-icon {
+  flex: none;
+  position: relative;
+  top: 2px;
+  color: var(--g-muted);
+}
+
+.vp-doc div[class*='language-'],
+.vp-doc .custom-block,
+.VPButton,
+.DocSearch-Button,
+.VPNavBarSearchButton,
+.vp-doc table {
+  border-radius: 2px !important;
+}
+
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  background-color: var(--g-bg);
+  transition: background-color 0.1s;
+}
+
+.vp-doc table:not(.grouped) tbody tr:hover {
+  background-color: var(--g-surface);
+}
+
+.VPSidebarItem.level-0 > .item .text {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--g-muted);
+}
+
+/* Landing page: it renders outside .vp-doc, so code blocks get their own
+ * styles, and VitePress's mobile "Return to top" bar is hidden. */
+.landing div[class*='language-'] {
+  position: relative;
+  margin: 8px 0 0;
+  padding-right: 46px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-border-muted);
+  border-radius: 2px;
+}
+
+.landing div[class*='language-'] pre {
+  margin: 0;
+  padding: 14px 16px;
+  width: auto;
+  min-width: 0;
+  overflow-x: auto;
+  background: transparent !important;
+}
+
+.landing div[class*='language-'] code {
+  font-family: var(--g-mono);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.landing div[class*='language-'] > span.lang {
+  display: none;
+}
+
+/* Every page renders inside .landing, so these also restyle the docs code
+ * blocks: VitePress's copy button (its click handler is global) becomes one
+ * square in the top-right corner, a copy icon that turns into a check, and its
+ * hover-only opacity and "Copied" side label are switched off. */
+.landing div[class*='language-'] > button.copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  color: var(--g-muted);
+  background: var(--g-surface);
+  border: 1px solid var(--g-border);
+  border-radius: 2px;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.landing div[class*='language-'] > button.copy::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  background: currentColor;
+  -webkit-mask: var(--g-icon-copy) center / contain no-repeat;
+  mask: var(--g-icon-copy) center / contain no-repeat;
+}
+
+.landing div[class*='language-'] > button.copy:hover,
+.landing div[class*='language-'] > button.copy.copied,
+.landing div[class*='language-'] > button.copy:hover.copied {
+  color: var(--g-text);
+  background: var(--g-surface);
+  border-color: var(--g-text-2);
+  border-radius: 2px;
+}
+
+.landing div[class*='language-'] > button.copy.copied::before,
+.landing div[class*='language-'] > button.copy:hover.copied::before {
+  content: '';
+  position: absolute;
+  top: auto;
+  inset: 6px;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  transform: none;
+  color: inherit;
+  background: currentColor;
+  -webkit-mask-image: var(--g-icon-check);
+  mask-image: var(--g-icon-check);
+}
+
+body:has(.landing) .VPLocalNav {
+  display: none;
+}
+
+.dark .landing .when-light,
+html:not(.dark) .landing .when-dark {
+  display: none;
+}
+
+/* The landing frame, header and footer, and the docs navbar: sans-serif
+ * navigation, quiet icons, hairline rules. */
+:root {
+  --g-frame: 1248px;
+  --g-rule: #e5e4e7;
+  --g-footer-bg: var(--g-bg);
+  --g-footer-text: var(--g-text);
+  --g-footer-muted: var(--g-muted);
+  --g-footer-rule: var(--g-border);
+}
+
+.dark {
+  --g-rule: #2c2c2e;
+}
+
+.VPNavBar,
+.VPNavBar .VPNavBarMenuLink,
+.VPNavBar .VPNavBarTitle .title {
+  font-family: var(--g-sans);
+}
+
+.VPNavBarTitle .title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.VPNavBarTitle .logo {
+  height: 22px;
+  border-radius: 4px;
+}
+
+.VPNavBarMenuLink {
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  color: var(--g-text) !important;
+}
+
+.VPNavBarMenuLink:hover,
+.VPNavBarMenuLink.active {
+  color: var(--g-muted) !important;
+}
+
+.VPNavBar .divider-line {
+  background: var(--g-rule) !important;
+}
+
+.VPNavBar .VPSocialLink {
+  color: var(--g-muted);
+}
+
+/* Wide tables (tables.ts) keep their first column in view and scroll
+ * with a sticky bar. Collapsed borders do not move with sticky cells, hence
+ * separate borders drawn per cell. */
+.vp-doc .table-wrap {
+  margin: 1.25rem 0;
+}
+
+.vp-doc .table-wrap > table {
+  margin: 0;
+}
+
+.vp-doc .table-scroll {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  overflow-x: auto;
+  background-color: var(--g-bg);
+}
+
+.vp-doc .table-scroll[hidden] {
+  display: none;
+}
+
+.vp-doc .table-scroll > div {
+  height: 1px;
+}
+
+.vp-doc table.wide {
+  scrollbar-width: none;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.vp-doc table.wide::-webkit-scrollbar {
+  display: none;
+}
+
+.vp-doc table.wide th,
+.vp-doc table.wide td {
+  border-width: 0 1px 1px 0;
+}
+
+.vp-doc table.wide tr > :first-child {
+  border-left-width: 1px;
+}
+
+.vp-doc table.wide thead th {
+  border-top-width: 1px;
+}
+
+.vp-doc table.wide tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--g-bg);
+}
+
+.vp-doc table.wide thead tr > :first-child {
+  background-color: var(--vp-c-bg-soft);
+}
+
+.vp-doc table.wide tbody tr:hover > :first-child {
+  background-color: var(--g-surface);
+}
+
+/* Grouped rows (tables.ts): the merged cell sits at the top of its group,
+ * and a darker line separates groups. An inset shadow, because a collapsed
+ * border loses to the default divider of the row above. */
+.vp-doc td[rowspan] {
+  vertical-align: top;
+}
+
+.vp-doc tr.group-start > td {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--g-border), var(--g-muted) 35%);
+}
+
+/* Row notes (tables.ts): an info icon after the name, and one tooltip on the
+ * body, styled like the landing page's. */
+.vp-doc td:has(> .cell-info) {
+  white-space: nowrap;
+}
+
+.vp-doc .cell-info {
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+  color: var(--g-muted);
+  cursor: help;
+}
+
+.vp-doc .cell-info:hover,
+.vp-doc .cell-info:focus-visible {
+  color: var(--g-text);
+}
+
+.cell-tip {
+  position: fixed;
+  z-index: 100;
+  display: grid;
+  gap: 4px;
+  max-width: 280px;
+  padding: 10px 12px;
+  font-family: var(--g-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--g-text-2);
+  background: var(--g-bg);
+  border: 1px solid var(--g-text);
+  border-radius: 2px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--g-text) 12%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, calc(-100% + 6px)) scale(0.96);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 180ms ease-out,
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cell-tip.open {
+  opacity: 1;
+  transform: translate(-50%, -100%) scale(1);
+}
+
+.cell-tip-name {
+  font-weight: 600;
+  color: var(--g-text);
+}
+
+.cell-tip code {
+  font-size: 11px;
+}
+
+/* A tip that starts collapsed (a <details> styled as a tip block). */
+.vp-doc .collapsible-tip summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vp-doc .collapsible-tip[open] summary {
+  margin-bottom: 8px;
+}
+
+/* The tip's padding is short at the bottom to leave room for a paragraph's
+ * margin; with only the summary showing, that leaves it off-centre. */
+.vp-doc .collapsible-tip:not([open]) {
+  padding-bottom: 16px;
+}
+
+.vp-doc .collapsible-tip .tip-icon {
+  flex: none;
+}
+
+.vp-doc .collapsible-tip summary::-webkit-details-marker {
+  display: none;
+}
+
+.vp-doc .collapsible-tip summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+
+.vp-doc .collapsible-tip[open] summary::after {
+  transform: rotate(45deg);
+}

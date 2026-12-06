@@ -1,0 +1,18 @@
+{# geirs:template reqwest/params.rs.jinja v1 #}
+{#- View: name, doc (`///` lines), attrs (attribute lines), default (bool:
+    derive Default), fields: [{name, ty, doc (lines)}]. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+#[derive(Debug, Clone{% if default %}, Default{% endif %})]
+pub struct {{ name }} {
+{% for f in fields %}
+{% for line in f.doc %}
+    {{ line }}
+{% endfor %}
+    pub {{ f.name }}: {{ f.ty }},
+{% endfor %}
+}

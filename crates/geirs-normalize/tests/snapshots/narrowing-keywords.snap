@@ -1,0 +1,324 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`not` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/NotString/not"
+    },
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`if`/`then`/`else` only narrow the valid values; the client does not check them",
+      "location": "#/components/schemas/Conditional/if"
+    },
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`dependentSchemas` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/Dependent/dependentSchemas"
+    },
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`not` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/AllOfNotMember/allOf/1/not"
+    },
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`not` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/NullableWithNot/oneOf/1/not"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "keywords that only narrow",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Base": {
+        "name": {
+          "original": "Base",
+          "words": [
+            "base"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Base",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/b"
+          }
+        ]
+      },
+      "NotString": {
+        "name": {
+          "original": "NotString",
+          "words": [
+            "not",
+            "string"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NotString",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "string"
+        }
+      },
+      "Conditional": {
+        "name": {
+          "original": "Conditional",
+          "words": [
+            "conditional"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Conditional",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Conditional/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Conditional/properties/b"
+          }
+        ]
+      },
+      "Dependent": {
+        "name": {
+          "original": "Dependent",
+          "words": [
+            "dependent"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Dependent",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dependent/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Dependent/properties/b"
+          }
+        ]
+      },
+      "AllOfNotMember": {
+        "name": {
+          "original": "AllOfNotMember",
+          "words": [
+            "all",
+            "of",
+            "not",
+            "member"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AllOfNotMember",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Base"
+        }
+      },
+      "NullableWithNot": {
+        "name": {
+          "original": "NullableWithNot",
+          "words": [
+            "nullable",
+            "with",
+            "not"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NullableWithNot",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Base"
+        }
+      },
+      "Anchored": {
+        "name": {
+          "original": "Anchored",
+          "words": [
+            "anchored"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Anchored",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Anchored/properties/a"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Base",
+      "NotString",
+      "Conditional",
+      "Dependent",
+      "AllOfNotMember",
+      "NullableWithNot",
+      "Anchored"
+    ],
+    "security_schemes": []
+  },
+  "features": []
+}

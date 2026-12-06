@@ -1,0 +1,10 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    A:
+      type: object
+      properties:
+        anchor: {$ref: "#Anchor"}
+        escape: {$ref: "#/components/schemas/A~2"}

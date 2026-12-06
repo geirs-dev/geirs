@@ -1,0 +1,44 @@
+{# geirs:template encoding-json-v2/untagged_union.go.jinja v4 min v4 #}
+{#- View: name, doc, fields: [{name, ty (a pointer), doc, fit (Go fitFunc), shapes (Go []objectShape)}]. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} struct {
+{% for f in fields %}
+{% if f.doc and not loop.first %}
+
+{% endif %}
+{% for line in f.doc %}
+	{{ line }}
+{% endfor %}
+	{{ f.name }} {{ f.ty }}
+{% endfor %}
+}
+
+// MarshalJSON encodes the first variant that is set.
+func (x {{ name }}) MarshalJSON() ([]byte, error) {
+	switch {
+{% for f in fields %}
+	case x.{{ f.name }} != nil:
+		return encodeJSON(x.{{ f.name }})
+{% endfor %}
+	}
+	return nil, errNoVariant("{{ name }}")
+}
+
+// UnmarshalJSON keeps the variant that fits and knows the most of the object's keys.
+func (x *{{ name }}) UnmarshalJSON(data []byte) error {
+	if isNull(data) {
+		return errNoMatch("{{ name }}")
+	}
+	var out {{ name }}
+	if !decodeBestFit(data, []attempt{
+{% for f in fields %}
+		{fit: {{ f.fit }}, shapes: {{ f.shapes }}, decode: func() bool { return decodeAs(data, &out.{{ f.name }}) }},
+{% endfor %}
+	}) {
+		return errNoMatch("{{ name }}")
+	}
+	*x = out
+	return nil
+}

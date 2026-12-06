@@ -1,0 +1,30 @@
+{# geirs:template swift/Package.swift.jinja v1 #}
+{#- View: package (package, library and module name), tools (tools version,
+    `6.0`), language_mode (bool: tools 6+, adds swiftLanguageModes),
+    strict_concurrency (bool: older tools, turns the feature on), platforms
+    (the `.macOS(.v..)` list). -#}
+// swift-tools-version: {{ tools }}
+import PackageDescription
+
+let package = Package(
+    name: "{{ package }}",
+    platforms: [{{ platforms }}],
+    products: [
+        .library(name: "{{ package }}", targets: ["{{ package }}"]),
+    ],
+    targets: [
+{% if strict_concurrency %}
+        .target(
+            name: "{{ package }}",
+            swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]
+        ),
+{% else %}
+        .target(name: "{{ package }}"),
+{% endif %}
+{% if language_mode %}
+    ],
+    swiftLanguageModes: [.v6]
+{% else %}
+    ]
+{% endif %}
+)

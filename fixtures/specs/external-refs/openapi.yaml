@@ -1,0 +1,46 @@
+# External $refs to local files: a parameter and a response (inlined), schema
+# files (hoisted into components), a Pet <-> Owner cycle across files, a path
+# item file with a discriminator mapped to files, a component file whose
+# `Error` collides with a root schema, a file name with a space, and a ref
+# back to this file. The files are not named openapi* on purpose.
+openapi: 3.1.0
+info: {title: external-refs, version: "1.0.0"}
+paths:
+  /pets/{id}:
+    get:
+      operationId: get_pet
+      parameters:
+        - $ref: "parameters.yaml#/PetId"
+      responses:
+        "200":
+          $ref: "responses.yaml#/PetOk"
+        default:
+          description: The shared error.
+          content:
+            application/json:
+              schema: {$ref: "common.yaml#/components/schemas/Error"}
+  /owners:
+    post:
+      operationId: create_owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "schemas/owner.json"}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "schemas/with%20space.yaml"}
+  /shapes:
+    $ref: "paths/shapes.yaml"
+components:
+  schemas:
+    Error:
+      description: The root's own Error; the one in common.yaml is renamed.
+      type: object
+      required: [root_only]
+      properties:
+        root_only: {type: string}
+    Tag: {type: string, enum: [good, bad]}

@@ -1,0 +1,17 @@
+post:
+  operationId: create_shape
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - $ref: "../schemas/circle.yaml"
+            - $ref: "../schemas/square.yaml"
+          discriminator:
+            propertyName: kind
+            mapping:
+              round: ../schemas/circle.yaml
+              box: "../schemas/square.yaml"
+  responses:
+    "204": {description: created}

@@ -1,0 +1,22 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-ALLOF-UNION",
+      "severity": "error",
+      "message": "`allOf` combines a union with other members, but the union is not internally tagged",
+      "location": "#/components/schemas/Extended",
+      "hint": "only internally tagged unions can be extended with extra properties"
+    },
+    {
+      "code": "E-ALLOF-UNION",
+      "severity": "error",
+      "message": "an `allOf` with more than one union member cannot be expressed",
+      "location": "#/components/schemas/TwoUnions"
+    }
+  ],
+  "ir": null
+}

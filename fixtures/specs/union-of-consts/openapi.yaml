@@ -1,0 +1,11 @@
+# A oneOf of documented string constants is an enum.
+openapi: 3.1.0
+info: {title: union-of-consts, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Level:
+      oneOf:
+        - {const: low, description: Low priority.}
+        - {const: high, description: High priority.}
+        - {type: string, enum: [urgent]}

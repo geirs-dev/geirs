@@ -1,0 +1,59 @@
+# Pull requests are squash-merged and the title becomes the commit subject,
+# which release-plz turns into the changelog line (release-plz.toml). The
+# title must follow Conventional Commits: `type(scope)!: subject`.
+# CONTRIBUTING.md lists the types and scopes; keep the two lists in step.
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: conventional title
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            docs
+            refactor
+            test
+            build
+            ci
+            chore
+            revert
+          scopes: |
+            cli
+            config
+            openapi
+            ir
+            normalize
+            plugin
+            registry
+            testkit
+            mock
+            rust
+            python
+            go
+            typescript
+            swift
+            kotlin
+            java
+            site
+            deps
+            release
+          # Lowercase first letter, no final period: the subject is printed
+          # as is in the changelog.
+          subjectPattern: ^(?![A-Z])(?!.*\.$).+$
+          subjectPatternError: |
+            The subject "{subject}" must start with a lowercase letter and
+            must not end with a period. It becomes the changelog line.

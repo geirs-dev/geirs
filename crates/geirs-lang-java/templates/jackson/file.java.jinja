@@ -1,0 +1,18 @@
+{# geirs:template jackson/file.java.jinja v2 min v2 #}
+{#- View: package, doc (Javadoc lines), annotations (lines), header
+    (`public record X(` … or `public enum X {`), body (finished, indented
+    lines; "" is a blank line), footer (the closing line). One model per
+    file; structs use `struct.java.jinja`. -#}
+package {{ package }};
+
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for line in annotations %}
+{{ line }}
+{% endfor %}
+{{ header }}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+{{ footer }}

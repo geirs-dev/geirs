@@ -1,0 +1,19 @@
+{# geirs:template dataclasses/enum.py.jinja v1 #}
+{#- View: decorators, name, base, doc (docstring lines, indented), members: [{name, value,
+    doc (docstring lines, indented)}]. -#}
+{% for d in decorators %}
+@{{ d }}
+{% endfor %}
+class {{ name }}({{ base }}):
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% if doc %}
+
+{% endif %}
+{% for m in members %}
+    {{ m.name }} = {{ m.value }}
+{% for line in m.doc %}
+{{ line }}
+{% endfor %}
+{% endfor %}

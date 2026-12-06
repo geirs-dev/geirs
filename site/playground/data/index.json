@@ -1,0 +1,165 @@
+{
+  "generator": "geirs 0.1.0",
+  "spec": {
+    "path": "openapi.yaml",
+    "content": "# A small pet store: an enum, required and optional nullable fields, a\n# discriminated union, a request body and a documented error response.\n# The site's playground (site/playground.md) shows what geirs makes of it.\nopenapi: 3.1.0\ninfo: {title: Pet Store, version: \"1.0.0\"}\npaths:\n  /pets:\n    get:\n      operationId: listPets\n      summary: List pets.\n      parameters:\n        - {name: limit, in: query, schema: {type: integer, format: int32, minimum: 1}}\n        - {name: status, in: query, schema: {$ref: \"#/components/schemas/PetStatus\"}}\n      responses:\n        \"200\":\n          description: The pets.\n          content:\n            application/json:\n              schema:\n                type: array\n                items: {$ref: \"#/components/schemas/Pet\"}\n    post:\n      operationId: createPet\n      summary: Add a pet.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema: {$ref: \"#/components/schemas/NewPet\"}\n      responses:\n        \"201\":\n          description: The created pet.\n          content:\n            application/json:\n              schema: {$ref: \"#/components/schemas/Pet\"}\n  /pets/{petId}:\n    get:\n      operationId: getPet\n      summary: Find a pet by id.\n      parameters:\n        - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}\n      responses:\n        \"200\":\n          description: The pet.\n          content:\n            application/json:\n              schema: {$ref: \"#/components/schemas/Pet\"}\n        \"404\":\n          description: No pet has this id.\n          content:\n            application/json:\n              schema: {$ref: \"#/components/schemas/Error\"}\ncomponents:\n  schemas:\n    Pet:\n      type: object\n      required: [id, name, status, nickname]\n      properties:\n        id: {type: integer, format: int64}\n        name: {type: string}\n        status: {$ref: \"#/components/schemas/PetStatus\"}\n        tag: {type: string, description: \"Optional: absent when the pet has none.\"}\n        nickname: {type: [string, \"null\"], description: \"Always sent: null when unknown.\"}\n        note: {type: [string, \"null\"], description: \"Absent, null or a string.\"}\n        owner: {$ref: \"#/components/schemas/Owner\"}\n    PetStatus:\n      type: string\n      enum: [available, pending, adopted]\n    Owner:\n      oneOf:\n        - $ref: \"#/components/schemas/Person\"\n        - $ref: \"#/components/schemas/Shelter\"\n      discriminator:\n        propertyName: kind\n        mapping:\n          person: \"#/components/schemas/Person\"\n          shelter: \"#/components/schemas/Shelter\"\n    Person:\n      type: object\n      required: [kind, name]\n      properties:\n        kind: {type: string}\n        name: {type: string}\n    Shelter:\n      type: object\n      required: [kind, name, city]\n      properties:\n        kind: {type: string}\n        name: {type: string}\n        city: {type: string}\n    NewPet:\n      type: object\n      required: [name]\n      properties:\n        name: {type: string}\n        status: {$ref: \"#/components/schemas/PetStatus\"}\n        tag: {type: string}\n    Error:\n      type: object\n      required: [code, message]\n      properties:\n        code: {type: integer, format: int32}\n        message: {type: string}\n"
+  },
+  "languages": [
+    {
+      "id": "go",
+      "description": "Go module (go.mod, models in the root package), formatted with gofmt",
+      "models": [
+        {
+          "id": "encoding-json-v2",
+          "description": "encoding/json/v2 structs (Go 1.27 or later) with custom JSON methods for unions, open enums and nullable fields. Standard library only"
+        }
+      ],
+      "transports": [
+        {
+          "id": "nethttp",
+          "description": "net/http client (client.go, standard library only) with typed errors, per-operation auth and multipart"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "java",
+      "description": "Java 17+ Maven project (pom.xml, src/main/java/<package>) with records and sealed interfaces",
+      "models": [
+        {
+          "id": "jackson",
+          "description": "Immutable records, enums and sealed interfaces with generated Jackson tree codecs for open enums, unions and nullable optional fields"
+        }
+      ],
+      "transports": [
+        {
+          "id": "httpclient",
+          "description": "java.net.http.HttpClient (JDK, no dependency) with synchronous and CompletableFuture methods, per-call options and unchecked errors"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "kotlin",
+      "description": "Kotlin Gradle module for Android and the JVM (build.gradle.kts, src/main/kotlin), in explicit API mode",
+      "models": [
+        {
+          "id": "kotlinx-serialization",
+          "description": "kotlinx.serialization data classes, enums and sealed interfaces, with custom serializers for unions, open enums, extra properties and nullable optional fields"
+        }
+      ],
+      "transports": [
+        {
+          "id": "okhttp",
+          "description": "OkHttp client (Client.kt) with suspend functions that support coroutine cancellation, typed errors, per-call options and per-operation auth"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "python",
+      "description": "Python 3.11+ package with a hatchling pyproject.toml, src layout and py.typed, formatted with ruff",
+      "models": [
+        {
+          "id": "pydantic2",
+          "description": "pydantic v2 models with StrEnum enums, discriminated unions, and open enums and unions"
+        },
+        {
+          "id": "dataclasses",
+          "description": "Standard-library dataclasses with generated JSON codecs and no dependency, with StrEnum enums, tagged unions, and open enums and unions"
+        }
+      ],
+      "transports": [
+        {
+          "id": "httpx2",
+          "description": "Sync and async clients on httpx2 (client.py), with per-operation auth, typed errors and multipart"
+        },
+        {
+          "id": "aiohttp",
+          "description": "Async client on aiohttp (client.py), with per-operation auth, typed errors and multipart"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "description": "Rust 2021 or 2024 crate (Cargo.toml, src/lib.rs), formatted with rustfmt",
+      "models": [
+        {
+          "id": "serde",
+          "description": "serde derives, with hand-written impls for unions and open enums, on serde_json"
+        }
+      ],
+      "transports": [
+        {
+          "id": "reqwest",
+          "description": "Async client on reqwest (src/client.rs) with typed errors, per-operation auth and multipart"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "swift",
+      "description": "Swift 6 package (Package.swift, Sources/<Module>) with Codable models and strict concurrency",
+      "models": [
+        {
+          "id": "codable",
+          "description": "Codable structs and enums, with hand-written coding for unions, open enums and nullable optional fields"
+        }
+      ],
+      "transports": [
+        {
+          "id": "urlsession",
+          "description": "URLSession client (Client.swift) using only Foundation: async/await, Sendable, typed errors, per-call options and per-operation auth"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    },
+    {
+      "id": "typescript",
+      "description": "TypeScript npm package with ESM, tree-shakeable modules, a strict tsconfig, and ESLint and Biome configs, formatted with Biome",
+      "models": [
+        {
+          "id": "plain",
+          "description": "TypeScript interfaces and types with decode and encode functions per type, one module per unit, no dependency"
+        },
+        {
+          "id": "zod",
+          "description": "The plain models plus a Zod 4 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+        },
+        {
+          "id": "valibot",
+          "description": "The plain models plus a Valibot 1 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+        }
+      ],
+      "transports": [
+        {
+          "id": "fetch",
+          "description": "Standard fetch (browsers, Node >= 18) with no dependency: one module per operation, typed errors, per-call options and an opt-in aggregate client"
+        },
+        {
+          "id": "none",
+          "description": "No client: models only"
+        }
+      ]
+    }
+  ]
+}

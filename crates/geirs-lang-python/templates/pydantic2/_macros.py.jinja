@@ -1,0 +1,31 @@
+{# geirs:template pydantic2/_macros.py.jinja v2 #}
+{#- Macros of the struct template. `field(f)` writes one field (annotation, default
+    and attribute docstring), unindented, ending without a newline: the caller indents.
+    View of `f`: name, ty (the value type, nullability not applied), optional, nullable,
+    alias ("" or the finished literal of the wire name), constraint_args (finished
+    `pydantic.Field` arguments), read_only, deprecated_message ("" or the finished literal),
+    fixed ("" or the finished literal of the only value; then the field is a `Literal` default),
+    doc (finished docstring lines, may be empty). -#}
+{% macro field_rhs(f) -%}
+{%- set only_default = f.optional and not f.fixed and not f.alias and not f.constraint_args and not f.read_only and not f.deprecated_message -%}
+{%- set has_args = f.optional or f.fixed or f.alias or f.constraint_args or f.read_only or f.deprecated_message -%}
+{%- if only_default -%}
+None
+{%- elif f.fixed and not f.alias -%}
+{{ f.fixed }}
+{%- elif has_args -%}
+{%- set ns = namespace(sep="") -%}
+pydantic.Field(
+{%- if f.fixed %}{{ f.fixed }}{% set ns.sep = ", " %}{% endif -%}
+{%- if f.optional %}{{ ns.sep }}default=None{% set ns.sep = ", " %}{% endif -%}
+{%- if f.alias %}{{ ns.sep }}alias={{ f.alias }}{% set ns.sep = ", " %}{% endif -%}
+{%- for a in f.constraint_args %}{{ ns.sep }}{{ a }}{% set ns.sep = ", " %}{% endfor -%}
+{%- if f.read_only %}{{ ns.sep }}exclude=True{% set ns.sep = ", " %}{% endif -%}
+{%- if f.deprecated_message %}{{ ns.sep }}deprecated={{ f.deprecated_message }}{% set ns.sep = ", " %}{% endif -%}
+)
+{%- endif -%}
+{%- endmacro %}
+{% macro field(f) -%}
+{%- set has_args = f.optional or f.fixed or f.alias or f.constraint_args or f.read_only or f.deprecated_message -%}
+{{ f.name }}: {{ f.ty }}{% if f.optional or f.nullable %} | None{% endif %}{% if has_args %} = {{ field_rhs(f) }}{% endif %}{% if f.doc %}{{ "\n" }}{{ f.doc | join("\n") }}{% endif %}
+{%- endmacro %}

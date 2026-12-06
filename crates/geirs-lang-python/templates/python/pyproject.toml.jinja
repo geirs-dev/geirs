@@ -1,0 +1,62 @@
+{# geirs:template python/pyproject.toml.jinja v2 #}
+{#- View: name (distribution name), package (import name), version, python ("3.11"),
+    ruff_target ("py311"), description (TOML string literal or ""), dependencies: [string]
+    (PEP 508 requirements, sorted). -#}
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "{{ name }}"
+version = "{{ version }}"
+{% if description %}
+description = {{ description }}
+{% endif %}
+requires-python = ">={{ python }}"
+dependencies = [
+{% for d in dependencies %}
+    "{{ d }}",
+{% endfor %}
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package }}"]
+
+[tool.mypy]
+files = ["src"]
+python_version = "{{ python }}"
+strict = true
+
+[tool.ty.environment]
+python-version = "{{ python }}"
+
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.rules]
+deprecated = "ignore"
+disjoint-cast = "error"
+dynamic-function-decorator-return = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+
+[tool.ruff]
+src = ["src"]
+target-version = "{{ ruff_target }}"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # conflicts with the formatter
+    "CPY",     # no copyright notice in generated files
+    "D",       # docstrings come from the API description
+    "E501",    # long lines in descriptions cannot be wrapped
+    "ISC001",  # conflicts with the formatter
+    "UP040",   # `TypeAlias` works from Python 3.10 on
+]
+
+[tool.ruff.lint.flake8-type-checking]
+# pydantic reads annotations at run time.
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic.RootModel"]
+runtime-evaluated-decorators = ["dataclasses.dataclass"]

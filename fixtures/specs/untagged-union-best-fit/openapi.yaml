@@ -1,0 +1,153 @@
+# Untagged unions whose variants overlap in ways that a decoder which only
+# counts fields, or takes the first match, gets wrong: a struct against a map,
+# nested fields against wide ones, extra keys, nullable variants.
+openapi: 3.1.0
+info: {title: untagged-union-best-fit, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    SummaryOrMap:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: object
+          additionalProperties: {type: integer}
+    MapOrSummary:
+      anyOf:
+        - type: object
+          additionalProperties: {type: integer}
+        - $ref: "#/components/schemas/Summary"
+    # `Deep` nests more fields than `Wide` has, so counting nested fields misleads.
+    DeepOrWide:
+      anyOf:
+        - $ref: "#/components/schemas/Deep"
+        - $ref: "#/components/schemas/Wide"
+    WideOrDeep:
+      anyOf:
+        - $ref: "#/components/schemas/Wide"
+        - $ref: "#/components/schemas/Deep"
+    SummaryOrExtras:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Extras"
+    MaybeMap:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: object
+          additionalProperties: {type: integer}
+        - type: "null"
+    NullableVariant:
+      anyOf:
+        - $ref: "#/components/schemas/MaybeSummary"
+        - type: object
+          additionalProperties: {type: integer}
+    MaybeSummary:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: "null"
+    # The first variant is a best-fit union itself.
+    Nested:
+      anyOf:
+        - $ref: "#/components/schemas/SummaryOrMap"
+        - $ref: "#/components/schemas/Texts"
+    Texts:
+      type: object
+      additionalProperties: {type: string}
+    # Equal scores.
+    Tie:
+      anyOf:
+        - $ref: "#/components/schemas/Left"
+        - $ref: "#/components/schemas/Right"
+    ReversedTie:
+      anyOf:
+        - $ref: "#/components/schemas/Right"
+        - $ref: "#/components/schemas/Left"
+    # Lax mode reads the text "1" as the integer 1.
+    NumberOrText:
+      anyOf:
+        - $ref: "#/components/schemas/Number"
+        - $ref: "#/components/schemas/Text"
+    # An alias that refers to itself.
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/Branch"
+        - type: object
+          additionalProperties: {$ref: "#/components/schemas/Tree"}
+        - type: integer
+    Branch:
+      type: object
+      required: [total]
+      properties:
+        total: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    BlobOrSummary:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Blob"
+    Holder:
+      type: object
+      required: [value]
+      properties:
+        value: {$ref: "#/components/schemas/SummaryOrMap"}
+        maybe: {$ref: "#/components/schemas/MaybeMap"}
+        other:
+          type: array
+          items: {$ref: "#/components/schemas/DeepOrWide"}
+    Summary:
+      type: object
+      required: [total]
+      properties:
+        total: {type: integer}
+    Extras:
+      type: object
+      required: [total]
+      properties:
+        total: {type: integer}
+      additionalProperties: {type: integer}
+    Deep:
+      type: object
+      required: [inner]
+      properties:
+        inner: {$ref: "#/components/schemas/Inner"}
+    Inner:
+      type: object
+      properties:
+        a: {type: integer}
+        b: {type: integer}
+        c: {type: integer}
+        d: {type: integer}
+    Wide:
+      type: object
+      required: [inner]
+      properties:
+        inner: {}
+        x: {type: integer}
+        y: {type: integer}
+    Left:
+      type: object
+      required: [id]
+      properties:
+        id: {type: integer}
+        left: {type: integer}
+    Right:
+      type: object
+      required: [id]
+      properties:
+        id: {type: integer}
+        right: {type: integer}
+    Number:
+      type: object
+      required: [value]
+      properties:
+        value: {type: integer}
+    Text:
+      type: object
+      required: [value]
+      properties:
+        value: {type: string}
+    Blob:
+      type: object
+      required: [total, data, at]
+      properties:
+        total: {type: integer}
+        data: {type: string, format: binary}
+        at: {type: string, format: date-time}

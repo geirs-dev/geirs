@@ -1,0 +1,190 @@
+spec: client-shapes
+scenarios:
+  - name: more_arguments_than_a_function_takes
+    description: Seven required inputs and an optional one; HTTP basic auth.
+    operation: many_inputs
+    input:
+      params: {a: x y, b: 7, q1: one, q2: two, q3: three, q4: four, X-Trace: t-1, opt: o}
+      auth: {basic: "ana:s3cret"}
+    request:
+      method: GET
+      path: /many/x%20y/7
+      query: [[q1, one], [q2, two], [q3, three], [q4, four], [opt, o]]
+      headers: {X-Trace: t-1, Authorization: Basic YW5hOnMzY3JldA==}
+    response:
+      status: 200
+      body: {json: {name: n}}
+    expect: {ok: {json: {name: n}}}
+
+  - name: path_styles_simple_label_matrix
+    description: "`simple` joins with commas, `label` starts with a dot, an exploded `matrix` object is `;k=v;k=v`."
+    operation: path_styles
+    input:
+      params: {simple: [1, 2], label: [a, b], matrix: {x: 1, y: 2}}
+    request:
+      method: GET
+      path: /styles/1,2/.a,b/;x=1;y=2
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: query_array_and_object_styles
+    description: A space-delimited array, a non-exploded object (`k,v,k,v`) and a date-time.
+    operation: query_styles
+    input:
+      params:
+        words: [red, blue]
+        pt: {x: 1, y: 2}
+        maybe: v
+        when: "2024-01-02T03:04:05+02:00"
+    request:
+      method: GET
+      path: /q
+      query:
+        - [words, "red blue"]
+        - [pt, "x,1,y,2"]
+        - [maybe, v]
+        - [when, "2024-01-02T03:04:05+02:00"]
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: query_exploded_form_object
+    description: "An exploded `form` object sends one pair per property, without the parameter name: `m=3&n=z%20y`."
+    operation: query_styles
+    input:
+      params:
+        maybe: null
+        flat: {m: 3, n: z y}
+    request:
+      method: GET
+      path: /q
+      query: [[m, "3"], [n, z y]]
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: query_exploded_form_map
+    description: An exploded `form` map sends one pair per entry, without the parameter name.
+    operation: query_styles
+    input:
+      params:
+        maybe: null
+        extra: {k1: a, k2: b c}
+    request:
+      method: GET
+      path: /q
+      query: [[k1, a], [k2, b c]]
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: required_nullable_param_null_is_omitted
+    operation: query_styles
+    input:
+      params: {maybe: null}
+    request: {method: GET, path: /q}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: header_and_cookie_arrays_and_objects
+    operation: header_and_cookie_shapes
+    input:
+      params:
+        X-Ids: [1, 2]
+        X-Obj: {a: 1, b: 2}
+        ids: [3, 4]
+        flag: true
+      auth: {basic: "ana:s3cret"}
+    request:
+      method: GET
+      path: /h
+      headers: {X-Ids: "1,2", X-Obj: "a=1,b=2", Authorization: Basic YW5hOnMzY3JldA==}
+      cookies: {ids: "3,4", flag: "true"}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: several_success_responses_with_headers_200
+    operation: multi_success
+    input:
+      body: {json: {name: n}}
+    request:
+      method: POST
+      path: /multi
+      body: {json: {name: n}}
+    response:
+      status: 200
+      headers: {X-Mode: fast}
+      body: {json: {name: done}}
+    expect: {ok: {json: {name: done}}}
+
+  - name: several_success_responses_202
+    operation: multi_success
+    request: {method: POST, path: /multi}
+    response:
+      status: 202
+      body: {json: {id: j1}}
+    expect: {ok: {json: {id: j1}}}
+
+  - name: several_success_responses_204
+    operation: multi_success
+    request: {method: POST, path: /multi}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: large_documented_error_body
+    operation: multi_success
+    request: {method: POST, path: /multi}
+    response:
+      status: 409
+      body: {json: {f1: a, f8: h}}
+    expect: {error: {kind: status, status: 409, body: {json: {f1: a, f8: h}}}}
+
+  - name: documented_text_error
+    operation: multi_success
+    request: {method: POST, path: /multi}
+    response:
+      status: 503
+      headers: {Content-Type: text/plain}
+      body: {text: busy}
+    expect: {error: {kind: status, status: 503, body: {text: busy}}}
+
+  - name: default_error_response
+    operation: multi_success
+    request: {method: POST, path: /multi}
+    response: {status: 500}
+    expect: {error: {kind: status, status: 500}}
+
+  - name: form_urlencoded_array
+    operation: submit_form
+    input:
+      body:
+        form: [[name, ana], [tags, a], [tags, b c], [count, "3"], [active, "true"]]
+    request:
+      method: POST
+      path: /form
+      headers: {Content-Type: application/x-www-form-urlencoded}
+      body:
+        form: [[name, ana], [tags, a], [tags, b c], [count, "3"], [active, "true"]]
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: optional_body_given
+    operation: put_optional
+    input:
+      params: {id: 4}
+      body: {json: {name: n}}
+    request:
+      method: PUT
+      path: /opt
+      query: [[id, "4"]]
+      body: {json: {name: n}}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: optional_body_absent
+    operation: put_optional
+    input:
+      params: {id: 4}
+    request:
+      method: PUT
+      path: /opt
+      query: [[id, "4"]]
+    response: {status: 204}
+    expect: {ok: null}

@@ -1,0 +1,1550 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-TUPLE-LENGTH-FIXED",
+      "severity": "warning",
+      "message": "generated as a fixed-length tuple of 2 required items; arrays of other lengths fail to decode",
+      "location": "#/components/schemas/OpenPair",
+      "hint": "add `minItems: 2` and `items: false` (or `maxItems: 2`)"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/PointOrNames",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "tuples",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Point": {
+        "name": {
+          "original": "Point",
+          "words": [
+            "point"
+          ]
+        },
+        "doc": {
+          "description": "A position, x then y."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Point",
+        "usage": {
+          "json": true,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "doc": {
+              "summary": "x"
+            },
+            "source": "#/components/schemas/Point/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "doc": {
+              "summary": "y"
+            },
+            "source": "#/components/schemas/Point/prefixItems/1"
+          }
+        ]
+      },
+      "Named": {
+        "name": {
+          "original": "Named",
+          "words": [
+            "named"
+          ]
+        },
+        "doc": {
+          "description": "Positions renamed in the spec; the `$ref` one in 3.1 style."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Named",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "lat",
+              "words": [
+                "lat"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/components/schemas/Named/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "lng",
+              "words": [
+                "lng"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/components/schemas/Named/prefixItems/1"
+          },
+          {
+            "name": {
+              "original": "origin",
+              "words": [
+                "origin"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/components/schemas/Named/prefixItems/2"
+          },
+          {
+            "name": {
+              "original": "item3",
+              "words": [
+                "item",
+                "3"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Named/prefixItems/3"
+          }
+        ]
+      },
+      "Renamed": {
+        "name": {
+          "original": "Renamed",
+          "words": [
+            "renamed"
+          ]
+        },
+        "doc": {
+          "description": "Positions renamed in `geirs.toml`."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Renamed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "row",
+              "words": [
+                "row"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/Renamed/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "column",
+              "words": [
+                "column"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/Renamed/prefixItems/1"
+          }
+        ]
+      },
+      "Labeled": {
+        "name": {
+          "original": "Labeled",
+          "words": [
+            "labeled"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Labeled",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "doc": {
+              "description": "The label."
+            },
+            "constraints": {
+              "min_length": 1
+            },
+            "source": "#/components/schemas/Labeled/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "source": "#/components/schemas/Labeled/prefixItems/1"
+          },
+          {
+            "name": {
+              "original": "item2",
+              "words": [
+                "item",
+                "2"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/components/schemas/Labeled/prefixItems/2"
+          },
+          {
+            "name": {
+              "original": "item3",
+              "words": [
+                "item",
+                "3"
+              ]
+            },
+            "ty": {
+              "kind": "nullable",
+              "inner": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "source": "#/components/schemas/Labeled/prefixItems/3"
+          }
+        ]
+      },
+      "Single": {
+        "name": {
+          "original": "Single",
+          "words": [
+            "single"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Single",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Single/prefixItems/0"
+          }
+        ]
+      },
+      "Span": {
+        "name": {
+          "original": "Span",
+          "words": [
+            "span"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Span",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": "#/components/schemas/Span/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": "#/components/schemas/Span/prefixItems/1"
+          }
+        ]
+      },
+      "Stop": {
+        "name": {
+          "original": "Stop",
+          "words": [
+            "stop"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Stop",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Stop/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "StopItem1"
+            },
+            "source": "#/components/schemas/Stop/prefixItems/1"
+          }
+        ]
+      },
+      "Place": {
+        "name": {
+          "original": "Place",
+          "words": [
+            "place"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Place",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/id"
+          },
+          {
+            "wire_name": "coords",
+            "name": {
+              "original": "coords",
+              "words": [
+                "coords"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "PlaceCoords"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/coords"
+          },
+          {
+            "wire_name": "path",
+            "name": {
+              "original": "path",
+              "words": [
+                "path"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "Point"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/path"
+          },
+          {
+            "wire_name": "stop",
+            "name": {
+              "original": "stop",
+              "words": [
+                "stop"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Stop"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/stop"
+          },
+          {
+            "wire_name": "span",
+            "name": {
+              "original": "span",
+              "words": [
+                "span"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Span"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/span"
+          },
+          {
+            "wire_name": "named",
+            "name": {
+              "original": "named",
+              "words": [
+                "named"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Named"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/named"
+          },
+          {
+            "wire_name": "renamed",
+            "name": {
+              "original": "renamed",
+              "words": [
+                "renamed"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Renamed"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Place/properties/renamed"
+          }
+        ]
+      },
+      "Chain": {
+        "name": {
+          "original": "Chain",
+          "words": [
+            "chain"
+          ]
+        },
+        "doc": {
+          "description": "A tuple that recurses through an optional object property."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Chain",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "tuple_item",
+              "index": 1
+            },
+            "target": "ChainLink",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Chain/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ChainLink"
+            },
+            "source": "#/components/schemas/Chain/prefixItems/1"
+          }
+        ]
+      },
+      "ChainLink": {
+        "name": {
+          "original": "ChainLink",
+          "words": [
+            "chain",
+            "link"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChainLink",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Chain",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Chain"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ChainLink/properties/next"
+          }
+        ]
+      },
+      "Nest": {
+        "name": {
+          "original": "Nest",
+          "words": [
+            "nest"
+          ]
+        },
+        "doc": {
+          "description": "The same cycle through a required property; the position is nullable so a value can end."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nest",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "tuple_item",
+              "index": 1
+            },
+            "target": "NestLink",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/Nest/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "nullable",
+              "inner": {
+                "kind": "named",
+                "id": "NestLink"
+              }
+            },
+            "source": "#/components/schemas/Nest/prefixItems/1"
+          }
+        ]
+      },
+      "NestLink": {
+        "name": {
+          "original": "NestLink",
+          "words": [
+            "nest",
+            "link"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NestLink",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "inner"
+            },
+            "target": "Nest",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "inner",
+            "name": {
+              "original": "inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Nest"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/NestLink/properties/inner"
+          }
+        ]
+      },
+      "OpenPair": {
+        "name": {
+          "original": "OpenPair",
+          "words": [
+            "open",
+            "pair"
+          ]
+        },
+        "doc": {
+          "description": "No `minItems` and no `items: false`, so other lengths are allowed in the spec."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OpenPair",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/components/schemas/OpenPair/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/components/schemas/OpenPair/prefixItems/1"
+          }
+        ]
+      },
+      "PointOrNames": {
+        "name": {
+          "original": "PointOrNames",
+          "words": [
+            "point",
+            "or",
+            "names"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PointOrNames",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Point",
+              "words": [
+                "point"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            }
+          },
+          {
+            "name": {
+              "original": "array",
+              "words": [
+                "array"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "StopItem1": {
+        "name": {
+          "original": "StopItem1",
+          "words": [
+            "stop",
+            "item",
+            "1"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Stop/prefixItems/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "at",
+            "name": {
+              "original": "at",
+              "words": [
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Stop/prefixItems/1/properties/at"
+          },
+          {
+            "wire_name": "note",
+            "name": {
+              "original": "note",
+              "words": [
+                "note"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Stop/prefixItems/1/properties/note"
+          }
+        ]
+      },
+      "PlaceCoords": {
+        "name": {
+          "original": "PlaceCoords",
+          "words": [
+            "place",
+            "coords"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Place/properties/coords",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/components/schemas/Place/properties/coords/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/components/schemas/Place/properties/coords/prefixItems/1"
+          }
+        ]
+      },
+      "CreateSegmentRequest": {
+        "name": {
+          "original": "CreateSegmentRequest",
+          "words": [
+            "create",
+            "segment",
+            "request"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1segments/post/requestBody/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/paths/~1segments/post/requestBody/content/application~1json/schema/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/paths/~1segments/post/requestBody/content/application~1json/schema/prefixItems/1"
+          }
+        ]
+      },
+      "CreateSegment200Response": {
+        "name": {
+          "original": "CreateSegment200Response",
+          "words": [
+            "create",
+            "segment",
+            "200",
+            "response"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1segments/post/responses/200/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/paths/~1segments/post/responses/200/content/application~1json/schema/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "source": "#/paths/~1segments/post/responses/200/content/application~1json/schema/prefixItems/1"
+          }
+        ]
+      },
+      "SearchPlacesBbox": {
+        "name": {
+          "original": "SearchPlacesBbox",
+          "words": [
+            "search",
+            "places",
+            "bbox"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1search/get/parameters/0/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "tuple",
+        "items": [
+          {
+            "name": {
+              "original": "item0",
+              "words": [
+                "item",
+                "0"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/paths/~1search/get/parameters/0/schema/prefixItems/0"
+          },
+          {
+            "name": {
+              "original": "item1",
+              "words": [
+                "item",
+                "1"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/paths/~1search/get/parameters/0/schema/prefixItems/1"
+          },
+          {
+            "name": {
+              "original": "item2",
+              "words": [
+                "item",
+                "2"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/paths/~1search/get/parameters/0/schema/prefixItems/2"
+          },
+          {
+            "name": {
+              "original": "item3",
+              "words": [
+                "item",
+                "3"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "source": "#/paths/~1search/get/parameters/0/schema/prefixItems/3"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "create_segment",
+        "name": {
+          "original": "create_segment",
+          "words": [
+            "create",
+            "segment"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/segments",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/segments"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "CreateSegmentRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "CreateSegment200Response"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the stored segment"
+            }
+          }
+        ],
+        "source": "#/paths/~1segments/post"
+      },
+      {
+        "id": "get_place",
+        "name": {
+          "original": "get_place",
+          "words": [
+            "get",
+            "place"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/places/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/places/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1places~1{id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Place"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "a place"
+            }
+          }
+        ],
+        "source": "#/paths/~1places~1{id}/get"
+      },
+      {
+        "id": "search_places",
+        "name": {
+          "original": "search_places",
+          "words": [
+            "search",
+            "places"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/search",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/search"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "bbox",
+            "name": {
+              "original": "bbox",
+              "words": [
+                "bbox"
+              ]
+            },
+            "location": "query",
+            "presence": "required",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "SearchPlacesBbox"
+            },
+            "doc": {
+              "description": "West, south, east, north."
+            },
+            "source": "#/paths/~1search/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "searched"
+            }
+          }
+        ],
+        "source": "#/paths/~1search/get"
+      },
+      {
+        "id": "create_anchor",
+        "name": {
+          "original": "create_anchor",
+          "words": [
+            "create",
+            "anchor"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/anchors",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/anchors"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "parts": [
+                  {
+                    "wire_name": "label",
+                    "name": {
+                      "original": "label",
+                      "words": [
+                        "label"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "anchor",
+                    "name": {
+                      "original": "anchor",
+                      "words": [
+                        "anchor"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "named",
+                      "id": "Point"
+                    },
+                    "presence": "required"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "created"
+            }
+          }
+        ],
+        "source": "#/paths/~1anchors/post"
+      }
+    ],
+    "unreached_components": [
+      "Labeled",
+      "Single",
+      "Chain",
+      "ChainLink",
+      "Nest",
+      "NestLink",
+      "OpenPair",
+      "PointOrNames"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1segments/post"
+      ]
+    },
+    {
+      "feature": "multipart_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1anchors/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 2,
+      "sources": [
+        "#/paths/~1places~1{id}/get",
+        "#/paths/~1segments/post"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1places~1{id}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1search/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "untagged_union",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/PointOrNames"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 4,
+      "sources": [
+        "#/components/schemas/Chain",
+        "#/components/schemas/ChainLink",
+        "#/components/schemas/Nest",
+        "#/components/schemas/NestLink"
+      ]
+    },
+    {
+      "feature": "tuples",
+      "count": 14,
+      "sources": [
+        "#/components/schemas/Chain",
+        "#/components/schemas/Labeled",
+        "#/components/schemas/Named",
+        "#/components/schemas/Nest",
+        "#/components/schemas/OpenPair"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Labeled",
+        "#/components/schemas/Nest"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/OpenPair",
+        "#/components/schemas/Renamed"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Span"
+      ]
+    },
+    {
+      "feature": "constraints",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Labeled"
+      ]
+    }
+  ]
+}

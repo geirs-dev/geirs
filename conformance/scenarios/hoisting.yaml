@@ -1,0 +1,29 @@
+spec: hoisting
+scenarios:
+  - name: inline_body_and_enum_query
+    operation: create_order
+    input:
+      params: {mode: fast}
+      body: {json: {lines: [{sku: A1}, {sku: B2}]}}
+    request:
+      method: POST
+      path: /orders
+      query: [[mode, fast]]
+      body: {json: {lines: [{sku: A1}, {sku: B2}]}}
+    response:
+      status: 201
+      body: {json: {id: o1}}
+    expect: {ok: {json: {id: o1}}}
+
+  - name: default_error_with_body
+    operation: create_order
+    input:
+      body: {json: {}}
+    request:
+      method: POST
+      path: /orders
+      body: {json: {}}
+    response:
+      status: 503
+      body: {json: {message: busy}}
+    expect: {error: {kind: status, status: 503, body: {json: {message: busy}}}}

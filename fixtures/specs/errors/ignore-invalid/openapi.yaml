@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths:
+  /a/{id}:
+    get:
+      operationId: a
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, x-geirs-ignore: true}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Uses"}
+components:
+  schemas:
+    Uses:
+      type: object
+      required: [must]
+      properties:
+        must: {type: string, x-geirs-ignore: true}
+        hidden: {$ref: "#/components/schemas/Hidden"}
+    Hidden:
+      x-geirs-ignore: true
+      type: object

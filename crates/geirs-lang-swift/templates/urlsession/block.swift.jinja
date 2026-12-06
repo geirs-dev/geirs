@@ -1,0 +1,12 @@
+{# geirs:template urlsession/block.swift.jinja v1 #}
+{#- View: doc (doc comment lines), header (`public struct X: Sendable {`),
+    body (finished, indented lines; "" is a blank line). Used for the
+    inline form body structs and the response types. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{{ header }}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+}

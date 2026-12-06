@@ -1,0 +1,768 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-PARAM-IGNORED",
+      "severity": "warning",
+      "message": "header parameter `Accept` is ignored: OpenAPI says it is controlled by the content type or security scheme",
+      "location": "#/paths/~1items~1{id}.{format}/get/parameters/11"
+    },
+    {
+      "code": "W-PATH-PARAM-OPTIONAL",
+      "severity": "warning",
+      "message": "path parameter `label` is not marked `required: true`; treated as required",
+      "location": "#/paths/~1labels~1{label}/get/parameters/0"
+    },
+    {
+      "code": "I-IGNORE-APPLIED",
+      "severity": "info",
+      "message": "parameter `debug` is ignored (`x-geirs-ignore`)",
+      "location": "#/paths/~1labels~1{label}/get/parameters/1"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "params-styles",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Labels": {
+        "name": {
+          "original": "Labels",
+          "words": [
+            "labels"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Labels",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "array",
+          "items": {
+            "kind": "primitive",
+            "type": "string"
+          }
+        }
+      },
+      "Attrs": {
+        "name": {
+          "original": "Attrs",
+          "words": [
+            "attrs"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Attrs",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "string"
+          }
+        }
+      },
+      "Window": {
+        "name": {
+          "original": "Window",
+          "words": [
+            "window"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Window",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "from",
+            "name": {
+              "original": "from",
+              "words": [
+                "from"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Window/properties/from"
+          },
+          {
+            "wire_name": "to",
+            "name": {
+              "original": "to",
+              "words": [
+                "to"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Window/properties/to"
+          }
+        ]
+      },
+      "GetItemFormat": {
+        "name": {
+          "original": "GetItemFormat",
+          "words": [
+            "get",
+            "item",
+            "format"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1items~1{id}.{format}/get/parameters/0/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "json",
+            "name": {
+              "original": "json",
+              "words": [
+                "json"
+              ]
+            }
+          },
+          {
+            "value": "csv",
+            "name": {
+              "original": "csv",
+              "words": [
+                "csv"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "GetItemRange": {
+        "name": {
+          "original": "GetItemRange",
+          "words": [
+            "get",
+            "item",
+            "range"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1items~1{id}.{format}/get/parameters/6/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "gte",
+            "name": {
+              "original": "gte",
+              "words": [
+                "gte"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/6/schema/properties/gte"
+          },
+          {
+            "wire_name": "lte",
+            "name": {
+              "original": "lte",
+              "words": [
+                "lte"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/6/schema/properties/lte"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "get_item",
+        "name": {
+          "original": "get_item",
+          "words": [
+            "get",
+            "item"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/items/{id}.{format}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/items/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            },
+            {
+              "kind": "literal",
+              "value": "."
+            },
+            {
+              "kind": "param",
+              "wire_name": "format"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1items~1{id}.{format}/parameters/0"
+          },
+          {
+            "wire_name": "format",
+            "name": {
+              "original": "format",
+              "words": [
+                "format"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "GetItemFormat"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/0"
+          },
+          {
+            "wire_name": "verbose",
+            "name": {
+              "original": "verbose",
+              "words": [
+                "verbose"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "doc": {
+              "description": "Operation-level parameter overrides the path-level one."
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/1"
+          },
+          {
+            "wire_name": "tags",
+            "name": {
+              "original": "tags",
+              "words": [
+                "tags"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/2"
+          },
+          {
+            "wire_name": "ids",
+            "name": {
+              "original": "ids",
+              "words": [
+                "ids"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "pipe_delimited",
+            "explode": false,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/3"
+          },
+          {
+            "wire_name": "q",
+            "name": {
+              "original": "q",
+              "words": [
+                "q"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "allow_reserved": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/4"
+          },
+          {
+            "wire_name": "filter",
+            "name": {
+              "original": "filter",
+              "words": [
+                "filter"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "deep_object",
+            "explode": true,
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "json_value"
+              }
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/5"
+          },
+          {
+            "wire_name": "range",
+            "name": {
+              "original": "range",
+              "words": [
+                "range"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "deep_object",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "GetItemRange"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/6"
+          },
+          {
+            "wire_name": "labels",
+            "name": {
+              "original": "labels",
+              "words": [
+                "labels"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "Labels"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/7"
+          },
+          {
+            "wire_name": "attrs",
+            "name": {
+              "original": "attrs",
+              "words": [
+                "attrs"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "deep_object",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "Attrs"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/8"
+          },
+          {
+            "wire_name": "window",
+            "name": {
+              "original": "window",
+              "words": [
+                "window"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "deep_object",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "Window"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/9"
+          },
+          {
+            "wire_name": "X-Request-Id",
+            "name": {
+              "original": "X-Request-Id",
+              "words": [
+                "x",
+                "request",
+                "id"
+              ]
+            },
+            "location": "header",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/10"
+          },
+          {
+            "wire_name": "session",
+            "name": {
+              "original": "session",
+              "words": [
+                "session"
+              ]
+            },
+            "location": "cookie",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/12"
+          },
+          {
+            "wire_name": "page",
+            "name": {
+              "original": "page",
+              "words": [
+                "page"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": false
+            },
+            "default": 1,
+            "doc": {
+              "examples": [
+                2
+              ]
+            },
+            "deprecated": true,
+            "constraints": {
+              "minimum": 1
+            },
+            "source": "#/paths/~1items~1{id}.{format}/get/parameters/13"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1items~1{id}.{format}/get"
+      },
+      {
+        "id": "get_label",
+        "name": {
+          "original": "get_label",
+          "words": [
+            "get",
+            "label"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/labels/{label}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/labels/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "label"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "label",
+            "name": {
+              "original": "label",
+              "words": [
+                "label"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "label",
+            "explode": true,
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "Not marked required (W-PATH-PARAM-OPTIONAL)."
+            },
+            "source": "#/paths/~1labels~1{label}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1labels~1{label}/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "path_params",
+      "count": 3,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/0",
+        "#/paths/~1items~1{id}.{format}/parameters/0",
+        "#/paths/~1labels~1{label}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 10,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/1",
+        "#/paths/~1items~1{id}.{format}/get/parameters/13",
+        "#/paths/~1items~1{id}.{format}/get/parameters/2",
+        "#/paths/~1items~1{id}.{format}/get/parameters/3",
+        "#/paths/~1items~1{id}.{format}/get/parameters/4"
+      ]
+    },
+    {
+      "feature": "header_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/10"
+      ]
+    },
+    {
+      "feature": "cookie_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/12"
+      ]
+    },
+    {
+      "feature": "deep_object_params",
+      "count": 4,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/5",
+        "#/paths/~1items~1{id}.{format}/get/parameters/6",
+        "#/paths/~1items~1{id}.{format}/get/parameters/8",
+        "#/paths/~1items~1{id}.{format}/get/parameters/9"
+      ]
+    },
+    {
+      "feature": "array_params",
+      "count": 4,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/2",
+        "#/paths/~1items~1{id}.{format}/get/parameters/3",
+        "#/paths/~1items~1{id}.{format}/get/parameters/7",
+        "#/paths/~1labels~1{label}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "object_params",
+      "count": 4,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/5",
+        "#/paths/~1items~1{id}.{format}/get/parameters/6",
+        "#/paths/~1items~1{id}.{format}/get/parameters/8",
+        "#/paths/~1items~1{id}.{format}/get/parameters/9"
+      ]
+    },
+    {
+      "feature": "uncommon_param_styles",
+      "count": 2,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/3",
+        "#/paths/~1labels~1{label}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/0/schema"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Attrs",
+        "#/paths/~1items~1{id}.{format}/get"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 3,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get"
+      ]
+    },
+    {
+      "feature": "unsigned_integers",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get"
+      ]
+    },
+    {
+      "feature": "date",
+      "count": 2,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/6/schema/properties/gte",
+        "#/paths/~1items~1{id}.{format}/get/parameters/6/schema/properties/lte"
+      ]
+    },
+    {
+      "feature": "uuid",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get"
+      ]
+    },
+    {
+      "feature": "constraints",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items~1{id}.{format}/get/parameters/13"
+      ]
+    }
+  ]
+}

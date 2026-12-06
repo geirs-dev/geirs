@@ -1,0 +1,484 @@
+"""Conformance runner (generated for tests).
+
+usage: python run.py <mock base url> <src dir> <dispatch.json> <scenarios.json> [more triples...]
+
+Runs every scenario of each file against `geirs-mock`, once with the blocking `Client` and
+once with the `AsyncClient` (each mode a dispatch enables), and prints `FAIL <mode>
+<spec>/<scenario>: ...` per failure and `<mode> <spec>: N passed, M failed` per file.
+Exits 1 when a scenario fails.
+
+Inputs are converted into the methods' annotations with pydantic, or, for `dataclasses` models
+(`"models"` of the dispatch), with the decoder expression the dispatch gives for each input
+(evaluated in the package's `models` module); results are re-encoded the same way. A
+`dataclasses` client needs no package besides its transport's (the runner itself only uses the standard library).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import importlib
+import json
+import sys
+import types
+import typing
+import urllib.request
+from typing import Any
+
+
+def json_equal(a: Any, b: Any) -> bool:
+    if isinstance(a, bool) or isinstance(b, bool):
+        return isinstance(a, bool) and isinstance(b, bool) and a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return a == b
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(json_equal(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(json_equal(a[k], b[k]) for k in a)
+    return bool(a == b)
+
+
+# -- types ------------------------------------------------------------------------------
+
+
+def hints_of(fn: Any) -> dict[str, Any]:
+    """Parameter types of a method, with the keys of a `**kwargs: Unpack[TypedDict]`."""
+    hints = typing.get_type_hints(fn)
+    for name, hint in list(hints.items()):
+        if typing.get_origin(hint) is typing.Unpack:
+            hints.pop(name)
+            hints.update(typing.get_type_hints(typing.get_args(hint)[0]))
+    return hints
+
+
+def strip_none(hint: Any) -> Any:
+    """`T` for `T | None`."""
+    if typing.get_origin(hint) in (typing.Union, types.UnionType):
+        args = [a for a in typing.get_args(hint) if a is not type(None)]
+        if len(args) == 1:
+            return args[0]
+    return hint
+
+
+def item_type(hint: Any) -> Any:
+    """`T` for `list[T]`."""
+    args = typing.get_args(strip_none(hint))
+    return args[0] if args else Any
+
+
+_COMPILED: dict[tuple[str, str], Any] = {}
+
+
+def compiled(package: Any, expr: str) -> Any:
+    """The decoder `expr` evaluated in the package's `models` module."""
+    key = (package.__name__, expr)
+    if key not in _COMPILED:
+        namespace = {name: getattr(package.models, name) for name in package.models.__all__}
+        namespace["_model_runtime"] = package._model_runtime
+        _COMPILED[key] = eval(expr, namespace)  # noqa: S307 (a test runner)
+    return _COMPILED[key]
+
+
+def convert(value: Any, hint: Any, decoder: str | None = None, package: Any = None) -> Any:
+    if decoder is not None:
+        return compiled(package, decoder)(value, "$")
+    from pydantic import TypeAdapter
+
+    return TypeAdapter(hint).validate_python(value)
+
+
+def from_text(text: str, hint: Any, decoder: str | None = None, package: Any = None) -> Any:
+    """A text part holds a scalar's text form: `true`, `3`, `archive`."""
+    try:
+        return convert(json.loads(text), hint, decoder, package)
+    except Exception:
+        return convert(text, hint, decoder, package)
+
+
+def encode(value: Any, hint: Any, package: Any = None) -> tuple[str, Any] | None:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return ("text", value)
+    if isinstance(value, bytes):
+        return ("bytes", value)
+    if package is not None:
+        return ("json", json.loads(package._model_runtime.encode_json(value)))
+    from pydantic import TypeAdapter
+
+    dumped = TypeAdapter(hint).dump_python(value, mode="json", by_alias=True, exclude_unset=True)
+    return ("json", dumped)
+
+
+# -- inputs -----------------------------------------------------------------------------
+
+
+def parts_of(body: dict[str, Any]) -> list[dict[str, Any]]:
+    if "multipart" in body:
+        return body["multipart"]
+    return [{"name": k, "text": v} for k, v in body.get("form", [])]
+
+
+def part_value(part: dict[str, Any], hint: Any, decoder: str | None, package: Any) -> Any:
+    if "json" in part:
+        return convert(part["json"], hint, decoder, package)
+    if "bytes_base64" in part:
+        return base64.b64decode(part["bytes_base64"])
+    return from_text(part.get("text", ""), hint, decoder, package)
+
+
+def build_kwargs(package: Any, m: dict[str, Any], method: Any, scenario: dict[str, Any]) -> dict[str, Any]:
+    hints = hints_of(method)
+    inp = scenario.get("input") or {}
+    kwargs: dict[str, Any] = {}
+    decoders = m.get("decoders") or {}
+    for wire, value in (inp.get("params") or {}).items():
+        name = m["params"][wire]
+        kwargs[name] = None if value is None else convert(value, hints[name], decoders.get(name), package)
+    body = inp.get("body")
+    spec = m.get("body")
+    if spec is None:
+        return kwargs
+    kind = spec["kind"]
+    if kind in ("json", "text", "bytes"):
+        if body is None:
+            return kwargs
+        arg = spec["arg"]
+        if kind == "json":
+            kwargs[arg] = convert(body["json"], hints[arg], spec.get("decoder"), package)
+        elif kind == "text":
+            kwargs[arg] = body["text"]
+        else:
+            kwargs[arg] = base64.b64decode(body["bytes_base64"])
+        return kwargs
+    parts = parts_of(body or {})
+    if kind == "form":
+        if body is None:
+            return kwargs
+        cls = strip_none(hints[spec["arg"]])
+        fields: dict[str, Any] = {}
+        for f in spec["fields"]:
+            named = [p for p in parts if p["name"] == f["wire"]]
+            if not named:
+                continue
+            decoder = f.get("decoder")
+            hint = None if decoder is not None or f["file"] else typing.get_type_hints(cls)[f["name"]]
+            if f["file"]:
+                uploads = [
+                    package._model_runtime.FileUpload(
+                        content=base64.b64decode(p["bytes_base64"]),
+                        file_name=p.get("file_name"),
+                        content_type=p.get("content_type"),
+                    )
+                    for p in named
+                ]
+                fields[f["name"]] = uploads if f["array"] else uploads[0]
+            elif f["array"]:
+                fields[f["name"]] = [part_value(p, item_type(hint), decoder, package) for p in named]
+            else:
+                fields[f["name"]] = part_value(named[0], hint, decoder, package)
+        kwargs[spec["arg"]] = cls(**fields)
+        return kwargs
+    # One argument per part.
+    for f in spec["parts"]:
+        named = [p for p in parts if p["name"] == f["wire"]]
+        if not named:
+            continue
+        hint = hints[f["arg"]]
+        if f["file"]:
+            files = [
+                (p.get("file_name"), base64.b64decode(p["bytes_base64"]), p.get("content_type"))
+                for p in named
+            ]
+            kwargs[f["arg"]] = files if f["array"] else files[0]
+        elif f["array"]:
+            kwargs[f["arg"]] = [part_value(p, item_type(hint), f.get("decoder"), package) for p in named]
+        else:
+            kwargs[f["arg"]] = part_value(named[0], hint, f.get("decoder"), package)
+    return kwargs
+
+
+# -- calls ------------------------------------------------------------------------------
+
+
+def find(dispatch: dict[str, Any], scenario: dict[str, Any]) -> dict[str, Any]:
+    op = scenario["operation"]
+    content_type = (scenario.get("input") or {}).get("content_type")
+    alternative = bool((scenario.get("input") or {}).get("stream"))
+    for m in dispatch["methods"]:
+        if m["operation"] != op or m["alternative"] != alternative:
+            continue
+        if content_type is None and m["first"]:
+            return m
+        if m["content_type"] == content_type:
+            return m
+    msg = f"no client method for operation `{op}` ({content_type!r})"
+    raise LookupError(msg)
+
+
+def make_client(package: Any, dispatch: dict[str, Any], scenario: dict[str, Any], mock: str, *, is_async: bool) -> Any:
+    credentials: dict[str, Any] = {}
+    for scheme, value in ((scenario.get("input") or {}).get("auth") or {}).items():
+        auth = dispatch["auth"][scheme]
+        credentials[auth["key"]] = tuple(value.split(":", 1)) if auth["basic"] else value
+    cls = package.client.AsyncClient if is_async else package.client.Client
+    return cls(mock, **credentials)
+
+
+def collect_sync(value: Any, seen: dict[str, Any]) -> list[Any]:
+    """Reads a stream to the end (the stream closes itself, `with` makes sure)."""
+    seen["stream"] = value
+    with value as stream:
+        return list(stream)
+
+
+async def collect_async(value: Any, seen: dict[str, Any]) -> list[Any]:
+    seen["stream"] = value
+    async with value as stream:
+        return [item async for item in stream]
+
+
+def is_transport(e: Exception) -> bool:
+    """A failure of the transport library (the connection broke), not of the generated client."""
+    return isinstance(e, (OSError, asyncio.TimeoutError)) or type(e).__module__.split(".")[0] in (
+        "httpx2",
+        "httpcore",
+        "aiohttp",
+    )
+
+
+def stream_meta(stream: Any) -> dict[str, Any]:
+    """What the stream handle exposes: status, headers (lowercased names), SSE state."""
+    meta: dict[str, Any] = {
+        "status": stream.status_code,
+        "headers": {k.lower(): v for k, v in stream.headers.items()},
+    }
+    if hasattr(stream, "last_event_id"):
+        meta["last_event_id"] = stream.last_event_id
+        meta["retry"] = stream.retry
+    return meta
+
+
+def encode_stream(m: dict[str, Any], items: list[Any], hint: Any, codec: Any) -> tuple[str, Any]:
+    """The collected stream as `{"events": [...]}` / `{"lines": [...]}` (the report format)."""
+    item_hint = typing.get_args(hint)[0]
+    if m["stream"]["kind"] == "lines":
+        return ("lines", [None if (e := encode(i, item_hint, codec)) is None else e[1] for i in items])
+    events = []
+    for event in items:
+        if m["stream"]["text"]:
+            data: dict[str, Any] = {"text": event.data}
+        else:
+            encoded = encode(event.data, item_hint, codec)
+            data = {"json": None if encoded is None else encoded[1]}
+        entry: dict[str, Any] = {"event": event.event, "data": data}
+        if event.id is not None:
+            entry["id"] = event.id
+        if event.retry is not None:
+            entry["retry"] = event.retry
+        events.append(entry)
+    return ("events", events)
+
+
+def outcome(
+    package: Any, m: dict[str, Any], method: Any, run: Any, codec: Any, seen: dict[str, Any]
+) -> tuple[Any, ...]:
+    """`codec` is the package for `dataclasses` models (their `_model_runtime` encodes), else None."""
+    client = package.client
+    try:
+        value = run()
+    except client.UnexpectedStatusError as e:
+        return ("status", e.status, ("raw", e.content))
+    except client.ApiError as e:
+        body = ("raw", e.content) if e.parsed is None else encode(e.parsed, Any, codec)
+        return ("status", e.status, body)
+    except tuple(getattr(client, n) for n in ("DecodeError", "StreamDecodeError") if hasattr(client, n)):
+        return ("decode",)
+    except Exception as e:
+        if m.get("stream") and is_transport(e):
+            return ("transport", stream_meta(seen["stream"]) if "stream" in seen else {})
+        raise
+    hint = typing.get_type_hints(method)["return"]
+    if m.get("stream"):
+        return ("ok", encode_stream(m, value, hint, codec), stream_meta(seen["stream"]))
+    if m["headers"]:
+        value = value.body
+        hint = typing.get_args(hint)[0]
+    return ("ok", encode(value, hint, codec))
+
+
+def expected_body(body: dict[str, Any]) -> tuple[str, Any]:
+    if "events" in body:
+        return ("events", body["events"])
+    if "lines" in body:
+        return ("lines", body["lines"])
+    if "json" in body:
+        return ("json", body["json"])
+    if "text" in body:
+        return ("text", body["text"])
+    return ("bytes", base64.b64decode(body["bytes_base64"]))
+
+
+def same(got: tuple[str, Any], want: tuple[str, Any]) -> bool:
+    gk, gv = got
+    wk, wv = want
+    if gk == "raw":
+        if wk == "json":
+            try:
+                return json_equal(json.loads(gv), wv)
+            except ValueError:
+                return False
+        if wk == "text":
+            return gv.decode(errors="replace") == wv
+        return gv == wv
+    if gk != wk:
+        return False
+    if gk in ("events", "lines"):
+        return json_equal(gv, wv)
+    return json_equal(gv, wv) if gk == "json" else gv == wv
+
+
+def check_stream_meta(scenario: dict[str, Any], meta: dict[str, Any], *, streamed: bool = False) -> str | None:
+    """The status of a stream result, and the `stream` expectation (headers, last_event_id, retry)."""
+    if streamed and meta.get("status") != scenario["response"]["status"]:
+        return f"stream status {meta.get('status')}, expected {scenario['response']['status']}"
+    want = scenario.get("stream") or {}
+    for name, value in (want.get("headers") or {}).items():
+        got = (meta.get("headers") or {}).get(name.lower())
+        if got != value:
+            return f"header `{name}` is {got!r}, expected {value!r}"
+    for key in ("last_event_id", "retry"):
+        if key in want and meta.get(key) != want[key]:
+            return f"{key} is {meta.get(key)!r}, expected {want[key]!r}"
+    return None
+
+
+def check(scenario: dict[str, Any], got: tuple[Any, ...]) -> str | None:
+    expect = scenario["expect"]
+    if "ok" in expect:
+        if got[0] != "ok":
+            return f"expected success, got {got!r}"
+        ok = expect["ok"]
+        if ok is None:
+            return None if got[1] is None else f"expected no value, got {got[1]!r}"
+        if got[1] is None:
+            return "expected a value, got none"
+        if not same(got[1], expected_body(ok)):
+            return f"the returned value differs: {got[1]!r}"
+        if "events" in ok or "lines" in ok:
+            return check_stream_meta(scenario, got[2], streamed=True)
+        return None
+    err = expect["error"]
+    if err["kind"] == "transport":
+        if got[0] != "transport":
+            return f"expected a transport error, got {got!r}"
+        return check_stream_meta(scenario, got[1])
+    if err["kind"] == "decode":
+        return None if got[0] == "decode" else f"expected a decode error, got {got!r}"
+    if got[0] != "status":
+        return f"expected a status error, got {got!r}"
+    if got[1] != err["status"]:
+        return f"status {got[1]}, expected {err['status']}"
+    want = err.get("body")
+    if want is None:
+        return None
+    if got[2] is None or not same(got[2], expected_body(want)):
+        return f"the error body differs: {got[2]!r}"
+    return None
+
+
+def control_post(mock: str, scenario_id: str) -> int:
+    """Arms the mock for a scenario (standard library: the runner works with any transport)."""
+    request = urllib.request.Request(
+        f"{mock}/__geirs/arm",
+        data=json.dumps({"scenario": scenario_id}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request) as response:  # noqa: S310 (the local mock)
+        return int(response.status)
+
+
+def control_report(mock: str) -> dict[str, Any]:
+    with urllib.request.urlopen(f"{mock}/__geirs/report") as response:  # noqa: S310
+        report: dict[str, Any] = json.load(response)
+    return report
+
+
+def run_scenario(mock: str, package: Any, dispatch: dict[str, Any], scenario: dict[str, Any], *, is_async: bool) -> str | None:
+    sid = f"{dispatch['spec']}/{scenario['name']}"
+    armed = control_post(mock, sid)
+    if armed != 204:
+        return f"arming failed: {armed}"
+    error: str | None = None
+    got: tuple[Any, ...] = ()
+    codec = package if dispatch.get("models") == "dataclasses" else None
+    try:
+        m = find(dispatch, scenario)
+        cls = package.client.AsyncClient if is_async else package.client.Client
+        method = getattr(cls, m["method"])
+        kwargs = build_kwargs(package, m, method, scenario)
+        if (scenario.get("input") or {}).get("headers"):
+            kwargs["request_options"] = {"headers": scenario["input"]["headers"]}
+        seen: dict[str, Any] = {}
+        client = make_client(package, dispatch, scenario, mock, is_async=is_async)
+        if is_async:
+
+            async def call() -> Any:
+                async with client:
+                    result = await getattr(client, m["method"])(**kwargs)
+                    return await collect_async(result, seen) if m.get("stream") else result
+
+            got = outcome(package, m, method, lambda: asyncio.run(call()), codec, seen)
+        else:
+            with client:
+
+                def call_sync() -> Any:
+                    result = getattr(client, m["method"])(**kwargs)
+                    return collect_sync(result, seen) if m.get("stream") else result
+
+                got = outcome(package, m, method, call_sync, codec, seen)
+    except Exception as e:
+        error = f"{type(e).__name__}: {e}"
+    report = control_report(mock)
+    if report.get("mismatches"):
+        return "the mock saw a different request: " + "; ".join(map(str, report["mismatches"]))
+    if error is not None:
+        return error
+    if report.get("requests") != 1:
+        return f"{report.get('requests')} requests, expected 1"
+    return check(scenario, got)
+
+
+def main() -> int:
+    mock = sys.argv[1]
+    rest = sys.argv[2:]
+    failed_any = False
+    for i in range(0, len(rest), 3):
+        src, dispatch_path, scenarios_path = rest[i : i + 3]
+        sys.path.insert(0, src)
+        with open(dispatch_path) as f:
+            dispatch = json.load(f)
+        with open(scenarios_path) as f:
+            scenarios = json.load(f)
+        package = importlib.import_module(dispatch["package"])
+        importlib.import_module(dispatch["package"] + ".client")
+        importlib.import_module(dispatch["package"] + ".models")
+        importlib.import_module(dispatch["package"] + "._model_runtime")
+        for is_async in dispatch["modes"]:
+            mode = "async" if is_async else "sync"
+            passed = failed = 0
+            for scenario in scenarios["scenarios"]:
+                problem = run_scenario(mock, package, dispatch, scenario, is_async=is_async)
+                if problem is None:
+                    passed += 1
+                else:
+                    failed += 1
+                    failed_any = True
+                    print(f"FAIL {mode} {dispatch['spec']}/{scenario['name']}: {problem}")
+            print(f"{mode} {dispatch['spec']}: {passed} passed, {failed} failed")
+    return 1 if failed_any else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

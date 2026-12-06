@@ -1,0 +1,10 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Foo:
+      x-geirs-name: 42
+      type: object
+      properties:
+        a: {type: string, x-geirs-name: "--"}

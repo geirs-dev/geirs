@@ -1,0 +1,23 @@
+{# geirs:template serde/tuple.rs.jinja v1 #}
+{#- View: name, doc, attrs (outer attributes incl. derive), items: [{ty, doc, with}] (`with` is a
+    serde module path or ""), manual (impl Serialize/Deserialize text for one-item tuples, which
+    serde would otherwise write as a bare value, or ""), validate (code or ""). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+pub struct {{ name }}(
+{% for i in items %}
+{% if i.doc %}
+    {{ i.doc | join("\n    ") }}
+{% endif %}
+{% if i.with %}
+    #[serde(with = "{{ i.with }}")]
+{% endif %}
+    pub {{ i.ty }},
+{% endfor %}
+);
+{{ manual }}
+{{ validate }}

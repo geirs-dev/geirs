@@ -1,0 +1,490 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "tagged-union-internal-inferred",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Shape": {
+        "name": {
+          "original": "Shape",
+          "words": [
+            "shape"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shape",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "circle",
+            "name": {
+              "original": "circle",
+              "words": [
+                "circle"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ShapeCircle"
+            },
+            "doc": {
+              "description": "A circle."
+            }
+          },
+          {
+            "tag_value": "rectangle",
+            "name": {
+              "original": "rectangle",
+              "words": [
+                "rectangle"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ShapeRectangle"
+            }
+          },
+          {
+            "tag_value": "point",
+            "name": {
+              "original": "point",
+              "words": [
+                "point"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            },
+            "doc": {
+              "description": "A unit variant (only the tag)."
+            }
+          }
+        ],
+        "open": true
+      },
+      "TagByRef": {
+        "name": {
+          "original": "TagByRef",
+          "words": [
+            "tag",
+            "by",
+            "ref"
+          ]
+        },
+        "doc": {
+          "description": "The tag property is a $ref to a single-value enum component."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/TagByRef",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "op"
+        },
+        "variants": [
+          {
+            "tag_value": "add",
+            "name": {
+              "original": "add",
+              "words": [
+                "add"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "TagByRefAdd"
+            }
+          },
+          {
+            "tag_value": "clear",
+            "name": {
+              "original": "clear",
+              "words": [
+                "clear"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "OpAdd": {
+        "name": {
+          "original": "OpAdd",
+          "words": [
+            "op",
+            "add"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OpAdd",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "add",
+            "name": {
+              "original": "add",
+              "words": [
+                "add"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "OpClear": {
+        "name": {
+          "original": "OpClear",
+          "words": [
+            "op",
+            "clear"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OpClear",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "clear",
+            "name": {
+              "original": "clear",
+              "words": [
+                "clear"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "Closed": {
+        "name": {
+          "original": "Closed",
+          "words": [
+            "closed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Closed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "t"
+        },
+        "variants": [
+          {
+            "tag_value": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          },
+          {
+            "tag_value": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ShapeCircle": {
+        "name": {
+          "original": "ShapeCircle",
+          "words": [
+            "shape",
+            "circle"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "radius",
+            "name": {
+              "original": "radius",
+              "words": [
+                "radius"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/0/properties/radius"
+          }
+        ]
+      },
+      "ShapeRectangleKind": {
+        "name": {
+          "original": "ShapeRectangleKind",
+          "words": [
+            "shape",
+            "rectangle",
+            "kind"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/oneOf/1/properties/kind",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "box",
+            "name": {
+              "original": "box",
+              "words": [
+                "box"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "ShapeRectangle": {
+        "name": {
+          "original": "ShapeRectangle",
+          "words": [
+            "shape",
+            "rectangle"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "ShapeRectangleKind"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/1/properties/kind"
+          },
+          {
+            "wire_name": "width",
+            "name": {
+              "original": "width",
+              "words": [
+                "width"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/1/properties/width"
+          },
+          {
+            "wire_name": "height",
+            "name": {
+              "original": "height",
+              "words": [
+                "height"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/1/properties/height"
+          }
+        ]
+      },
+      "TagByRefAdd": {
+        "name": {
+          "original": "TagByRefAdd",
+          "words": [
+            "tag",
+            "by",
+            "ref",
+            "add"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/TagByRef/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TagByRef/oneOf/0/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/TagByRef/oneOf/0/properties/b"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Shape",
+      "TagByRef",
+      "OpAdd",
+      "OpClear",
+      "Closed"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/OpAdd",
+        "#/components/schemas/OpClear",
+        "#/components/schemas/Shape/oneOf/1/properties/kind"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Closed",
+        "#/components/schemas/Shape",
+        "#/components/schemas/TagByRef"
+      ]
+    }
+  ]
+}

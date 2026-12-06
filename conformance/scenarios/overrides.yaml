@@ -1,0 +1,15 @@
+spec: overrides
+scenarios:
+  - name: renamed_operation_and_params
+    description: Renames change client names only; wire names stay.
+    operation: list_documents_handler
+    input:
+      params: {q: hello, page_size: 20}
+    request:
+      method: GET
+      path: /docs
+      query: [[q, hello], [page_size, "20"]]
+    response:
+      status: 200
+      body: {json: {"r#type": paragraph, state: "off", shape: {t: circle}}}
+    expect: {ok: {json: {"r#type": paragraph, state: "off", shape: {t: circle}}}}

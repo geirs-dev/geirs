@@ -1,0 +1,59 @@
+spec: playground
+scenarios:
+  - name: list_pets_with_filters
+    description: An optional int32 and an enum in the query; the union owner decodes by its `kind` tag.
+    operation: listPets
+    input:
+      params: {limit: 2, status: available}
+    request:
+      method: GET
+      path: /pets
+      query: [[limit, "2"], [status, available]]
+    response:
+      status: 200
+      body:
+        json:
+          - {id: 1, name: Rex, status: available, nickname: null, owner: {kind: person, name: Ana}}
+          - {id: 2, name: Tom, status: available, nickname: Tommy, note: null, owner: {kind: shelter, name: Paws, city: Lyon}}
+    expect:
+      ok:
+        json:
+          - {id: 1, name: Rex, status: available, nickname: null, owner: {kind: person, name: Ana}}
+          - {id: 2, name: Tom, status: available, nickname: Tommy, note: null, owner: {kind: shelter, name: Paws, city: Lyon}}
+
+  - name: create_pet
+    description: A JSON body; the 201 returns the created pet with a tag and a note.
+    operation: createPet
+    input:
+      body: {json: {name: Rex, status: pending}}
+    request:
+      method: POST
+      path: /pets
+      body: {json: {name: Rex, status: pending}}
+    response:
+      status: 201
+      body: {json: {id: 7, name: Rex, status: pending, tag: dog, nickname: null, note: friendly}}
+    expect:
+      ok: {json: {id: 7, name: Rex, status: pending, tag: dog, nickname: null, note: friendly}}
+
+  - name: get_pet
+    operation: getPet
+    input:
+      params: {petId: 7}
+    request: {method: GET, path: /pets/7}
+    response:
+      status: 200
+      body: {json: {id: 7, name: Rex, status: adopted, nickname: Rexy}}
+    expect:
+      ok: {json: {id: 7, name: Rex, status: adopted, nickname: Rexy}}
+
+  - name: get_pet_not_found
+    description: The documented 404 decodes into `Error`.
+    operation: getPet
+    input:
+      params: {petId: 9}
+    request: {method: GET, path: /pets/9}
+    response:
+      status: 404
+      body: {json: {code: 404, message: no pet 9}}
+    expect: {error: {kind: status, status: 404, body: {json: {code: 404, message: no pet 9}}}}

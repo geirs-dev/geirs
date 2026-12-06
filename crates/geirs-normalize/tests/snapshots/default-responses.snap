@@ -1,0 +1,243 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "default-responses",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Widget": {
+        "name": {
+          "original": "Widget",
+          "words": [
+            "widget"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Widget",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Widget/properties/id"
+          }
+        ]
+      },
+      "Failure": {
+        "name": {
+          "original": "Failure",
+          "words": [
+            "failure"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Failure",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "message",
+            "name": {
+              "original": "message",
+              "words": [
+                "message"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Failure/properties/message"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "get_count",
+        "name": {
+          "original": "get_count",
+          "words": [
+            "get",
+            "count"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/count",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/count"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "primitive",
+                    "type": "integer",
+                    "bits": 32,
+                    "signed": true
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the count, or an error"
+            }
+          }
+        ],
+        "source": "#/paths/~1count/get"
+      },
+      {
+        "id": "get_widget",
+        "name": {
+          "original": "get_widget",
+          "words": [
+            "get",
+            "widget"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/widgets/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/widgets/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1widgets~1{id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Widget"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the widget"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Failure"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "error"
+            }
+          }
+        ],
+        "source": "#/paths/~1widgets~1{id}/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 3,
+      "sources": [
+        "#/paths/~1count/get",
+        "#/paths/~1widgets~1{id}/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1widgets~1{id}/get/parameters/0"
+      ]
+    }
+  ]
+}

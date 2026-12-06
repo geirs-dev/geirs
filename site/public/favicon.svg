@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="geirs">
+  <title>geirs</title>
+  <style>
+    .mark { fill: #14181F; }
+    @media (prefers-color-scheme: dark) { .mark { fill: #F3F0E8; } }
+  </style>
+  <path class="mark" fill-rule="evenodd" d="M128 16L240 128L128 240L16 128ZM128 50L92 122L128 200L164 122Z"/>
+</svg>

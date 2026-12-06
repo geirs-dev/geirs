@@ -1,0 +1,821 @@
+{# geirs:template nethttp/transport_runtime.go.jinja v1 #}
+{#- View: package, imports, n (client names), schemes (id, location and name),
+    multipart and form (body helpers), sse and lines (stream formats). -#}
+package {{ package }}
+{% if imports %}
+
+import (
+{% for i in imports %}
+	{{ i }}
+{% endfor %}
+)
+{% endif %}
+
+// The helpers below build the requests of the operations. They are not part
+// of the package's API.
+
+type paramStyle int
+
+const (
+	styleSimple paramStyle = iota
+	styleLabel
+	styleMatrix
+	styleForm
+	styleSpaceDelimited
+	stylePipeDelimited
+	styleDeepObject
+)
+
+// requestOptions holds what the options of a call, or the client's defaults,
+// set.
+type requestOptions struct {
+	header     http.Header
+	timeout    time.Duration
+	hasTimeout bool
+}
+
+func (o *requestOptions) apply(opts []{{ n.RequestOption }}) {
+	for _, opt := range opts {
+		if opt != nil {
+			opt(o)
+		}
+	}
+}
+
+type textPair struct {
+	key   string
+	value string
+}
+
+type requestBuilder struct {
+	method      string
+	path        strings.Builder
+	query       []string
+	header      http.Header
+	cookies     []string
+	body        io.Reader
+	contentType string
+}
+
+func newRequestBuilder(method string) *requestBuilder {
+	return &requestBuilder{method: method, header: http.Header{}}
+}
+
+func (rb *requestBuilder) addPath(literal string) {
+	rb.path.WriteString(literal)
+}
+
+func (rb *requestBuilder) setBody(data []byte, contentType string) {
+	rb.body = bytes.NewReader(data)
+	rb.contentType = contentType
+}
+
+func (rb *requestBuilder) setReader(r io.Reader, contentType string) {
+	if r != nil {
+		rb.body = r
+		rb.contentType = contentType
+	}
+}
+
+// escapeQuery percent-encodes s for a query string. With allowReserved, the
+// reserved characters of RFC 3986 and existing %XX escapes are kept.
+func escapeQuery(s string, allowReserved bool) string {
+	if !allowReserved {
+		return strings.ReplaceAll(url.QueryEscape(s), "+", "%20")
+	}
+	const hex = "0123456789abcdefABCDEF"
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		ch := s[i]
+		keep := ch >= 'a' && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch >= '0' && ch <= '9' ||
+			strings.IndexByte("-._~:/?[]@!$&'()*+,;=", ch) >= 0 ||
+			ch == '%' && i+2 < len(s) && strings.IndexByte(hex, s[i+1]) >= 0 && strings.IndexByte(hex, s[i+2]) >= 0
+		if keep {
+			b.WriteByte(ch)
+		} else {
+			fmt.Fprintf(&b, "%%%02X", ch)
+		}
+	}
+	return b.String()
+}
+
+func joinQuery(items []string, sep string, allowReserved bool) string {
+	escaped := make([]string, len(items))
+	for i, item := range items {
+		escaped[i] = escapeQuery(item, allowReserved)
+	}
+	return strings.Join(escaped, sep)
+}
+
+func joinPath(items []string, sep string) string {
+	escaped := make([]string, len(items))
+	for i, item := range items {
+		escaped[i] = url.PathEscape(item)
+	}
+	return strings.Join(escaped, sep)
+}
+
+func flattenPairs(pairs []textPair) []string {
+	out := make([]string, 0, 2*len(pairs))
+	for _, p := range pairs {
+		out = append(out, p.key, p.value)
+	}
+	return out
+}
+
+func queryDelimiter(style paramStyle) string {
+	switch style {
+	case styleSpaceDelimited:
+		return "%20"
+	case stylePipeDelimited:
+		return "%7C"
+	default:
+		return ","
+	}
+}
+
+func (rb *requestBuilder) addQuery(name, value string, allowReserved bool) {
+	rb.query = append(rb.query, escapeQuery(name, false)+"="+escapeQuery(value, allowReserved))
+}
+
+func (rb *requestBuilder) queryArray(name string, items []string, style paramStyle, explode, allowReserved bool) {
+	if len(items) == 0 {
+		return
+	}
+	if explode {
+		for _, item := range items {
+			rb.addQuery(name, item, allowReserved)
+		}
+		return
+	}
+	rb.query = append(rb.query, escapeQuery(name, false)+"="+joinQuery(items, queryDelimiter(style), allowReserved))
+}
+
+func (rb *requestBuilder) queryObject(name string, pairs []textPair, style paramStyle, explode, allowReserved bool) {
+	if len(pairs) == 0 {
+		return
+	}
+	switch {
+	case style == styleDeepObject:
+		for _, p := range pairs {
+			rb.addQuery(name+"["+p.key+"]", p.value, allowReserved)
+		}
+	case explode:
+		for _, p := range pairs {
+			rb.addQuery(p.key, p.value, allowReserved)
+		}
+	default:
+		rb.query = append(rb.query, escapeQuery(name, false)+"="+joinQuery(flattenPairs(pairs), queryDelimiter(style), allowReserved))
+	}
+}
+
+func (rb *requestBuilder) pathScalar(style paramStyle, name, text string) {
+	switch style {
+	case styleLabel:
+		rb.path.WriteString("." + url.PathEscape(text))
+	case styleMatrix:
+		rb.path.WriteString(";" + url.PathEscape(name))
+		if text != "" {
+			rb.path.WriteString("=" + url.PathEscape(text))
+		}
+	default:
+		rb.path.WriteString(url.PathEscape(text))
+	}
+}
+
+func (rb *requestBuilder) pathArray(style paramStyle, name string, items []string, explode bool) {
+	switch {
+	case style == styleLabel && explode:
+		rb.path.WriteString("." + joinPath(items, "."))
+	case style == styleLabel:
+		rb.path.WriteString("." + joinPath(items, ","))
+	case style == styleMatrix && explode:
+		for _, item := range items {
+			rb.path.WriteString(";" + url.PathEscape(name) + "=" + url.PathEscape(item))
+		}
+	case style == styleMatrix:
+		rb.path.WriteString(";" + url.PathEscape(name) + "=" + joinPath(items, ","))
+	default:
+		rb.path.WriteString(joinPath(items, ","))
+	}
+}
+
+func (rb *requestBuilder) pathObject(style paramStyle, name string, pairs []textPair, explode bool) {
+	assigned := func(sep string) string {
+		parts := make([]string, len(pairs))
+		for i, p := range pairs {
+			parts[i] = url.PathEscape(p.key) + "=" + url.PathEscape(p.value)
+		}
+		return strings.Join(parts, sep)
+	}
+	switch {
+	case style == styleLabel && explode:
+		rb.path.WriteString("." + assigned("."))
+	case style == styleLabel:
+		rb.path.WriteString("." + joinPath(flattenPairs(pairs), ","))
+	case style == styleMatrix && explode:
+		rb.path.WriteString(";" + assigned(";"))
+	case style == styleMatrix:
+		rb.path.WriteString(";" + url.PathEscape(name) + "=" + joinPath(flattenPairs(pairs), ","))
+	case explode:
+		rb.path.WriteString(assigned(","))
+	default:
+		rb.path.WriteString(joinPath(flattenPairs(pairs), ","))
+	}
+}
+
+func headerArray(items []string) string {
+	return strings.Join(items, ",")
+}
+
+func headerObject(pairs []textPair, explode bool) string {
+	if !explode {
+		return strings.Join(flattenPairs(pairs), ",")
+	}
+	parts := make([]string, len(pairs))
+	for i, p := range pairs {
+		parts[i] = p.key + "=" + p.value
+	}
+	return strings.Join(parts, ",")
+}
+
+func (rb *requestBuilder) addCookie(name, value string) {
+	rb.cookies = append(rb.cookies, name+"="+value)
+}
+
+func (rb *requestBuilder) cookieArray(name string, items []string, explode bool) {
+	if explode {
+		for _, item := range items {
+			rb.addCookie(name, item)
+		}
+	} else if len(items) > 0 {
+		rb.addCookie(name, strings.Join(items, ","))
+	}
+}
+
+func (rb *requestBuilder) cookieObject(name string, pairs []textPair, explode bool) {
+	if explode {
+		for _, p := range pairs {
+			rb.addCookie(p.key, p.value)
+		}
+	} else if len(pairs) > 0 {
+		rb.addCookie(name, strings.Join(flattenPairs(pairs), ","))
+	}
+}
+
+// objectPairs returns the members of a JSON object, in order, as text:
+// strings as they are, other values as JSON. Null members are left out.
+func objectPairs(data []byte) ([]textPair, error) {
+	dec := jsontext.NewDecoder(bytes.NewReader(data))
+	tok, err := dec.ReadToken()
+	if err != nil {
+		return nil, err
+	}
+	if tok.Kind() != jsontext.KindBeginObject {
+		return nil, fmt.Errorf("expected a JSON object, got %s", data)
+	}
+	var pairs []textPair
+	for dec.PeekKind() != jsontext.KindEndObject {
+		tok, err := dec.ReadToken()
+		if err != nil {
+			return nil, err
+		}
+		key := tok.String()
+		raw, err := dec.ReadValue()
+		if err != nil {
+			return nil, err
+		}
+		if raw.Kind() == jsontext.KindNull {
+			continue
+		}
+		var s string
+		if json.Unmarshal(raw, &s) == nil {
+			pairs = append(pairs, textPair{key: key, value: s})
+		} else {
+			pairs = append(pairs, textPair{key: key, value: string(raw)})
+		}
+	}
+	return pairs, nil
+}
+
+func paramError(op, name string, err error) error {
+	return fmt.Errorf("%s: parameter %q: %w", op, name, err)
+}
+
+func bodyError(op string, err error) error {
+	return fmt.Errorf("%s: request body: %w", op, err)
+}
+
+func apiError(resp *http.Response, data []byte, parsed any) error {
+	return &{{ n.APIError }}{StatusCode: resp.StatusCode, Header: resp.Header, Body: data, Parsed: parsed}
+}
+
+func decodeError(resp *http.Response, data []byte, err error) error {
+	return &{{ n.DecodeError }}{StatusCode: resp.StatusCode, Header: resp.Header, Body: data, Err: err}
+}
+
+// readResponse reads the whole body and closes it.
+func readResponse(op string, resp *http.Response) ([]byte, error) {
+	defer resp.Body.Close()
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("%s: read the response: %w", op, err)
+	}
+	return data, nil
+}
+
+// send builds the request, applies the options of the call (opts) and the
+// request editors, and sends it. Headers come from the client's defaults,
+// then the operation (which replaces them), then the call's options (which
+// replace both).
+func (c *{{ n.Client }}) send(ctx context.Context, op string, rb *requestBuilder, opts []{{ n.RequestOption }}) (*http.Response, error) {
+	var call requestOptions
+	call.apply(opts)
+	target := c.baseURL + rb.path.String()
+	if len(rb.query) > 0 {
+		target += "?" + strings.Join(rb.query, "&")
+	}
+	req, err := http.NewRequestWithContext(ctx, rb.method, target, rb.body)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", op, err)
+	}
+	req.Header = c.defaults.header.Clone()
+	if req.Header == nil {
+		req.Header = http.Header{}
+	}
+	for name, values := range rb.header {
+		req.Header[name] = values
+	}
+	if rb.contentType != "" {
+		req.Header.Set("Content-Type", rb.contentType)
+	}
+	cookies := make([]string, 0, len(c.cookies)+len(rb.cookies))
+	cookies = append(cookies, c.cookies...)
+	cookies = append(cookies, rb.cookies...)
+	if len(cookies) > 0 {
+		req.Header.Set("Cookie", strings.Join(cookies, "; "))
+	}
+	for name, values := range call.header {
+		req.Header[name] = values
+	}
+	for _, edit := range c.editors {
+		if err := edit(ctx, req); err != nil {
+			return nil, fmt.Errorf("%s: request editor: %w", op, err)
+		}
+	}
+	hc := c.httpClient
+	timeout, hasTimeout := c.defaults.timeout, c.defaults.hasTimeout
+	if call.hasTimeout {
+		timeout, hasTimeout = call.timeout, true
+	}
+	if hasTimeout && timeout != hc.Timeout {
+		// A shallow copy shares the transport (and its connections).
+		copied := *hc
+		copied.Timeout = timeout
+		hc = &copied
+	}
+	resp, err := hc.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", op, err)
+	}
+	return resp, nil
+}
+{% if sse or lines %}
+
+// streamBody is what the streams share: the response, the line reader and
+// the end of the stream.
+type streamBody struct {
+	op    string
+	resp  *http.Response
+	lines *lineReader
+	err   error
+	done  bool
+}
+
+// StatusCode returns the status code of the response.
+func (s *streamBody) StatusCode() int {
+	return s.resp.StatusCode
+}
+
+// Header returns the response headers (case-insensitive lookups through the
+// http.Header methods).
+func (s *streamBody) Header() http.Header {
+	return s.resp.Header
+}
+
+// Err returns the error that ended the stream: a failure to read the body
+// (wrapped with the operation) or a {{ n.DecodeError }} for an item that did not decode as
+// documented. It is nil when the stream ended normally or was closed.
+func (s *streamBody) Err() error {
+	return s.err
+}
+
+// Close ends the stream and releases the connection. It is safe to call
+// more than once; a stream read to its end is closed already.
+func (s *streamBody) Close() error {
+	s.done = true
+	return s.resp.Body.Close()
+}
+
+func (s *streamBody) finish(err error) {
+	if !errors.Is(err, io.EOF) {
+		s.err = fmt.Errorf("%s: read the stream: %w", s.op, err)
+	}
+	_ = s.Close()
+}
+
+func (s *streamBody) fail(data []byte, err error) {
+	s.err = decodeError(s.resp, data, err)
+	_ = s.Close()
+}
+
+// lineReader splits a response body into lines.
+type lineReader struct {
+	r      *bufio.Reader
+	skipLF bool
+}
+
+func newLineReader(r io.Reader) *lineReader {
+	return &lineReader{r: bufio.NewReader(r)}
+}
+{% endif %}
+{% if sse %}
+
+// sseLine returns the next line of an event stream without its terminator
+// ("\n", "\r\n" or "\r"). A last line without a terminator is dropped (io.EOF).
+func (lr *lineReader) sseLine() ([]byte, error) {
+	var line []byte
+	for {
+		b, err := lr.r.ReadByte()
+		if err != nil {
+			return nil, err
+		}
+		if lr.skipLF {
+			lr.skipLF = false
+			if b == '\n' {
+				continue
+			}
+		}
+		switch b {
+		case '\n':
+			return line, nil
+		case '\r':
+			lr.skipLF = true
+			return line, nil
+		}
+		line = append(line, b)
+	}
+}
+
+// {{ n.SseEvent }} is one Server-Sent Event, with its data decoded as T.
+type {{ n.SseEvent }}[T any] struct {
+	// Event is the event name: "message" when the event had none.
+	Event string
+	// Data is the decoded data (the raw text for a text stream).
+	Data T
+	// ID is the last event ID in effect: the latest non-empty "id:" line so
+	// far, nil when none came.
+	ID *string
+	// Retry is the reconnection time in milliseconds, set on the event whose
+	// block carried a valid "retry:" line.
+	Retry *uint64
+}
+
+// {{ n.EventStream }} is a stream of Server-Sent Events (text/event-stream), parsed as
+// the WHATWG specification says. Read it with Next, Current and Err, and
+// Close it:
+//
+//	for s.Next() {
+//		ev := s.Current()
+//		...
+//	}
+//	if err := s.Err(); err != nil { ... }
+//
+// A stream is not safe for concurrent use. Reconnecting is not done.
+type {{ n.EventStream }}[T any] struct {
+	streamBody
+	decode func([]byte) (T, error)
+	events map[string]string
+	first  bool
+	name   string
+	data   []byte
+	lastID *string
+	retry  *uint64
+	// id is the ID buffer of the block being read; lastEventID the last event
+	// ID of the stream; retryTime the latest valid retry: line.
+	id          string
+	lastEventID string
+	retryTime   time.Duration
+	cur         {{ n.SseEvent }}[T]
+}
+
+func newEventStream[T any](op string, resp *http.Response, decode func([]byte) (T, error), events map[string]string) *{{ n.EventStream }}[T] {
+	return &{{ n.EventStream }}[T]{
+		streamBody: streamBody{op: op, resp: resp, lines: newLineReader(resp.Body)},
+		decode:     decode,
+		events:     events,
+		first:      true,
+	}
+}
+
+// Next reads up to the next event and reports whether there is one; it
+// returns false at the end of the stream and on an error (see Err).
+func (s *{{ n.EventStream }}[T]) Next() bool {
+	for !s.done {
+		line, err := s.lines.sseLine()
+		if err != nil {
+			s.finish(err)
+			return false
+		}
+		if s.first {
+			s.first = false
+			line = bytes.TrimPrefix(line, []byte("\xef\xbb\xbf"))
+		}
+		if len(line) == 0 {
+			if s.dispatch() {
+				return true
+			}
+			continue
+		}
+		s.field(line)
+	}
+	return false
+}
+
+// LastEventID returns the last event ID of the stream (the WHATWG "last
+// event ID string"): the id: of the latest block read to its blank line, "" when
+// none came. Send it as the Last-Event-ID header of a new call to resume
+// (the client does not reconnect). An incomplete trailing block does not count.
+func (s *{{ n.EventStream }}[T]) LastEventID() string {
+	return s.lastEventID
+}
+
+// Retry returns the latest valid retry: value of the stream as a duration,
+// 0 when the server sent none.
+func (s *{{ n.EventStream }}[T]) Retry() time.Duration {
+	return s.retryTime
+}
+
+// Current returns the event Next read.
+func (s *{{ n.EventStream }}[T]) Current() {{ n.SseEvent }}[T] {
+	return s.cur
+}
+
+func (s *{{ n.EventStream }}[T]) field(line []byte) {
+	if line[0] == ':' {
+		return
+	}
+	name, value := line, []byte(nil)
+	if i := bytes.IndexByte(line, ':'); i >= 0 {
+		name, value = line[:i], bytes.TrimPrefix(line[i+1:], []byte(" "))
+	}
+	switch string(name) {
+	case "event":
+		s.name = string(value)
+	case "data":
+		s.data = append(s.data, value...)
+		s.data = append(s.data, '\n')
+	case "id":
+		if bytes.IndexByte(value, 0) >= 0 {
+			return
+		}
+		s.id = string(value)
+		s.lastID = nil
+		if len(value) > 0 {
+			id := string(value)
+			s.lastID = &id
+		}
+	case "retry":
+		if ms, err := strconv.ParseUint(string(value), 10, 64); err == nil {
+			s.retry = &ms
+			s.retryTime = time.Duration(ms) * time.Millisecond
+		}
+	}
+}
+
+// dispatch makes the event of the block that just ended current. It reports
+// false for a block without data, and when the data does not decode (the
+// stream has ended then).
+func (s *{{ n.EventStream }}[T]) dispatch() bool {
+	name, retry, data := s.name, s.retry, s.data
+	s.name, s.retry, s.data = "", nil, nil
+	s.lastEventID = s.id
+	if len(data) == 0 {
+		return false
+	}
+	data = data[:len(data)-1]
+	if name == "" {
+		name = "message"
+	}
+	if s.events != nil {
+		built, err := namedEvent(s.events, name, data)
+		if err != nil {
+			s.fail(data, err)
+			return false
+		}
+		data = built
+	}
+	value, err := s.decode(data)
+	if err != nil {
+		s.fail(data, err)
+		return false
+	}
+	var id *string
+	if s.lastID != nil {
+		copied := *s.lastID
+		id = &copied
+	}
+	s.cur = {{ n.SseEvent }}[T]{Event: name, Data: value, ID: id, Retry: retry}
+	return true
+}
+
+// namedEvent builds the {"event": name, "data": ...} object of a named
+// event, the form the union of the operation's events decodes. kinds says how
+// the data of an event is read ("json", "text" or "none"); an event it does
+// not name carries its raw data as a string. Invalid UTF-8 in text is
+// replaced, so that it does not end the stream.
+func namedEvent(kinds map[string]string, name string, data []byte) ([]byte, error) {
+	object := map[string]any{"event": strings.ToValidUTF8(name, "\uFFFD")}
+	switch kinds[name] {
+	case "none":
+	case "json":
+		if !jsontext.Value(data).IsValid() {
+			return nil, fmt.Errorf("the data of the event %q is not JSON", name)
+		}
+		object["data"] = jsontext.Value(data)
+	default:
+		object["data"] = strings.ToValidUTF8(string(data), "\uFFFD")
+	}
+	return encodeJSON(object)
+}
+{% endif %}
+{% if lines %}
+
+// jsonLine returns the next line of a JSON lines stream that is not blank: a
+// trailing "\r" and a leading record separator (0x1E) are dropped. A last
+// line without "\n" counts.
+func (lr *lineReader) jsonLine() ([]byte, error) {
+	for {
+		line, err := lr.r.ReadBytes('\n')
+		if err != nil && (!errors.Is(err, io.EOF) || len(line) == 0) {
+			return nil, err
+		}
+		line = bytes.TrimSuffix(line, []byte("\n"))
+		line = bytes.TrimSuffix(line, []byte("\r"))
+		line = bytes.TrimPrefix(line, []byte{0x1e})
+		if len(bytes.TrimSpace(line)) > 0 {
+			return line, nil
+		}
+	}
+}
+
+// {{ n.JsonLines }} is a stream of JSON values, one per line
+// (application/x-ndjson, application/jsonl, JSON text sequences). Read it
+// with Next, Current and Err, and Close it:
+//
+//	for s.Next() {
+//		item := s.Current()
+//		...
+//	}
+//	if err := s.Err(); err != nil { ... }
+//
+// A trailing "\r", a leading record separator (0x1E) and blank lines are
+// ignored. A stream is not safe for concurrent use.
+type {{ n.JsonLines }}[T any] struct {
+	streamBody
+	decode func([]byte) (T, error)
+	cur    T
+}
+
+func newJsonLines[T any](op string, resp *http.Response, decode func([]byte) (T, error)) *{{ n.JsonLines }}[T] {
+	return &{{ n.JsonLines }}[T]{
+		streamBody: streamBody{op: op, resp: resp, lines: newLineReader(resp.Body)},
+		decode:     decode,
+	}
+}
+
+// Next reads the next item and reports whether there is one; it returns
+// false at the end of the stream and on an error (see Err).
+func (s *{{ n.JsonLines }}[T]) Next() bool {
+	if s.done {
+		return false
+	}
+	line, err := s.lines.jsonLine()
+	if err != nil {
+		s.finish(err)
+		return false
+	}
+	value, err := s.decode(line)
+	if err != nil {
+		s.fail(line, err)
+		return false
+	}
+	s.cur = value
+	return true
+}
+
+// Current returns the item Next read.
+func (s *{{ n.JsonLines }}[T]) Current() T {
+	return s.cur
+}
+{% endif %}
+{% if schemes %}
+
+// authScheme says where the credential of a security scheme is sent.
+type authScheme struct {
+	in   string
+	name string
+}
+
+var securitySchemes = map[string]authScheme{
+{% for s in schemes %}
+	{{ s.id }}: {in: {{ s.in }}, name: {{ s.name }}},
+{% endfor %}
+}
+
+// authorize applies the first alternative whose schemes all have
+// credentials. Without one, the call goes on anonymously when the operation
+// allows it, and fails with {{ n.ErrMissingCredentials }} otherwise.
+func (c *{{ n.Client }}) authorize(rb *requestBuilder, op string, anonymous bool, alternatives [][]string) error {
+	for _, alt := range alternatives {
+		complete := true
+		for _, id := range alt {
+			if _, has := c.credentials[id]; !has {
+				complete = false
+				break
+			}
+		}
+		if !complete {
+			continue
+		}
+		for _, id := range alt {
+			scheme := securitySchemes[id]
+			switch scheme.in {
+			case "query":
+				rb.addQuery(scheme.name, c.credentials[id], false)
+			case "cookie":
+				rb.addCookie(scheme.name, c.credentials[id])
+			default:
+				rb.header.Set(scheme.name, c.credentials[id])
+			}
+		}
+		return nil
+	}
+	if anonymous {
+		return nil
+	}
+	names := make([]string, len(alternatives))
+	for i, alt := range alternatives {
+		names[i] = strings.Join(alt, " and ")
+	}
+	return fmt.Errorf("%s: %w: set the credentials of %s", op, {{ n.ErrMissingCredentials }}, strings.Join(names, " or "))
+}
+{% endif %}
+{% if multipart %}
+
+var quoteEscaper = strings.NewReplacer("\\", "\\\\", `"`, "\\\"")
+
+// writePart adds one part to a multipart body.
+func writePart(mw *multipart.Writer, name, fileName, contentType string, data []byte) error {
+	h := make(textproto.MIMEHeader)
+	disposition := `form-data; name="` + quoteEscaper.Replace(name) + `"`
+	if fileName != "" {
+		disposition += `; filename="` + quoteEscaper.Replace(fileName) + `"`
+	}
+	h.Set("Content-Disposition", disposition)
+	if contentType != "" {
+		h.Set("Content-Type", contentType)
+	}
+	w, err := mw.CreatePart(h)
+	if err != nil {
+		return err
+	}
+	_, err = w.Write(data)
+	return err
+}
+
+// writeFilePart adds a file part; contentType falls back to defaultType.
+func writeFilePart(mw *multipart.Writer, name, fileName, contentType, defaultType string, data []byte) error {
+	if contentType == "" {
+		contentType = defaultType
+	}
+	return writePart(mw, name, fileName, contentType, data)
+}
+{% endif %}
+{% if form %}
+
+// formEncode writes pairs as an application/x-www-form-urlencoded body, in
+// order.
+func formEncode(pairs []textPair) []byte {
+	var b strings.Builder
+	for i, p := range pairs {
+		if i > 0 {
+			b.WriteByte('&')
+		}
+		b.WriteString(url.QueryEscape(p.key))
+		b.WriteByte('=')
+		b.WriteString(url.QueryEscape(p.value))
+	}
+	return []byte(b.String())
+}
+{% endif %}

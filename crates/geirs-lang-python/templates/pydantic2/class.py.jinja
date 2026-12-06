@@ -1,0 +1,11 @@
+{# geirs:template pydantic2/class.py.jinja v2 min v2 #}
+{#- Used by union variants and form classes; structs use `pydantic2/struct.py.jinja`.
+    View: decorators (expressions after `@`), name, bases (comma separated, may be ""), body
+    (lines, already indented by 4 spaces: docstring, config, fields, methods; never empty). -#}
+{% for d in decorators %}
+@{{ d }}
+{% endfor %}
+class {{ name }}{% if bases %}({{ bases }}){% endif %}:
+{% for line in body %}
+{{ line }}
+{% endfor %}

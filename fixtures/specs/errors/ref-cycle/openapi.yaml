@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    A: {$ref: "#/components/schemas/B"}
+    B: {$ref: "#/components/schemas/A"}
+    # The same loop through single-member `allOf` wrappers.
+    C: {allOf: [{$ref: "#/components/schemas/D"}]}
+    D: {allOf: [{$ref: "#/components/schemas/C"}]}
+    # The same loop through nullable `oneOf` wrappers.
+    E: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/F"}]}
+    F: {oneOf: [{type: "null"}, {$ref: "#/components/schemas/E"}]}

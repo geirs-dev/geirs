@@ -1,0 +1,9 @@
+spec: standalone-schemas
+scenarios:
+  - name: array_response
+    operation: list_docs
+    request: {method: GET, path: /docs}
+    response:
+      status: 200
+      body: {json: [{id: d1, author: {name: ana}}, {id: d2}]}
+    expect: {ok: {json: [{id: d1, author: {name: ana}}, {id: d2}]}}

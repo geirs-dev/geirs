@@ -1,0 +1,59 @@
+# Non-JSON bodies: text and binary responses and request bodies, no-content
+# responses, ranges and default, response headers.
+openapi: 3.1.0
+info: {title: binary-and-text-responses, version: "1.0.0"}
+paths:
+  /export.csv:
+    get:
+      operationId: export_csv
+      responses:
+        "200":
+          description: CSV
+          headers:
+            X-Rate-Limit:
+              required: true
+              schema: {type: integer, format: int32}
+            Content-Type:
+              schema: {type: string}
+          content:
+            text/csv: {}
+  /export.zip:
+    post:
+      operationId: export_zip
+      requestBody:
+        content:
+          application/octet-stream:
+            schema: {type: string, format: binary}
+      responses:
+        "200":
+          description: archive
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+        4XX:
+          description: client error
+          content:
+            application/problem+json:
+              schema: {$ref: "#/components/schemas/Problem"}
+        default:
+          description: anything else
+  /notes:
+    put:
+      operationId: put_note
+      requestBody:
+        content:
+          text/markdown:
+            schema: {type: string}
+      responses:
+        "204": {description: stored}
+        "200":
+          description: XML with a schema is returned raw
+          content:
+            application/xml:
+              schema: {$ref: "#/components/schemas/Problem"}
+components:
+  schemas:
+    Problem:
+      type: object
+      properties:
+        title: {type: string}

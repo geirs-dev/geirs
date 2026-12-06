@@ -1,0 +1,43 @@
+# External tagging (serde's default): {"Variant": payload}, unit variants as
+# bare strings.
+openapi: 3.1.0
+info: {title: tagged-union-external, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    ApiError:
+      x-geirs-open: true
+      oneOf:
+        - type: object
+          description: Already exists.
+          required: [Conflict]
+          properties:
+            Conflict: {type: string, example: "id = 1"}
+        - type: object
+          required: [Invalid]
+          properties:
+            Invalid: {$ref: "#/components/schemas/FieldError"}
+        - type: object
+          required: [Many]
+          properties:
+            Many:
+              type: array
+              items: {$ref: "#/components/schemas/FieldError"}
+        - type: object
+          required: [Maybe]
+          properties:
+            Maybe: {type: [string, "null"]}
+        - type: object
+          required: [Inline]
+          properties:
+            Inline:
+              type: object
+              properties:
+                code: {type: integer, format: int32}
+        - type: string
+          enum: [Unauthorized]
+    FieldError:
+      type: object
+      required: [field]
+      properties:
+        field: {type: string}

@@ -1,0 +1,121 @@
+{# geirs:template httpx2/class.py.jinja v3 #}
+{#- View: is_async (bool: `AsyncClient` on `httpx2.AsyncClient`, else `Client`), name, doc
+    (docstring lines, not indented), credentials (bool: `**credentials: Unpack[Credentials]`),
+    schemes: [{id (string literal), key (string literal: the `Credentials` key)}],
+    streaming (bool: a streaming method exists, so `_open` is written), operations (the methods,
+    each rendered, indented by 4 spaces). -#}
+class {{ name }}:
+{% for line in doc %}
+    {{ line }}
+{% endfor %}
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        http_client: httpx2.{% if is_async %}AsyncClient{% else %}Client{% endif %} | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | httpx2.Timeout | None = None,
+{% if credentials %}
+        **credentials: typing.Unpack[Credentials],
+{% endif %}
+    ) -> None:
+        """A client for `base_url` (the server URL, with any path prefix of the API).
+
+        `http_client` is used instead of a new `httpx2.{% if is_async %}AsyncClient{% else %}Client{% endif %}` (proxies, TLS client
+        certificates, limits, event hooks); it is not closed by `{% if is_async %}aclose{% else %}close{% endif %}`. `headers` are sent
+        with every request; `timeout` replaces the HTTP client's for every request.
+{% if credentials %}
+        The keyword arguments of `Credentials` authenticate the operations that need them.
+{% endif %}
+        """
+        self._base_url = base_url.rstrip("/")
+        self._owned = http_client is None
+        self._http = httpx2.{% if is_async %}AsyncClient{% else %}Client{% endif %}() if http_client is None else http_client
+        self._headers = list((headers or {}).items())
+        self._timeout = timeout
+{% if credentials %}
+        given = {
+{% for s in schemes %}
+            {{ s.id }}: credentials.get({{ s.key }}),
+{% endfor %}
+        }
+        self._credentials = {k: v for k, v in given.items() if v is not None}
+{% else %}
+        self._credentials: dict[str, str | tuple[str, str]] = {}
+{% endif %}
+{% if is_async %}
+
+    async def aclose(self) -> None:
+        """Closes the HTTP client, unless it was given to the constructor."""
+        if self._owned:
+            await self._http.aclose()
+
+    async def __aenter__(self) -> typing.Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def _send(
+        self, request: _Request, options: RequestOptions | None
+    ) -> httpx2.Response:
+        built = request.build(
+            self._http, self._base_url, self._headers, self._timeout, options
+        )
+        return await self._http.send(built)
+{% if streaming %}
+
+    async def _open(
+        self, request: _Request, options: RequestOptions | None
+    ) -> httpx2.Response:
+        built = request.build(
+            self._http, self._base_url, self._headers, self._timeout, options
+        )
+        return await self._http.send(built, stream=True)
+{% endif %}
+{% else %}
+
+    def close(self) -> None:
+        """Closes the HTTP client, unless it was given to the constructor."""
+        if self._owned:
+            self._http.close()
+
+    def __enter__(self) -> typing.Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()
+
+    def _send(
+        self, request: _Request, options: RequestOptions | None
+    ) -> httpx2.Response:
+        built = request.build(
+            self._http, self._base_url, self._headers, self._timeout, options
+        )
+        return self._http.send(built)
+{% if streaming %}
+
+    def _open(
+        self, request: _Request, options: RequestOptions | None
+    ) -> httpx2.Response:
+        built = request.build(
+            self._http, self._base_url, self._headers, self._timeout, options
+        )
+        return self._http.send(built, stream=True)
+{% endif %}
+{% endif %}
+{% for op in operations %}
+
+{{ op }}
+{% endfor %}

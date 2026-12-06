@@ -1,0 +1,44 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/CycU",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/CycV",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Nested",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "E-UNION-CYCLE",
+      "severity": "error",
+      "message": "the untagged union `CycU` contains itself with no property, array or map in between (`CycU` -> `CycV` -> `CycU`), so a decoder could follow the cycle forever",
+      "location": "#/components/schemas/CycU",
+      "hint": "remove the variant that leads back, or put it in an object property, an array or a map"
+    },
+    {
+      "code": "E-UNION-CYCLE",
+      "severity": "error",
+      "message": "the untagged union `Nested` contains itself with no property, array or map in between (`Nested` -> `MaybeNested` -> `Nested`), so a decoder could follow the cycle forever",
+      "location": "#/components/schemas/Nested",
+      "hint": "remove the variant that leads back, or put it in an object property, an array or a map"
+    }
+  ],
+  "ir": null
+}

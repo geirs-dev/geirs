@@ -1,0 +1,44 @@
+spec: default-responses
+scenarios:
+  - name: only_default_success
+    description: With no 2xx documented, a 2xx body decodes as the default payload.
+    operation: get_count
+    request: {method: GET, path: /count}
+    response:
+      status: 200
+      headers: {Content-Type: application/json}
+      body: {json: 7}
+    expect: {ok: {json: 7}}
+
+  - name: only_default_error
+    description: A non-2xx status is still an error carrying the decoded default body.
+    operation: get_count
+    request: {method: GET, path: /count}
+    response:
+      status: 500
+      headers: {Content-Type: application/json}
+      body: {json: 3}
+    expect: {error: {kind: status, status: 500, body: {json: 3}}}
+
+  - name: undocumented_success_beside_default
+    description: A 2xx the operation does not document is an error with the raw body, not the default payload.
+    operation: get_widget
+    input:
+      params: {id: w1}
+    request: {method: GET, path: /widgets/w1}
+    response:
+      status: 201
+      headers: {Content-Type: text/plain}
+      body: {text: created}
+    expect: {error: {kind: status, status: 201, body: {text: created}}}
+
+  - name: default_types_the_error
+    operation: get_widget
+    input:
+      params: {id: w1}
+    request: {method: GET, path: /widgets/w1}
+    response:
+      status: 404
+      headers: {Content-Type: application/json}
+      body: {json: {message: missing}}
+    expect: {error: {kind: status, status: 404, body: {json: {message: missing}}}}

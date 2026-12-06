@@ -1,0 +1,12 @@
+{# geirs:template pydantic2/alias.py.jinja v1 #}
+{#- View: name, expr (a type expression, may span lines), doc (docstring lines, not indented,
+    placed after the assignment), recursive (bool: use typing_extensions.TypeAliasType with
+    `expr` as a string, for aliases that refer to themselves). -#}
+{% if recursive %}
+{{ name }} = typing_extensions.TypeAliasType("{{ name }}", {{ expr }})
+{% else %}
+{{ name }}: typing.TypeAlias = {{ expr }}
+{% endif %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}

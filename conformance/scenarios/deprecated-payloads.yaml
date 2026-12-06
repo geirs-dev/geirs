@@ -1,0 +1,50 @@
+spec: deprecated-payloads
+scenarios:
+  - name: form_model_with_a_deprecated_part
+    operation: submit
+    input:
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA==", file_name: a.bin}
+          - {name: legacy, json: {name: x}}
+    request:
+      method: POST
+      path: /submissions
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA=="}
+          - {name: legacy, json: {name: x}, content_type: application/json}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: stream_of_a_deprecated_type
+    operation: stream_events
+    request:
+      method: GET
+      path: /events
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: {\"name\": \"a\"}\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {json: {name: a}}}
+
+  - name: inline_form_with_a_deprecated_part
+    operation: submit_inline
+    input:
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA==", file_name: a.bin}
+          - {name: legacy, json: {name: x}}
+    request:
+      method: POST
+      path: /inline-submissions
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA=="}
+          - {name: legacy, json: {name: x}, content_type: application/json}
+    response: {status: 204}
+    expect: {ok: null}

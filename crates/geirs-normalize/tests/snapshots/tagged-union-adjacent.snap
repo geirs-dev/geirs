@@ -1,0 +1,317 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "tagged-union-adjacent",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Message": {
+        "name": {
+          "original": "Message",
+          "words": [
+            "message"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Message",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "adjacent",
+          "tag": "t",
+          "content": "c"
+        },
+        "variants": [
+          {
+            "tag_value": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "tag_value": "numbers",
+            "name": {
+              "original": "numbers",
+              "words": [
+                "numbers"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "array",
+                "items": {
+                  "kind": "primitive",
+                  "type": "integer",
+                  "bits": 64,
+                  "signed": true
+                }
+              }
+            }
+          },
+          {
+            "tag_value": "point",
+            "name": {
+              "original": "point",
+              "words": [
+                "point"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "Point"
+            }
+          },
+          {
+            "tag_value": "ping",
+            "name": {
+              "original": "ping",
+              "words": [
+                "ping"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": true
+      },
+      "Point": {
+        "name": {
+          "original": "Point",
+          "words": [
+            "point"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Point",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Point/properties/x"
+          },
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Point/properties/y"
+          }
+        ]
+      },
+      "Envelope": {
+        "name": {
+          "original": "Envelope",
+          "words": [
+            "envelope"
+          ]
+        },
+        "doc": {
+          "description": "Every content is an object, so this stays internally tagged (the wire format is identical); the payload is a hoisted wrapper struct.\n"
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Envelope",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "op"
+        },
+        "variants": [
+          {
+            "tag_value": "move",
+            "name": {
+              "original": "move",
+              "words": [
+                "move"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "EnvelopeMove"
+            }
+          },
+          {
+            "tag_value": "scale",
+            "name": {
+              "original": "scale",
+              "words": [
+                "scale"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "EnvelopeScale"
+            }
+          }
+        ],
+        "open": false
+      },
+      "EnvelopeMove": {
+        "name": {
+          "original": "EnvelopeMove",
+          "words": [
+            "envelope",
+            "move"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Envelope/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Envelope/oneOf/0/properties/data"
+          }
+        ]
+      },
+      "EnvelopeScale": {
+        "name": {
+          "original": "EnvelopeScale",
+          "words": [
+            "envelope",
+            "scale"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Envelope/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Point"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Envelope/oneOf/1/properties/data"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Message",
+      "Point",
+      "Envelope"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Envelope"
+      ]
+    },
+    {
+      "feature": "tagged_union_adjacent",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Message"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Message"
+      ]
+    }
+  ]
+}

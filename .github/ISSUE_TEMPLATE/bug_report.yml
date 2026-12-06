@@ -1,0 +1,75 @@
+name: Bug report
+description: geirs crashes, rejects a valid spec, or writes code that does not compile, lint or behave correctly.
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! A small spec that reproduces it is the single most useful thing you can add.
+        Please remove anything private from your spec and config before posting. Security problems go to [a private report](https://github.com/geirs-dev/geirs/security/advisories/new), not here.
+  - type: input
+    id: version
+    attributes:
+      label: geirs version
+      description: Output of `geirs --version` (and the commit if you built from a checkout).
+      placeholder: geirs 0.1.0 (31ae395)
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Target language
+      options:
+        - Rust
+        - Python
+        - Go
+        - TypeScript
+        - Swift
+        - Kotlin
+        - Java
+        - Not language-specific (loader, normalizer, CLI)
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: The diagnostic geirs printed, or the generated code and the compiler, linter or runtime error it causes.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: spec
+    attributes:
+      label: Minimal spec
+      description: The smallest OpenAPI document that reproduces the problem. `geirs lint openapi.yaml -v` can help you find the construct involved.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: geirs.toml or command line
+      description: The `[[targets]]` entry (language, models, transport, options), or the `geirs generate …` command you ran.
+      render: toml
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, and the version of the target toolchain if the generated code is involved (for example Python 3.12 + mypy 2.4.1, Go 1.27, Node 22, JDK 21).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: I can reproduce it on the latest `main`.

@@ -1,0 +1,53 @@
+{# geirs:template serde/untagged_union.rs.jinja v3 min v3 #}
+{#- View: name, doc, attrs (incl. #[serde(untagged)] for Serialize),
+    expected (text for the error), variants: [{name, ty, attrs, kinds (Rust
+    slice of model_runtime::JsonKind; empty = any), shapes (Rust slice of
+    model_runtime::ObjectShape), time (bool)}],
+    best_fit (bool: the keys decide, not only the order), validate.
+    Each variant is only tried on the JSON kinds its type accepts. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+pub enum {{ name }} {
+{% for v in variants %}
+    {{ v.name }}({% for a in v.attrs %}{{ a }} {% endfor %}{{ v.ty }}),
+{% endfor %}
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl<'de> serde::Deserialize<'de> for {{ name }} {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <serde_json::Value as serde::Deserialize>::deserialize(deserializer)?;
+{% if best_fit %}
+        let attempts: &[crate::model_runtime::Attempt<Self>] = &[
+{% for v in variants %}
+{% if v.time %}
+            ({{ v.shapes }}, |value| crate::model_runtime::try_variant::<crate::model_runtime::timefmt::De<{{ v.ty }}>>(value, {{ v.kinds }}).map(|v| Self::{{ v.name }}(v.0))),
+{% else %}
+            ({{ v.shapes }}, |value| crate::model_runtime::try_variant(value, {{ v.kinds }}).map(Self::{{ v.name }})),
+{% endif %}
+{% endfor %}
+        ];
+        crate::model_runtime::best_fit(&value, attempts).ok_or_else(|| serde::de::Error::custom({{ expected }}))
+{% else %}
+{% for v in variants %}
+{% if v.time %}
+        if let Some(v) = crate::model_runtime::try_variant::<crate::model_runtime::timefmt::De<{{ v.ty }}>>(&value, {{ v.kinds }}) {
+            return Ok(Self::{{ v.name }}(v.0));
+        }
+{% else %}
+        if let Some(v) = crate::model_runtime::try_variant::<{{ v.ty }}>(&value, {{ v.kinds }}) {
+            return Ok(Self::{{ v.name }}(v));
+        }
+{% endif %}
+{% endfor %}
+        Err(serde::de::Error::custom({{ expected }}))
+{% endif %}
+    }
+}
+{{ validate }}

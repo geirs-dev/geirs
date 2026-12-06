@@ -1,0 +1,16 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-VERSION",
+      "severity": "error",
+      "message": "Swagger 2.0 documents are not supported",
+      "location": "#/swagger",
+      "hint": "convert to OpenAPI 3 first (e.g. swagger2openapi)"
+    }
+  ],
+  "ir": null
+}

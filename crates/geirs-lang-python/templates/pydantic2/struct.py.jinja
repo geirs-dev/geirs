@@ -1,0 +1,28 @@
+{# geirs:template pydantic2/struct.py.jinja v2 #}
+{#- View: name, base (the base class expression), deprecated_message ("" or the finished literal of
+    the `typing_extensions.deprecated` argument), doc (finished docstring lines, unindented, may be
+    empty), extra ("ignore" or "allow"), revalidate (`revalidate_instances="always"`), bytes (base64
+    JSON for `bytes` fields), fields: [{name, ty, optional, nullable, alias, constraint_args,
+    read_only, deprecated_message, fixed, doc}] (see `_macros.py.jinja`), methods: a list of methods,
+    each a list of finished lines (unindented). A struct with neither docstring
+    nor fields still has the config line, so the body is never empty. -#}
+{% import "pydantic2/_macros.py.jinja" as m %}
+{% if deprecated_message %}
+@typing_extensions.deprecated({{ deprecated_message }})
+{% endif %}
+class {{ name }}({{ base }}):
+{% if doc %}
+{{ doc | indent_lines(4) | join("\n") }}
+
+{% endif %}
+    model_config = pydantic.ConfigDict(populate_by_name=True, extra="{{ extra }}", protected_namespaces=(){% if revalidate %}, revalidate_instances="always"{% endif %}{% if bytes %}, ser_json_bytes="base64", val_json_bytes="base64"{% endif %})
+{% for f in fields %}
+{% if loop.first or loop.previtem.doc or f.doc %}
+
+{% endif %}
+{{ m.field(f) | indent(4, true) }}
+{% endfor %}
+{% for method in methods %}
+
+{{ method | indent_lines(4) | join("\n") }}
+{% endfor %}

@@ -1,0 +1,40 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-PARAM-INVALID",
+      "severity": "error",
+      "message": "parameter `no_schema` has no `schema`",
+      "location": "#/paths/~1a/get/parameters/0"
+    },
+    {
+      "code": "E-PARAM-INVALID",
+      "severity": "error",
+      "message": "parameter `content` uses `content`, which is not supported",
+      "location": "#/paths/~1a/get/parameters/1",
+      "hint": "describe the parameter with `schema` and `style`"
+    },
+    {
+      "code": "E-PARAM-INVALID",
+      "severity": "error",
+      "message": "style `Form` is not allowed for `in: header` parameters",
+      "location": "#/paths/~1a/get/parameters/2"
+    },
+    {
+      "code": "E-PARAM-INVALID",
+      "severity": "error",
+      "message": "unknown parameter style `fancy`",
+      "location": "#/paths/~1a/get/parameters/3"
+    },
+    {
+      "code": "E-PARAM-INVALID",
+      "severity": "error",
+      "message": "`deepObject` parameter `deep_scalar` must have an object schema",
+      "location": "#/paths/~1a/get/parameters/4"
+    }
+  ],
+  "ir": null
+}

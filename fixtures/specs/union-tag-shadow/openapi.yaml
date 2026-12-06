@@ -1,0 +1,33 @@
+# A variant's own `type` property collides
+# with the union tag `type` (W-UNION-TAG-SHADOWS-FIELD).
+openapi: 3.1.0
+info: {title: union-tag-shadow, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    RichTextObject:
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/Mention"
+            - type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [mention]}
+        - allOf:
+            - $ref: "#/components/schemas/Text"
+            - type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [text]}
+    Mention:
+      type: object
+      required: [type, id]
+      properties:
+        id: {type: string}
+        type: {$ref: "#/components/schemas/MentionType"}
+    MentionType: {type: string, enum: [document, user]}
+    Text:
+      type: object
+      required: [content]
+      properties:
+        content: {type: string}

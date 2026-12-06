@@ -1,0 +1,22 @@
+{# geirs:template reqwest/enum.rs.jinja v1 #}
+{#- View: name, doc (`///` lines), attrs (attribute lines), variants:
+    [{name, ty (payload type, "" for a unit variant), doc (lines)}]. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+#[derive(Debug, Clone)]
+pub enum {{ name }} {
+{% for v in variants %}
+{% for line in v.doc %}
+    {{ line }}
+{% endfor %}
+{% if v.ty %}
+    {{ v.name }}({{ v.ty }}),
+{% else %}
+    {{ v.name }},
+{% endif %}
+{% endfor %}
+}

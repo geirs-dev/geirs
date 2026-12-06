@@ -1,0 +1,5 @@
+PetOk:
+  description: A pet.
+  content:
+    application/json:
+      schema: {$ref: "schemas/pet.yaml"}

@@ -1,0 +1,7 @@
+{# geirs:template encoding-json-v2/models.go.jinja v2 #}
+{#- View: package, doc (package comment lines). The declarations live in the
+    unit files (`encoding-json-v2/unit.go.jinja`). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+package {{ package }}

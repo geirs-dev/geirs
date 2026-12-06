@@ -1,0 +1,107 @@
+{#- View: (none) -#}
+// Helpers of the generated schemas that need no library: validation errors and
+// the order of union options.
+
+/** One problem a schema found. */
+export interface ValidationIssue {
+  /** Where, from the checked value `$` (`$.items[0].name`, TypeScript property names). */
+  readonly path: string;
+  /** What is wrong there. */
+  readonly message: string;
+}
+
+/**
+ * A value its schema rejects. With `validation = "on"`, every JSON and form
+ * request body is checked before it is sent.
+ */
+export class ValidationError extends Error {
+  override readonly name = "ValidationError";
+  /** Everything the schema rejected (at least one issue). */
+  readonly issues: readonly ValidationIssue[];
+
+  constructor(issues: readonly ValidationIssue[]) {
+    const first = issues[0];
+    const more = issues.length > 1 ? ` (and ${String(issues.length - 1)} more)` : "";
+    super(first === undefined ? "invalid value" : `${first.path}: ${first.message}${more}`);
+    this.issues = issues;
+  }
+}
+
+/** `$` followed by one segment per key (`$.items[0]["a b"]`). */
+export function issuePath(keys: readonly unknown[]): string {
+  let path = "$";
+  for (const k of keys) {
+    if (typeof k === "number") {
+      path += `[${String(k)}]`;
+    } else if (typeof k === "string" && /^[A-Za-z_$][\w$]*$/.test(k)) {
+      path += `.${k}`;
+    } else {
+      path += `[${JSON.stringify(String(k))}]`;
+    }
+  }
+  return path;
+}
+
+/** A form of object: the keys it needs, and those it knows (`null`: every key). */
+export type ObjectShape = readonly [required: readonly string[], known: readonly string[] | null];
+
+/**
+ * The options of a best-fit union in the order to try them, as indexes into
+ * `shapes` (the shapes of each option): the ones that know the most of the
+ * object's keys first, and equal ones in order. No option is run to compare
+ * them, which would take exponential time on recursive unions.
+ */
+export function bestFitOrder(
+  value: unknown,
+  shapes: readonly (readonly ObjectShape[])[],
+): number[] {
+  const isObject = typeof value === "object" && value !== null;
+  const keys =
+    isObject && !Array.isArray(value) && !ArrayBuffer.isView(value) ? Object.keys(value) : [];
+  return shapes
+    .map((option, index) => ({ index, score: score(keys, option) }))
+    .sort((a, b) => b.score - a.score)
+    .map(({ index }) => index);
+}
+
+/** The most of an object's keys that a shape with all its required keys knows. */
+function score(keys: readonly string[], shapes: readonly ObjectShape[]): number {
+  let best = 0;
+  for (const [required, known] of shapes) {
+    if (required.every((key) => keys.includes(key))) {
+      const count = known === null ? keys.length : keys.filter((key) => known.includes(key)).length;
+      best = Math.max(best, count);
+    }
+  }
+  return best;
+}
+
+/** `true` when every item of `value` differs from the others (JSON equality). */
+export function isUnique(value: readonly unknown[]): boolean {
+  const seen = new Set<string>();
+  for (const item of value) {
+    const key = canonical(item);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+  }
+  return true;
+}
+
+function canonical(value: unknown): string {
+  const text = JSON.stringify(value, (_key, v: unknown) => {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) {
+      return v;
+    }
+    const sorted: Record<string, unknown> = {};
+    for (const k of Object.keys(v).sort()) {
+      Object.defineProperty(sorted, k, {
+        value: (v as Record<string, unknown>)[k],
+        enumerable: true,
+      });
+    }
+    return sorted;
+  }) as string | undefined;
+  return text ?? "undefined";
+}

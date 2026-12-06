@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      discriminator: {propertyName: kind}
+      properties:
+        kind: {type: string}
+    Pet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - type: object
+          properties:
+            name: {type: string}
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "#/components/schemas/Cat"
+          bird: "#/components/schemas/Bird"
+    Cat:
+      type: object
+      properties:
+        kind: {type: string}
+    Bird:
+      type: object
+    Shape:
+      description: Two members claim the tag value Square.
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+      discriminator:
+        propertyName: kind
+        mapping:
+          Square: "#/components/schemas/Circle"
+    Circle:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+        - type: object
+          properties:
+            radius: {type: number}
+    Square:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+        - type: object
+          properties:
+            side: {type: number}
+    Animal:
+      description: A mapping target that does not exist.
+      type: object
+      required: [kind]
+      properties:
+        kind: {type: string}
+      discriminator:
+        propertyName: kind
+        mapping:
+          ghost: "#/components/schemas/Ghost"
+    Fox:
+      allOf:
+        - $ref: "#/components/schemas/Animal"
+        - type: object
+          properties:
+            tail: {type: boolean}
+    Holder:
+      type: object
+      properties:
+        inline:
+          type: object
+          discriminator: {propertyName: kind}
+          properties:
+            kind: {type: string}

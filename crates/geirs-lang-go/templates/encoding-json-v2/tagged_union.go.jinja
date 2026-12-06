@@ -1,0 +1,145 @@
+{# geirs:template encoding-json-v2/tagged_union.go.jinja v2 min v2 #}
+{#- View: name, doc, iface (+ iface_doc), marker (the sealed method), open,
+    unknown (type name, "" when closed), style (internal | external |
+    adjacent), tag + content (Go string literals), uses_v, variants: [{ty,
+    tag_lit, kind (plain | wrapper | unit), value_ty, decl, doc}], uses_payload
+    (some variant carries data). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} struct {
+	// Value is the variant: one of the types implementing {{ iface }}.
+	Value {{ iface }}
+}
+
+{% for line in iface_doc %}
+{{ line }}
+{% endfor %}
+type {{ iface }} interface {
+	{{ marker }}()
+}
+{% for v in variants %}
+{% if v.decl %}
+
+{% if v.kind == "unit" %}
+// {{ v.ty }} is the {{ v.tag_lit }} variant of {{ name }}, which carries no data.
+{% else %}
+// {{ v.ty }} is the {{ v.tag_lit }} variant of {{ name }}.
+{% endif %}
+{% if v.doc %}
+//
+{% endif %}
+{% for line in v.doc %}
+{{ line }}
+{% endfor %}
+{% if v.kind == "unit" %}
+type {{ v.ty }} struct{}
+{% else %}
+type {{ v.ty }} struct {
+	Value {{ v.value_ty }}
+}
+{% endif %}
+{% endif %}
+
+func ({{ v.ty }}) {{ marker }}() {}
+{% endfor %}
+{% if open %}
+
+// {{ unknown }} is a variant of {{ name }} that this client does not know.
+// Raw keeps the complete JSON value so that encoding it loses no data.
+type {{ unknown }} struct {
+	// Tag is the unrecognized tag value.
+	Tag string
+	// Raw is the complete JSON value as received.
+	Raw jsontext.Value
+}
+
+func ({{ unknown }}) {{ marker }}() {}
+{% endif %}
+
+// MarshalJSON encodes the variant held in Value.
+func (x {{ name }}) MarshalJSON() ([]byte, error) {
+	switch {% if uses_v %}v := {% endif %}x.Value.(type) {
+{% for v in variants %}
+	case {{ v.ty }}:
+{% if style == "internal" %}
+{% if v.kind == "unit" %}
+		return encodeInternal({{ tag }}, {{ v.tag_lit }}, nil)
+{% elif v.kind == "wrapper" %}
+		return encodeInternal({{ tag }}, {{ v.tag_lit }}, v.Value)
+{% else %}
+		return encodeInternal({{ tag }}, {{ v.tag_lit }}, v)
+{% endif %}
+{% elif style == "external" %}
+{% if v.kind == "unit" %}
+		return encodeBare({{ v.tag_lit }})
+{% elif v.kind == "wrapper" %}
+		return encodeExternal({{ v.tag_lit }}, v.Value)
+{% else %}
+		return encodeExternal({{ v.tag_lit }}, v)
+{% endif %}
+{% else %}
+{% if v.kind == "unit" %}
+		return encodeAdjacent({{ tag }}, {{ v.tag_lit }}, {{ content }}, nil)
+{% elif v.kind == "wrapper" %}
+		return encodeAdjacent({{ tag }}, {{ v.tag_lit }}, {{ content }}, v.Value)
+{% else %}
+		return encodeAdjacent({{ tag }}, {{ v.tag_lit }}, {{ content }}, v)
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if open %}
+	case {{ unknown }}:
+		return v.Raw, nil
+{% endif %}
+	}
+	return nil, errNoVariant("{{ name }}")
+}
+
+// UnmarshalJSON decodes the variant selected by the tag into Value.
+func (x *{{ name }}) UnmarshalJSON(data []byte) error {
+{% if style == "internal" %}
+	tag, {{ "payload" if uses_payload else "_" }}, err := decodeInternal("{{ name }}", data, {{ tag }})
+{% elif style == "external" %}
+	tag, {{ "payload" if uses_payload else "_" }}, {{ "bare" if uses_payload else "_" }}, err := decodeExternal("{{ name }}", data)
+{% else %}
+	tag, {{ "payload" if uses_payload else "_" }}, err := decodeAdjacent("{{ name }}", data, {{ tag }}, {{ content }})
+{% endif %}
+	if err != nil {
+		return err
+	}
+	switch tag {
+{% for v in variants %}
+	case {{ v.tag_lit }}:
+{% if v.kind == "unit" %}
+		x.Value = {{ v.ty }}{}
+{% else %}
+{% if style == "external" %}
+		if bare {
+			return errNoPayload("{{ name }}", tag)
+		}
+{% elif style == "adjacent" %}
+		if payload == nil {
+			return errNoPayload("{{ name }}", tag)
+		}
+{% endif %}
+		v, err := decodeVariant[{{ v.value_ty }}]("{{ name }}", tag, payload)
+		if err != nil {
+			return err
+		}
+{% if v.kind == "wrapper" %}
+		x.Value = {{ v.ty }}{Value: v}
+{% else %}
+		x.Value = v
+{% endif %}
+{% endif %}
+{% endfor %}
+	default:
+{% if open %}
+		x.Value = {{ unknown }}{Tag: tag, Raw: append(jsontext.Value(nil), data...)}
+{% else %}
+		return unknownTag("{{ name }}", tag)
+{% endif %}
+	}
+	return nil
+}

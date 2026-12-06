@@ -1,0 +1,7 @@
+{# geirs:template encoding-json-v2/_macros.go.jinja v2 min v2 #}
+{#- Macros of the struct template. `decl(f)` writes the declaration of one field, without
+    indentation or newline: `Name Type` plus its `json` struct tag. View of `f`: name, ty,
+    tagged, skipped, wire (the wire name, already known to be valid in a tag), omitzero. -#}
+{% macro decl(f) -%}
+{{ f.name }} {{ f.ty }}{% if f.tagged %} `json:"{% if f.skipped %}-{% else %}{{ f.wire }}{% if f.omitzero %},omitzero{% endif %}{% endif %}"`{% endif %}
+{%- endmacro %}

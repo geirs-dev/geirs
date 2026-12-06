@@ -1,0 +1,7 @@
+[filter]
+include_tags = ["public", "nonexistent-tag"]
+exclude_tags = ["dangerous"]
+include_paths = ["/public/**"]
+exclude_operations = ["no_such_operation"]
+standalone = ["PubMessage", "NotStandalone"]
+keep_types = ["Unused"]

@@ -1,0 +1,27 @@
+{# geirs:template httpx2/operation.py.jinja v3 #}
+{#- View: is_async (bool), decorators (expressions after `@`), name, args (parameters after
+    `self`, without commas), ret (return type), doc (docstring lines, not indented), body
+    (statements building `request`, indented relative to the method body), handler (`_result`
+    or `_response`), ok, errors (dict literals: status -> decoder), stream (statements instead of the
+    final `return`, indented relative to the method body; empty for a plain call). -#}
+{% for d in decorators %}
+    @{{ d }}
+{% endfor %}
+    {{ "async " if is_async else "" }}def {{ name }}(self{% for a in args %}, {{ a }}{% endfor %}) -> {{ ret }}:
+{% for line in doc %}
+{% if line %}
+        {{ line }}
+{% else %}
+
+{% endif %}
+{% endfor %}
+{% for line in body %}
+        {{ line }}
+{% endfor %}
+{% if stream %}
+{% for line in stream %}
+        {{ line }}
+{% endfor %}
+{% else %}
+        return {{ handler }}({{ "await " if is_async else "" }}self._send(request, request_options), {{ ok }}, {{ errors }})
+{% endif %}

@@ -1,0 +1,775 @@
+// Conformance runner (generated for tests): runs the scenarios of one spec
+// against geirs-mock with the generated client.
+//
+//	runner <scenarios.json> <mock base URL>
+package main
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"reflect"
+	"strings"
+//__IMPORTS__
+
+	api "__PKG__"
+)
+
+type part struct {
+	Name        string          `json:"name"`
+	Text        *string         `json:"text"`
+	JSON        jsontext.Value `json:"json"`
+	Bytes       *string         `json:"bytes_base64"`
+	FileName    string          `json:"file_name"`
+	ContentType string          `json:"content_type"`
+}
+
+type input struct {
+	Params      map[string]jsontext.Value `json:"params"`
+	Body        map[string]jsontext.Value `json:"body"`
+	ContentType string                     `json:"content_type"`
+	Auth        map[string]string          `json:"auth"`
+	Stream      bool                       `json:"stream"`
+	Headers     map[string]string          `json:"headers"`
+}
+
+// streamExpect is the stream expectation of a scenario.
+type streamExpect struct {
+	Headers     map[string]string `json:"headers"`
+	LastEventID *string           `json:"last_event_id"`
+	Retry       *uint64           `json:"retry"`
+}
+
+type scenario struct {
+	Name      string          `json:"name"`
+	Operation string          `json:"operation"`
+	Input     input           `json:"input"`
+	Expect    jsontext.Value `json:"expect"`
+	Response  struct {
+		Status int `json:"status"`
+	} `json:"response"`
+	Stream *streamExpect `json:"stream"`
+}
+
+type scenarioFile struct {
+	Spec      string     `json:"spec"`
+	Scenarios []scenario `json:"scenarios"`
+}
+
+// val is a value a call returned (or an error body), for comparison.
+type val struct {
+	// kind is "json", "text", "bytes", or "raw" (the body of an error
+	// response the client did not decode).
+	kind string
+	data []byte
+}
+
+type outcome struct {
+	// kind is "ok", "status", "decode" or "transport".
+	kind   string
+	status int
+	value  *val
+	// meta is what a stream reported: status, headers (lowercased names),
+	// last_event_id, retry.
+	meta map[string]any
+}
+
+// -- inputs -------------------------------------------------------------------
+
+func req[T any](in input, name string) (T, error) {
+	var v T
+	raw, ok := in.Params[name]
+	if !ok {
+		return v, fmt.Errorf("missing input param %q", name)
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return v, fmt.Errorf("param %q: %w", name, err)
+	}
+	return v, nil
+}
+
+func opt[T any](in input, name string) (*T, error) {
+	raw, ok := in.Params[name]
+	if !ok || string(raw) == "null" {
+		return nil, nil
+	}
+	var v T
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return nil, fmt.Errorf("param %q: %w", name, err)
+	}
+	return &v, nil
+}
+
+func orZero[T any](in input, name string) (T, error) {
+	var v T
+	raw, ok := in.Params[name]
+	if !ok || string(raw) == "null" {
+		return v, nil
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return v, fmt.Errorf("param %q: %w", name, err)
+	}
+	return v, nil
+}
+
+func bodyJSON[T any](in input) (T, error) {
+	var v T
+	raw, ok := in.Body["json"]
+	if !ok {
+		return v, errors.New("missing json input body")
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return v, fmt.Errorf("body: %w", err)
+	}
+	return v, nil
+}
+
+func bodyJSONOpt[T any](in input) (*T, error) {
+	if _, ok := in.Body["json"]; !ok {
+		return nil, nil
+	}
+	v, err := bodyJSON[T](in)
+	if err != nil {
+		return nil, err
+	}
+	return &v, nil
+}
+
+func bodyTextOpt(in input) (*string, error) {
+	raw, ok := in.Body["text"]
+	if !ok {
+		return nil, nil
+	}
+	var s string
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return nil, fmt.Errorf("body: %w", err)
+	}
+	return &s, nil
+}
+
+func bodyText(in input) (string, error) {
+	s, err := bodyTextOpt(in)
+	if err != nil {
+		return "", err
+	}
+	if s == nil {
+		return "", errors.New("missing text input body")
+	}
+	return *s, nil
+}
+
+func bodyReader(in input) (io.Reader, error) {
+	raw, ok := in.Body["bytes_base64"]
+	if !ok {
+		return nil, nil
+	}
+	var s string
+	if err := json.Unmarshal(raw, &s); err != nil {
+		return nil, fmt.Errorf("body: %w", err)
+	}
+	data, err := base64.StdEncoding.DecodeString(s)
+	if err != nil {
+		return nil, fmt.Errorf("body: %w", err)
+	}
+	return bytes.NewReader(data), nil
+}
+
+// bodyParts returns the multipart parts, or the urlencoded pairs as text
+// parts, of the input body.
+func bodyParts(in input) ([]part, error) {
+	var parts []part
+	if raw, ok := in.Body["multipart"]; ok {
+		if err := json.Unmarshal(raw, &parts); err != nil {
+			return nil, fmt.Errorf("body: %w", err)
+		}
+	}
+	if raw, ok := in.Body["form"]; ok {
+		var pairs [][2]string
+		if err := json.Unmarshal(raw, &pairs); err != nil {
+			return nil, fmt.Errorf("body: %w", err)
+		}
+		for _, p := range pairs {
+			text := p[1]
+			parts = append(parts, part{Name: p[0], Text: &text})
+		}
+	}
+	return parts, nil
+}
+
+func partsNamed(parts []part, name string) []part {
+	var out []part
+	for _, p := range parts {
+		if p.Name == name {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// decoder fills dst from one part.
+type decoder func(p part, dst any) error
+
+// decodeValue reads a part as a value: JSON as is, bytes as base64 text
+// ([]byte), text as JSON when it parses into dst ("3", "true"), else as a
+// string.
+func decodeValue(p part, dst any) error {
+	switch {
+	case p.JSON != nil:
+		return json.Unmarshal(p.JSON, dst)
+	case p.Bytes != nil:
+		quoted, err := json.Marshal(*p.Bytes)
+		if err != nil {
+			return err
+		}
+		return json.Unmarshal(quoted, dst)
+	case p.Text != nil:
+		if json.Unmarshal([]byte(*p.Text), dst) == nil {
+			return nil
+		}
+		quoted, err := json.Marshal(*p.Text)
+		if err != nil {
+			return err
+		}
+		return json.Unmarshal(quoted, dst)
+	}
+	return fmt.Errorf("part %q has no value", p.Name)
+}
+
+// decodeFile reads a part as a FileUpload (Data, FileName, ContentType).
+func decodeFile(p part, dst any) error {
+	obj := map[string]any{"FileName": p.FileName, "ContentType": p.ContentType}
+	if p.Bytes != nil {
+		obj["Data"] = *p.Bytes
+	}
+	data, err := json.Marshal(obj)
+	if err != nil {
+		return err
+	}
+	return json.Unmarshal(data, dst)
+}
+
+func setValue[T any](dst *T, parts []part, name string, dec decoder, required bool) error {
+	found := partsNamed(parts, name)
+	if len(found) == 0 {
+		if required {
+			return fmt.Errorf("missing part %q", name)
+		}
+		return nil
+	}
+	return dec(found[0], dst)
+}
+
+func setPtr[T any](dst **T, parts []part, name string, dec decoder) error {
+	found := partsNamed(parts, name)
+	if len(found) == 0 {
+		return nil
+	}
+	var v T
+	if err := dec(found[0], &v); err != nil {
+		return err
+	}
+	*dst = &v
+	return nil
+}
+
+func setSlice[T any](dst *[]T, parts []part, name string, dec decoder) error {
+	for _, p := range partsNamed(parts, name) {
+		var v T
+		if err := dec(p, &v); err != nil {
+			return err
+		}
+		*dst = append(*dst, v)
+	}
+	return nil
+}
+
+func setSlicePtr[T any](dst **[]T, parts []part, name string, dec decoder) error {
+	var all []T
+	if err := setSlice(&all, parts, name, dec); err != nil {
+		return err
+	}
+	if all != nil {
+		*dst = &all
+	}
+	return nil
+}
+
+// -- results ------------------------------------------------------------------
+
+func failed(err error) (*outcome, error) {
+	var apiErr *api.__APIError__
+	if errors.As(err, &apiErr) {
+		o := &outcome{kind: "status", status: apiErr.StatusCode}
+		switch p := apiErr.Parsed.(type) {
+		case nil:
+			o.value = &val{kind: "raw", data: apiErr.Body}
+		case string:
+			o.value = &val{kind: "text", data: []byte(p)}
+		default:
+			data, err := json.Marshal(p)
+			if err != nil {
+				return nil, fmt.Errorf("re-encode the error body: %w", err)
+			}
+			o.value = &val{kind: "json", data: data}
+		}
+		return o, nil
+	}
+	var decErr *api.__DecodeError__
+	if errors.As(err, &decErr) {
+		return &outcome{kind: "decode"}, nil
+	}
+	return nil, err
+}
+
+func okNone(err error) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	return &outcome{kind: "ok"}, nil
+}
+
+func okJSON[T any](v T, err error) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	data, err := json.Marshal(v)
+	if err != nil {
+		return nil, fmt.Errorf("re-encode the value: %w", err)
+	}
+	return &outcome{kind: "ok", value: &val{kind: "json", data: data}}, nil
+}
+
+func okText(s string, err error) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	return &outcome{kind: "ok", value: &val{kind: "text", data: []byte(s)}}, nil
+}
+
+func okTextPtr(s *string, err error) (*outcome, error) {
+	if s == nil {
+		return nil, errors.New("the response struct has no text")
+	}
+	return okText(*s, err)
+}
+
+func okReader(r io.ReadCloser, err error) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	if r == nil {
+		return nil, errors.New("the response struct has no body")
+	}
+	defer r.Close()
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	return &outcome{kind: "ok", value: &val{kind: "bytes", data: data}}, nil
+}
+
+//__STREAM_BEGIN__
+// streamMeta reports the status and the headers of a stream handle, plus its
+// last event ID and retry (SSE only; empty / zero when none).
+func streamMeta(status int, header http.Header, lastEventID string, retryMS int64) map[string]any {
+	headers := map[string]any{}
+	for name, values := range header {
+		headers[strings.ToLower(name)] = strings.Join(values, ", ")
+	}
+	meta := map[string]any{"status": status, "headers": headers}
+	if lastEventID != "" {
+		meta["last_event_id"] = lastEventID
+	}
+	if retryMS > 0 {
+		meta["retry"] = retryMS
+	}
+	return meta
+}
+
+// streamFailed classifies the error that ended a stream: a failure to read
+// the body is a transport error that keeps what the stream reported.
+func streamFailed(err error, meta map[string]any) (*outcome, error) {
+	var decErr *api.__DecodeError__
+	var apiErr *api.__APIError__
+	if !errors.As(err, &decErr) && !errors.As(err, &apiErr) {
+		return &outcome{kind: "transport", meta: meta}, nil
+	}
+	return failed(err)
+}
+
+// streamOutcome is the report of a stream read to its end.
+func streamOutcome(key string, items any, meta map[string]any) (*outcome, error) {
+	meta[key] = items
+	data, err := json.Marshal(meta)
+	if err != nil {
+		return nil, err
+	}
+	return &outcome{kind: "ok", value: &val{kind: "json", data: data}, meta: meta}, nil
+}
+//__STREAM_END__
+
+//__SSE_BEGIN__
+// okEvents reads an event stream to its end and reports it as
+// {"events": [...]} (docs/conformance.md): the data re-encoded with the
+// models' codec, or as text for a text stream.
+func okEvents[T any](s *api.__EventStream__[T], err error, text bool) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	defer s.Close()
+	events := []map[string]any{}
+	for s.Next() {
+		ev := s.Current()
+		entry := map[string]any{"event": ev.Event}
+		if text {
+			entry["data"] = map[string]any{"text": ev.Data}
+		} else {
+			raw, err := json.Marshal(ev.Data)
+			if err != nil {
+				return nil, fmt.Errorf("re-encode the event data: %w", err)
+			}
+			entry["data"] = map[string]any{"json": jsontext.Value(raw)}
+		}
+		if ev.ID != nil {
+			entry["id"] = *ev.ID
+		}
+		if ev.Retry != nil {
+			entry["retry"] = *ev.Retry
+		}
+		events = append(events, entry)
+	}
+	meta := streamMeta(s.StatusCode(), s.Header(), s.LastEventID(), s.Retry().Milliseconds())
+	if err := s.Err(); err != nil {
+		return streamFailed(err, meta)
+	}
+	return streamOutcome("events", events, meta)
+}
+//__SSE_END__
+
+//__LINES_BEGIN__
+// okLines reads a JSON lines stream to its end and reports it as
+// {"lines": [...]}.
+func okLines[T any](s *api.__JsonLines__[T], err error) (*outcome, error) {
+	if err != nil {
+		return failed(err)
+	}
+	defer s.Close()
+	lines := []jsontext.Value{}
+	for s.Next() {
+		raw, err := json.Marshal(s.Current())
+		if err != nil {
+			return nil, fmt.Errorf("re-encode the item: %w", err)
+		}
+		lines = append(lines, raw)
+	}
+	meta := streamMeta(s.StatusCode(), s.Header(), "", 0)
+	if err := s.Err(); err != nil {
+		return streamFailed(err, meta)
+	}
+	return streamOutcome("lines", lines, meta)
+}
+//__LINES_END__
+
+// -- the client ---------------------------------------------------------------
+
+func newClient(base string, auth map[string]string) (*api.__Client__, error) {
+	var opts []api.__Option__
+	for scheme, value := range auth {
+		_ = value
+		switch scheme {
+//__AUTH__
+		default:
+			return nil, fmt.Errorf("unknown security scheme %q", scheme)
+		}
+	}
+	return api.__NewClient__(base, opts...)
+}
+
+func call(ctx context.Context, client *api.__Client__, sc scenario) (*outcome, error) {
+	in := sc.Input
+	_ = in
+	var ropts []api.__RequestOption__
+	for name, value := range in.Headers {
+		ropts = append(ropts, api.__WithHeader__(name, value))
+	}
+	_ = ropts
+	key := sc.Operation + "|" + in.ContentType
+	if in.Stream {
+		key += "|stream"
+	}
+	switch key {
+//__ARMS__
+	}
+	return nil, fmt.Errorf("no client method for operation %q (content type %q)", sc.Operation, in.ContentType)
+}
+
+// -- comparing ----------------------------------------------------------------
+
+func jsonEqual(a, b []byte) bool {
+	var x, y any
+	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
+		return false
+	}
+	return reflect.DeepEqual(x, y)
+}
+
+func expectedVal(raw jsontext.Value) (*val, error) {
+	var b map[string]jsontext.Value
+	if err := json.Unmarshal(raw, &b); err != nil {
+		return nil, err
+	}
+	if v, ok := b["json"]; ok {
+		return &val{kind: "json", data: v}, nil
+	}
+	if _, ok := b["events"]; ok {
+		// A collected stream, reported in the same shape.
+		return &val{kind: "json", data: raw}, nil
+	}
+	if _, ok := b["lines"]; ok {
+		return &val{kind: "json", data: raw}, nil
+	}
+	if v, ok := b["text"]; ok {
+		var s string
+		if err := json.Unmarshal(v, &s); err != nil {
+			return nil, err
+		}
+		return &val{kind: "text", data: []byte(s)}, nil
+	}
+	if v, ok := b["bytes_base64"]; ok {
+		var s string
+		if err := json.Unmarshal(v, &s); err != nil {
+			return nil, err
+		}
+		data, err := base64.StdEncoding.DecodeString(s)
+		if err != nil {
+			return nil, err
+		}
+		return &val{kind: "bytes", data: data}, nil
+	}
+	return nil, fmt.Errorf("unsupported expected body %s", raw)
+}
+
+// same compares what the client returned with the expected body.
+func same(got, want *val) bool {
+	switch {
+	case got.kind == "json" && want.kind == "json":
+		return jsonEqual(got.data, want.data)
+	case got.kind == "raw" && want.kind == "json":
+		return jsonEqual(got.data, want.data)
+	case want.kind == "json":
+		// A text value compared with a JSON string.
+		quoted, err := json.Marshal(string(got.data))
+		return err == nil && jsonEqual(quoted, want.data)
+	default:
+		return bytes.Equal(got.data, want.data)
+	}
+}
+
+func isNull(raw jsontext.Value) bool {
+	return len(raw) == 0 || string(bytes.TrimSpace(raw)) == "null"
+}
+
+// checkStream compares the items of a stream result, then its metadata.
+func checkStream(sc scenario, o *outcome, want *val) error {
+	key := "events"
+	if _, has := o.meta["lines"]; has {
+		key = "lines"
+	}
+	var wantItems map[string]jsontext.Value
+	if err := json.Unmarshal(want.data, &wantItems); err != nil {
+		return err
+	}
+	have, err := json.Marshal(o.meta[key])
+	if err != nil {
+		return err
+	}
+	if !jsonEqual(have, wantItems[key]) {
+		return fmt.Errorf("returned %s %s, expected %s", key, have, wantItems[key])
+	}
+	return checkStreamMeta(sc, o.meta)
+}
+
+// checkStreamMeta checks the status and the stream expectation of the
+// scenario against what the stream reported (docs/conformance.md).
+func checkStreamMeta(sc scenario, meta map[string]any) error {
+	_, events := meta["events"]
+	_, lines := meta["lines"]
+	if events || lines {
+		if status, _ := meta["status"].(int); status != sc.Response.Status {
+			return fmt.Errorf("stream status %v, expected %d", meta["status"], sc.Response.Status)
+		}
+	}
+	want := sc.Stream
+	if want == nil {
+		return nil
+	}
+	headers, _ := meta["headers"].(map[string]any)
+	for name, value := range want.Headers {
+		if have, _ := headers[strings.ToLower(name)].(string); have != value {
+			return fmt.Errorf("header %q is %q, expected %q", name, have, value)
+		}
+	}
+	if want.LastEventID != nil {
+		if have, _ := meta["last_event_id"].(string); have != *want.LastEventID {
+			return fmt.Errorf("last_event_id is %q, expected %q", have, *want.LastEventID)
+		}
+	}
+	if want.Retry != nil {
+		if have, _ := meta["retry"].(int64); uint64(have) != *want.Retry {
+			return fmt.Errorf("retry is %v, expected %d", meta["retry"], *want.Retry)
+		}
+	}
+	return nil
+}
+
+func check(sc scenario, o *outcome) error {
+	var expect map[string]jsontext.Value
+	if err := json.Unmarshal(sc.Expect, &expect); err != nil {
+		return err
+	}
+	if ok, has := expect["ok"]; has {
+		if o.kind != "ok" {
+			return fmt.Errorf("expected success, got %s (status %d)", o.kind, o.status)
+		}
+		switch {
+		case isNull(ok) && o.value == nil:
+			return nil
+		case isNull(ok):
+			return fmt.Errorf("expected no value, got %s", o.value.data)
+		case o.value == nil:
+			return errors.New("expected a value, got none")
+		}
+		want, err := expectedVal(ok)
+		if err != nil {
+			return err
+		}
+		if o.meta != nil {
+			return checkStream(sc, o, want)
+		}
+		if !same(o.value, want) {
+			return fmt.Errorf("returned %s %s, expected %s %s", o.value.kind, o.value.data, want.kind, want.data)
+		}
+		return nil
+	}
+	var e struct {
+		Kind   string          `json:"kind"`
+		Status int             `json:"status"`
+		Body   jsontext.Value `json:"body"`
+	}
+	if err := json.Unmarshal(expect["error"], &e); err != nil {
+		return err
+	}
+	switch e.Kind {
+	case "transport":
+		if o.kind != "transport" {
+			return fmt.Errorf("expected a transport error, got %s", o.kind)
+		}
+		return checkStreamMeta(sc, o.meta)
+	case "decode":
+		if o.kind != "decode" {
+			return fmt.Errorf("expected a decode error, got %s", o.kind)
+		}
+		return nil
+	case "status":
+		if o.kind != "status" {
+			return fmt.Errorf("expected a status error, got %s", o.kind)
+		}
+		if o.status != e.Status {
+			return fmt.Errorf("status %d, expected %d", o.status, e.Status)
+		}
+		if isNull(e.Body) {
+			return nil
+		}
+		want, err := expectedVal(e.Body)
+		if err != nil {
+			return err
+		}
+		if o.value == nil || !same(o.value, want) {
+			return fmt.Errorf("the error body differs from %s", want.data)
+		}
+		return nil
+	}
+	return fmt.Errorf("unknown error kind %q", e.Kind)
+}
+
+func run(mock, spec string, sc scenario) error {
+	id := spec + "/" + sc.Name
+	armBody, err := json.Marshal(map[string]string{"scenario": id})
+	if err != nil {
+		return err
+	}
+	arm, err := http.Post(mock+"/__geirs/arm", "application/json", bytes.NewReader(armBody))
+	if err != nil {
+		return err
+	}
+	arm.Body.Close()
+	if arm.StatusCode != http.StatusNoContent {
+		return fmt.Errorf("arming failed: %s", arm.Status)
+	}
+	o, callErr := func() (*outcome, error) {
+		client, err := newClient(mock, sc.Input.Auth)
+		if err != nil {
+			return nil, err
+		}
+		return call(context.Background(), client, sc)
+	}()
+	resp, err := http.Get(mock + "/__geirs/report")
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	var report struct {
+		Requests   int      `json:"requests"`
+		Mismatches []string `json:"mismatches"`
+	}
+	if err := json.UnmarshalRead(resp.Body, &report); err != nil {
+		return err
+	}
+	if len(report.Mismatches) > 0 {
+		return fmt.Errorf("the mock saw a different request: %s", strings.Join(report.Mismatches, "; "))
+	}
+	if callErr != nil {
+		return callErr
+	}
+	if report.Requests != 1 {
+		return fmt.Errorf("%d requests, expected 1", report.Requests)
+	}
+	return check(sc, o)
+}
+
+func main() {
+	if len(os.Args) != 3 {
+		fmt.Fprintln(os.Stderr, "usage: runner <scenarios.json> <mock base URL>")
+		os.Exit(2)
+	}
+	data, err := os.ReadFile(os.Args[1])
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	var file scenarioFile
+	if err := json.Unmarshal(data, &file); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(2)
+	}
+	passed, failures := 0, 0
+	for _, sc := range file.Scenarios {
+		if err := run(os.Args[2], file.Spec, sc); err != nil {
+			failures++
+			fmt.Printf("FAIL %s/%s: %v\n", file.Spec, sc.Name, err)
+		} else {
+			passed++
+		}
+	}
+	fmt.Printf("%s: %d passed, %d failed\n", file.Spec, passed, failures)
+	if failures > 0 {
+		os.Exit(1)
+	}
+}

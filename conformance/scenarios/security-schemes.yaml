@@ -1,0 +1,90 @@
+spec: security-schemes
+scenarios:
+  - name: default_cookie_auth
+    description: The document-level requirement (an API key in a cookie).
+    operation: uses_default
+    input:
+      auth: {session_cookie: tok1}
+    request:
+      method: GET
+      path: /default
+      cookies: {session_token: tok1}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: bearer_alternative
+    operation: bearer_or_key
+    input:
+      auth: {bearer: jwt1}
+    request:
+      method: GET
+      path: /bearer-or-key
+      headers: {Authorization: Bearer jwt1}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: header_and_query_keys_together
+    description: One requirement with two schemes applies both.
+    operation: bearer_or_key
+    input:
+      auth: {api_key_header: k1, api_key_query: k2}
+    request:
+      method: GET
+      path: /bearer-or-key
+      query: [[api_key, k2]]
+      headers: {X-API-Key: k1}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: optional_auth_anonymous
+    operation: optional_auth
+    request: {method: GET, path: /optional}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: optional_auth_with_token
+    operation: optional_auth
+    input:
+      auth: {bearer: jwt2}
+    request:
+      method: GET
+      path: /optional
+      headers: {Authorization: Bearer jwt2}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: anonymous_only
+    operation: anonymous_only
+    request: {method: GET, path: /anonymous}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: no_auth
+    operation: no_auth
+    request: {method: GET, path: /public}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: oauth2_takes_a_ready_token
+    operation: scoped
+    input:
+      auth: {oauth: at1}
+    request:
+      method: GET
+      path: /scoped
+      headers: {Authorization: Bearer at1}
+    response: {status: 200}
+    expect: {ok: null}
+
+  - name: unauthorized
+    operation: uses_default
+    input:
+      auth: {session_cookie: expired}
+    request:
+      method: GET
+      path: /default
+      cookies: {session_token: expired}
+    response:
+      status: 401
+      body: {text: unauthorized}
+    expect: {error: {kind: status, status: 401, body: {text: unauthorized}}}

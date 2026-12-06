@@ -1,0 +1,269 @@
+{# geirs:template nethttp/client.go.jinja v6 min v6 #}
+{#- View: package, imports (import specs; a blank one separates groups),
+    client_doc (comment lines of the Client type), file_upload (declare
+    FileUpload), bearer / basic / api_key: {ids (Go string literals,
+    comma separated), doc (comment lines)} or none,
+    operations (rendered methods), types
+    (rendered structs), n: the exported names of the client by their
+    usual name (`n.Client`, `n.APIError`, ...; a name a model already
+    declares has a number). -#}
+package {{ package }}
+{% if imports %}
+
+import (
+{% for i in imports %}
+	{{ i }}
+{% endfor %}
+)
+{% endif %}
+
+{% for line in client_doc %}
+{{ line }}
+{% endfor %}
+type {{ n.Client }} struct {
+	baseURL     string
+	httpClient  *http.Client
+	editors     []func(ctx context.Context, req *http.Request) error
+	cookies     []string
+	credentials map[string]string
+	defaults    requestOptions
+}
+
+// {{ n.Option }} configures a {{ n.Client }} (see {{ n.NewClient }}).
+type {{ n.Option }} func(*{{ n.Client }}) error
+
+// {{ n.NewClient }} returns a client of the API served at baseURL: the scheme, the
+// host and any path prefix of the API ("https://api.example.com/v1"),
+// without the paths of the operations.
+func {{ n.NewClient }}(baseURL string, opts ...{{ n.Option }}) (*{{ n.Client }}, error) {
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		return nil, fmt.Errorf("base URL %q: %w", baseURL, err)
+	}
+	if u.Scheme == "" || u.Host == "" {
+		return nil, fmt.Errorf("base URL %q: an absolute URL is needed", baseURL)
+	}
+	c := &{{ n.Client }}{
+		baseURL:     strings.TrimRight(baseURL, "/"),
+		httpClient:  http.DefaultClient,
+		credentials: map[string]string{},
+	}
+	for _, opt := range opts {
+		if opt == nil {
+			continue
+		}
+		if err := opt(c); err != nil {
+			return nil, err
+		}
+	}
+	return c, nil
+}
+
+// {{ n.WithHTTPClient }} sends the requests with hc instead of http.DefaultClient.
+// Configure timeouts, proxies, transports and TLS client certificates
+// (mutual TLS) on it.
+func {{ n.WithHTTPClient }}(hc *http.Client) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		if hc == nil {
+			return errors.New("{{ n.WithHTTPClient }}: the *http.Client is nil")
+		}
+		c.httpClient = hc
+		return nil
+	}
+}
+
+// {{ n.WithRequestEditor }} calls fn on every request right before it is sent, once
+// the parameters, the body and the credentials are set. Editors run in the
+// order they are given; an error stops the call.
+func {{ n.WithRequestEditor }}(fn func(ctx context.Context, req *http.Request) error) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		if fn == nil {
+			return errors.New("{{ n.WithRequestEditor }}: the function is nil")
+		}
+		c.editors = append(c.editors, fn)
+		return nil
+	}
+}
+
+// {{ n.WithDefaults }} applies opts to every call of the client, before the options
+// given to the call itself (which win). Use it for the client's default
+// headers ({{ n.WithHeader }}: the parameters and credentials of an operation
+// replace a default header of the same name) and its timeout
+// ({{ n.WithTimeout }}: it replaces the Timeout of the *http.Client).
+func {{ n.WithDefaults }}(opts ...{{ n.RequestOption }}) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		c.defaults.apply(opts)
+		return nil
+	}
+}
+
+// {{ n.RequestOption }} is a setting of one call: pass it to an operation method,
+// after its other arguments, or to {{ n.WithDefaults }} for every call of the
+// client. The options of a call apply in order and win over the client's.
+type {{ n.RequestOption }} func(*requestOptions)
+
+// {{ n.WithHeader }} sends the header name: value. It replaces the header of the
+// same name (in any case) that the client's defaults, the operation's
+// parameters or its credentials would send, Authorization and Cookie
+// included; given twice for one name, the last value is sent. Request
+// editors ({{ n.WithRequestEditor }}) run afterwards and see the result.
+func {{ n.WithHeader }}(name, value string) {{ n.RequestOption }} {
+	return func(o *requestOptions) {
+		if o.header == nil {
+			o.header = http.Header{}
+		}
+		o.header.Set(name, value)
+	}
+}
+
+// {{ n.WithTimeout }} limits the call to d, from sending the request to reading the
+// end of the response body, in place of the Timeout of the *http.Client (and
+// of the client's defaults). Zero (or less) turns the timeout off for the
+// call. The deadline of the call's context applies too: the call ends at
+// whichever comes first, so a timeout cannot extend the context's deadline.
+func {{ n.WithTimeout }}(d time.Duration) {{ n.RequestOption }} {
+	return func(o *requestOptions) {
+		o.timeout = d
+		o.hasTimeout = true
+	}
+}
+
+// {{ n.WithCookie }} sends the cookie name=value with every request, next to the
+// cookies of the operations' parameters and credentials. The value is sent
+// as given.
+func {{ n.WithCookie }}(name, value string) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		if name == "" || strings.ContainsAny(name, "=; \t\r\n") {
+			return fmt.Errorf("{{ n.WithCookie }}: invalid cookie name %q", name)
+		}
+		c.cookies = append(c.cookies, name+"="+value)
+		return nil
+	}
+}
+{% if bearer %}
+
+// {{ n.WithBearerToken }} sets the token sent as "Authorization: Bearer <token>" by
+// the operations that use these security schemes:
+//
+{% for line in bearer.doc %}
+{{ line }}
+{% endfor %}
+//
+// OAuth 2.0 and OpenID Connect access tokens are obtained by the caller.
+func {{ n.WithBearerToken }}(token string) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		for _, scheme := range []string{ {{- bearer.ids -}} } {
+			c.credentials[scheme] = "Bearer " + token
+		}
+		return nil
+	}
+}
+{% endif %}
+{% if basic %}
+
+// {{ n.WithBasicAuth }} sets the user and password sent with HTTP basic
+// authentication by the operations that use these security schemes:
+//
+{% for line in basic.doc %}
+{{ line }}
+{% endfor %}
+func {{ n.WithBasicAuth }}(user, password string) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		value := "Basic " + base64.StdEncoding.EncodeToString([]byte(user+":"+password))
+		for _, scheme := range []string{ {{- basic.ids -}} } {
+			c.credentials[scheme] = value
+		}
+		return nil
+	}
+}
+{% endif %}
+{% if api_key %}
+
+// {{ n.WithAPIKey }} sets the key of an API key security scheme, named as in the API
+// description. The scheme says where the key is sent:
+//
+{% for line in api_key.doc %}
+{{ line }}
+{% endfor %}
+func {{ n.WithAPIKey }}(scheme, key string) {{ n.Option }} {
+	return func(c *{{ n.Client }}) error {
+		switch scheme {
+		case {{ api_key.ids }}:
+			c.credentials[scheme] = key
+			return nil
+		}
+		return fmt.Errorf("{{ n.WithAPIKey }}: %q is not an API key scheme of this API", scheme)
+	}
+}
+{% endif %}
+{% if file_upload %}
+
+// FileUpload is a file sent in a multipart or form body.
+type FileUpload struct {
+	// Data is the content of the file.
+	Data []byte
+	// FileName is the name reported to the server (may be empty).
+	FileName string
+	// ContentType is the media type of the file (may be empty).
+	ContentType string
+}
+{% endif %}
+
+// {{ n.ErrMissingCredentials }} is returned (wrapped, so test it with errors.Is) when
+// none of the security requirements of an operation can be met with the
+// credentials of the client. Nothing is sent.
+var {{ n.ErrMissingCredentials }} = errors.New("missing credentials")
+
+// {{ n.APIError }} is returned when the server answers with a status the operation
+// does not treat as a success: a documented error response, or a status the
+// API description does not document for the operation. Get it with
+// errors.As.
+type {{ n.APIError }} struct {
+	// StatusCode is the HTTP status code.
+	StatusCode int
+	// Header holds the response headers.
+	Header http.Header
+	// Body is the response body, as received.
+	Body []byte
+	// Parsed is the body decoded as documented for this status: a model
+	// value for a JSON body, a string for a text body. It is nil when the
+	// status is not documented, documents no body, or the body did not
+	// decode.
+	Parsed any
+}
+
+func (e *{{ n.APIError }}) Error() string {
+	return fmt.Sprintf("the server answered with status %d %s", e.StatusCode, http.StatusText(e.StatusCode))
+}
+
+// {{ n.DecodeError }} is returned when the body of a success response does not
+// decode as documented. Get it with errors.As; Unwrap gives the decoder's
+// error.
+type {{ n.DecodeError }} struct {
+	// StatusCode is the HTTP status code.
+	StatusCode int
+	// Header holds the response headers.
+	Header http.Header
+	// Body is the response body, as received.
+	Body []byte
+	// Err is the decoder's error.
+	Err error
+}
+
+func (e *{{ n.DecodeError }}) Error() string {
+	return fmt.Sprintf("decode the response body (status %d): %v", e.StatusCode, e.Err)
+}
+
+// Unwrap returns the decoder's error.
+func (e *{{ n.DecodeError }}) Unwrap() error {
+	return e.Err
+}
+
+{% for item in operations %}
+
+{{ item }}
+{% endfor %}
+{% for item in types %}
+
+{{ item }}
+{% endfor %}

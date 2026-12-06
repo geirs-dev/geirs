@@ -1,0 +1,483 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-ALLOF-DISTRIBUTED",
+      "severity": "info",
+      "message": "`allOf` of a union and 1 extra property: each variant gets the extra properties",
+      "location": "#/components/schemas/Styled"
+    },
+    {
+      "code": "I-ALLOF-DISTRIBUTED",
+      "severity": "info",
+      "message": "`allOf` of a union and 1 extra property: each variant gets the extra properties",
+      "location": "#/components/schemas/WithSiblings"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "allof-union-distribute",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Inline": {
+        "name": {
+          "original": "Inline",
+          "words": [
+            "inline"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Inline",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "InlineText"
+            }
+          },
+          {
+            "tag_value": "break",
+            "name": {
+              "original": "break",
+              "words": [
+                "break"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Styled": {
+        "name": {
+          "original": "Styled",
+          "words": [
+            "styled"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Styled",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "StyledText"
+            }
+          },
+          {
+            "tag_value": "break",
+            "name": {
+              "original": "break",
+              "words": [
+                "break"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "StyledBreak"
+            }
+          }
+        ],
+        "open": false
+      },
+      "WithSiblings": {
+        "name": {
+          "original": "WithSiblings",
+          "words": [
+            "with",
+            "siblings"
+          ]
+        },
+        "doc": {
+          "description": "Properties next to a oneOf behave like allOf [props, oneOf]."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/WithSiblings",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "WithSiblingsA"
+            }
+          },
+          {
+            "tag_value": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "WithSiblingsB"
+            }
+          }
+        ],
+        "open": false
+      },
+      "InlineText": {
+        "name": {
+          "original": "InlineText",
+          "words": [
+            "inline",
+            "text"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Inline/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Inline/oneOf/0/properties/content"
+          },
+          {
+            "wire_name": "lang",
+            "name": {
+              "original": "lang",
+              "words": [
+                "lang"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inline/oneOf/0/properties/lang"
+          }
+        ]
+      },
+      "StyledText": {
+        "name": {
+          "original": "StyledText",
+          "words": [
+            "styled",
+            "text"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Styled",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Inline/oneOf/0/properties/content"
+          },
+          {
+            "wire_name": "lang",
+            "name": {
+              "original": "lang",
+              "words": [
+                "lang"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inline/oneOf/0/properties/lang"
+          },
+          {
+            "wire_name": "bold",
+            "name": {
+              "original": "bold",
+              "words": [
+                "bold"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Styled/allOf/1/properties/bold"
+          }
+        ]
+      },
+      "StyledBreak": {
+        "name": {
+          "original": "StyledBreak",
+          "words": [
+            "styled",
+            "break"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Styled",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "bold",
+            "name": {
+              "original": "bold",
+              "words": [
+                "bold"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Styled/allOf/1/properties/bold"
+          }
+        ]
+      },
+      "WithSiblingsA": {
+        "name": {
+          "original": "WithSiblingsA",
+          "words": [
+            "with",
+            "siblings",
+            "a"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/WithSiblings",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/WithSiblings/properties/id"
+          }
+        ]
+      },
+      "WithSiblingsB": {
+        "name": {
+          "original": "WithSiblingsB",
+          "words": [
+            "with",
+            "siblings",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/WithSiblings",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "n",
+            "name": {
+              "original": "n",
+              "words": [
+                "n"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/WithSiblings/oneOf/1/properties/n"
+          },
+          {
+            "wire_name": "m",
+            "name": {
+              "original": "m",
+              "words": [
+                "m"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/WithSiblings/oneOf/1/properties/m"
+          },
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/WithSiblings/properties/id"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Inline",
+      "Styled",
+      "WithSiblings"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tagged_union_internal",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Inline",
+        "#/components/schemas/Styled",
+        "#/components/schemas/WithSiblings"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/WithSiblings/oneOf/1/properties/m",
+        "#/components/schemas/WithSiblings/oneOf/1/properties/n"
+      ]
+    }
+  ]
+}

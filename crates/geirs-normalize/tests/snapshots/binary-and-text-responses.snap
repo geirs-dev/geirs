@@ -1,0 +1,310 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-RESPONSE-CONTENT-RAW",
+      "severity": "warning",
+      "message": "`application/xml` responses are not decoded; the body is returned as raw bytes",
+      "location": "#/paths/~1notes/put/responses/200/content/application~1xml"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "binary-and-text-responses",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Problem": {
+        "name": {
+          "original": "Problem",
+          "words": [
+            "problem"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Problem",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "title",
+            "name": {
+              "original": "title",
+              "words": [
+                "title"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Problem/properties/title"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "export_csv",
+        "name": {
+          "original": "export_csv",
+          "words": [
+            "export",
+            "csv"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/export.csv",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/export.csv"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/csv",
+                "kind": {
+                  "kind": "text"
+                }
+              }
+            ],
+            "headers": [
+              {
+                "wire_name": "X-Rate-Limit",
+                "name": {
+                  "original": "X-Rate-Limit",
+                  "words": [
+                    "x",
+                    "rate",
+                    "limit"
+                  ]
+                },
+                "ty": {
+                  "kind": "primitive",
+                  "type": "integer",
+                  "bits": 32,
+                  "signed": true
+                },
+                "presence": "required",
+                "source": "#/paths/~1export.csv/get/responses/200/headers/X-Rate-Limit"
+              }
+            ],
+            "doc": {
+              "description": "CSV"
+            }
+          }
+        ],
+        "source": "#/paths/~1export.csv/get"
+      },
+      {
+        "id": "export_zip",
+        "name": {
+          "original": "export_zip",
+          "words": [
+            "export",
+            "zip"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/export.zip",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/export.zip"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/octet-stream",
+              "kind": {
+                "kind": "binary"
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/zip",
+                "kind": {
+                  "kind": "binary"
+                }
+              }
+            ],
+            "doc": {
+              "description": "archive"
+            }
+          },
+          {
+            "status": {
+              "kind": "range",
+              "first_digit": 4
+            },
+            "contents": [
+              {
+                "content_type": "application/problem+json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "client error"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "doc": {
+              "description": "anything else"
+            }
+          }
+        ],
+        "source": "#/paths/~1export.zip/post"
+      },
+      {
+        "id": "put_note",
+        "name": {
+          "original": "put_note",
+          "words": [
+            "put",
+            "note"
+          ]
+        },
+        "method": "put",
+        "path": {
+          "template": "/notes",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/notes"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "text/markdown",
+              "kind": {
+                "kind": "text"
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "stored"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/xml",
+                "kind": {
+                  "kind": "binary"
+                }
+              }
+            ],
+            "doc": {
+              "description": "XML with a schema is returned raw"
+            }
+          }
+        ],
+        "source": "#/paths/~1notes/put"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "binary_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1export.zip/post"
+      ]
+    },
+    {
+      "feature": "text_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1notes/put"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1export.zip/post"
+      ]
+    },
+    {
+      "feature": "binary_response",
+      "count": 2,
+      "sources": [
+        "#/paths/~1export.zip/post",
+        "#/paths/~1notes/put"
+      ]
+    },
+    {
+      "feature": "text_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1export.csv/get"
+      ]
+    },
+    {
+      "feature": "response_headers",
+      "count": 1,
+      "sources": [
+        "#/paths/~1export.csv/get"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{# geirs:template okhttp/block.kt.jinja v1 #}
+{#- View: head (KDoc and annotation lines), header (the declaration lines,
+    without the body's brace), body (finished, indented lines; "" is a
+    blank line; empty: no braces). The client's per-operation types use it. -#}
+{% for line in head %}
+{{ line }}
+{% endfor %}
+{% if body %}
+{% for line in header %}
+{% if loop.last %}
+{{ line }} {
+{% else %}
+{{ line }}
+{% endif %}
+{% endfor %}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+}
+{% else %}
+{% for line in header %}
+{{ line }}
+{% endfor %}
+{% endif %}

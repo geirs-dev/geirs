@@ -1,0 +1,58 @@
+{# geirs:template fetch/runtime/form.ts.jinja v1 #}
+{#- View: (none) -#}
+// Multipart and form-urlencoded bodies.
+
+import type { FileUpload } from "./files.js";
+
+/** The bytes, file name and content type of a file part. */
+function fileParts(file: FileUpload): {
+  data: Blob | Uint8Array;
+  fileName: string | undefined;
+  contentType: string | undefined;
+} {
+  if (file instanceof Blob || file instanceof Uint8Array) {
+    const name = "name" in file && typeof file.name === "string" ? file.name : undefined;
+    return { data: file, fileName: name, contentType: undefined };
+  }
+  return { data: file.data, fileName: file.fileName, contentType: file.contentType };
+}
+
+/** Appends a file part; the file's own content type wins over `contentType`. */
+export function formFile(
+  form: FormData,
+  name: string,
+  file: FileUpload,
+  contentType?: string,
+): void {
+  const parts = fileParts(file);
+  const own = parts.data instanceof Blob && parts.data.type !== "" ? parts.data.type : undefined;
+  const type = parts.contentType ?? own ?? contentType ?? "application/octet-stream";
+  const bytes = parts.data instanceof Blob ? parts.data : new Uint8Array(parts.data);
+  const blob = new Blob([bytes], { type });
+  if (parts.fileName === undefined) {
+    form.append(name, blob);
+  } else {
+    form.append(name, blob, parts.fileName);
+  }
+}
+
+/** Appends a text part. */
+export function formText(form: FormData, name: string, text: string): void {
+  form.append(name, text);
+}
+
+/** Appends a JSON part (`application/json` unless the part declares another type). */
+export function formJson(form: FormData, name: string, json: string, contentType?: string): void {
+  form.append(name, new Blob([json], { type: contentType ?? "application/json" }));
+}
+
+/** A form-urlencoded body from name/value pairs. */
+export function formBody(fields: readonly (readonly [string, string])[]): string {
+  return new URLSearchParams(fields.map(([k, v]) => [k, v])).toString();
+}
+
+/** A file's bytes as text (a file field of a form-urlencoded body). */
+export async function fileText(file: FileUpload): Promise<string> {
+  const { data } = fileParts(file);
+  return data instanceof Blob ? data.text() : new TextDecoder().decode(data);
+}

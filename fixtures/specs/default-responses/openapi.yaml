@@ -1,0 +1,42 @@
+# A `default` response with no 2xx documented succeeds with its payload;
+# beside a 2xx, `default` only types the errors.
+openapi: 3.1.0
+info: {title: default-responses, version: "1.0.0"}
+paths:
+  /count:
+    get:
+      operationId: get_count
+      responses:
+        default:
+          description: the count, or an error
+          content:
+            application/json:
+              schema: {type: integer, format: int32}
+  /widgets/{id}:
+    get:
+      operationId: get_widget
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        "200":
+          description: the widget
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Widget"}
+        default:
+          description: error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Failure"}
+components:
+  schemas:
+    Widget:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Failure:
+      type: object
+      required: [message]
+      properties:
+        message: {type: string}

@@ -1,0 +1,31 @@
+{# geirs:template pydantic2/models.py.jinja v3 min v2 #}
+{#- View of one module of `models/` (a unit of the split plan): pragmas (comment lines before the docstring), doc (docstring lines), imports (import
+    lines, grouped as written), alias_scope (imported names that aliases written as strings mention), items (each type's rendered code, in emission order),
+    rebuilds (class names that get `.model_rebuild()` at the end). -#}
+{% for p in pragmas %}
+{{ p }}
+{% endfor %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+
+from __future__ import annotations
+{% for i in imports %}
+{{ i }}
+{% endfor %}
+{% if alias_scope %}
+
+# Keeps these imports at run time: pydantic evaluates the aliases below that are strings.
+_ALIAS_SCOPE = ({{ alias_scope | join(", ") }}{% if alias_scope | length == 1 %},{% endif %})
+{% endif %}
+{% for item in items %}
+
+
+{{ item }}
+{% endfor %}
+{% if rebuilds %}
+
+{% for r in rebuilds %}
+{{ r }}.model_rebuild()
+{% endfor %}
+{% endif %}

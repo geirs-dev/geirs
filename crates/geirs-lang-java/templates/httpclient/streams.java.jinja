@@ -1,0 +1,400 @@
+{# geirs:template httpclient/streams.java.jinja v2 #}
+{#- View: package, class (the class to render: `SseEvent`, `EventStream` or
+    `JsonLines`), n: the class names of the client by their usual name.
+    One file per class. -#}
+package {{ package }};
+{% if class == "SseEvent" %}
+
+/**
+ * One Server-Sent Event, with its data decoded.
+ *
+ * @param <T> the type of the data
+ * @param event the event name; {@code "message"} when the stream gave none
+ * @param data the decoded data
+ * @param id the last event ID in effect when the event was dispatched, or {@code null} when none was set
+ * @param retry the reconnection time in milliseconds the event's own block set, or {@code null}
+ */
+public record {{ n.SseEvent }}<T>(String event, T data, String id, Long retry) {}
+{% elif class == "EventStream" %}
+
+/**
+ * The events of a {@code text/event-stream} response, read as the caller
+ * iterates: {@code for (SseEvent<T> e : stream)} or {@link #stream()}.
+ * The stream holds the connection open until it is read to its end, fails
+ * or is {@link #close() closed}: use try-with-resources. It can be iterated
+ * once. A failure while reading ({@link {{ n.ApiTransportException }}}) or
+ * decoding ({@link {{ n.ResponseDecodeException }}}) is thrown by the
+ * iterator and ends the stream.
+ *
+ * <p>The events are parsed as the WHATWG specification of Server-Sent
+ * Events says; an incomplete last event is dropped. The client does not
+ * reconnect: {@link #lastEventId()} and {@link #retry()} report what the
+ * server sent, and a caller that resumes passes {@code Last-Event-ID}
+ * with {@link {{ n.RequestOptions }}#header(String, String)} in a new call.
+ *
+ * @param <T> the type of the data of one event
+ */
+public final class {{ n.EventStream }}<T> implements AutoCloseable, Iterable<{{ n.SseEvent }}<T>> {
+    private final java.net.http.HttpResponse<java.io.InputStream> response;
+    private final java.io.BufferedReader reader;
+    private final String operation;
+    private final java.util.function.BiFunction<String, String, T> decode;
+    private final StringBuilder data = new StringBuilder();
+    private boolean hasData;
+    private String name = "";
+    private Long retry;
+    private String idBuffer;
+    private boolean idSeen;
+    private volatile String lastId;
+    private volatile Long streamRetry;
+    private boolean started;
+    private volatile boolean closed;
+
+    {{ n.EventStream }}(java.net.http.HttpResponse<java.io.InputStream> response, String operation, java.util.function.BiFunction<String, String, T> decode) {
+        this.response = response;
+        this.reader = new java.io.BufferedReader(new java.io.InputStreamReader(response.body(), java.nio.charset.StandardCharsets.UTF_8));
+        this.operation = operation;
+        this.decode = decode;
+    }
+
+    /**
+     * The status code of the response.
+     *
+     * @return the status code
+     */
+    public int statusCode() {
+        return this.response.statusCode();
+    }
+
+    /**
+     * The headers of the response (case-insensitive names), including the
+     * ones the API description declares.
+     *
+     * @return the response headers
+     */
+    public java.net.http.HttpHeaders headers() {
+        return this.response.headers();
+    }
+
+    /**
+     * The last event ID the server sent, as of the events read so far (an
+     * {@code id} counts when its block ends; an incomplete last block does not).
+     *
+     * @return the last event ID, or empty when none was set
+     */
+    public java.util.Optional<String> lastEventId() {
+        return java.util.Optional.ofNullable(this.lastId);
+    }
+
+    /**
+     * The latest reconnection time the server sent ({@code retry:}), in
+     * milliseconds.
+     *
+     * @return the reconnection time, or empty when none was sent
+     */
+    public java.util.OptionalLong retry() {
+        Long ms = this.streamRetry;
+        return ms == null ? java.util.OptionalLong.empty() : java.util.OptionalLong.of(ms);
+    }
+
+    /**
+     * The events, in order. Reading blocks until the next event arrives.
+     *
+     * @return the iterator of the events
+     * @throws IllegalStateException when the stream was already iterated
+     */
+    @Override
+    public java.util.Iterator<{{ n.SseEvent }}<T>> iterator() {
+        if (this.started) {
+            throw new IllegalStateException("an event stream can be iterated once");
+        }
+        this.started = true;
+        return new java.util.Iterator<>() {
+            private {{ n.SseEvent }}<T> next;
+
+            @Override
+            public boolean hasNext() {
+                if (this.next == null) {
+                    this.next = read();
+                }
+                return this.next != null;
+            }
+
+            @Override
+            public {{ n.SseEvent }}<T> next() {
+                if (!hasNext()) {
+                    throw new java.util.NoSuchElementException();
+                }
+                {{ n.SseEvent }}<T> event = this.next;
+                this.next = null;
+                return event;
+            }
+        };
+    }
+
+    /**
+     * The events as a {@code java.util.stream.Stream}; closing it closes this
+     * stream.
+     *
+     * @return a sequential stream of the events
+     * @throws IllegalStateException when the stream was already iterated
+     */
+    public java.util.stream.Stream<{{ n.SseEvent }}<T>> stream() {
+        return java.util.stream.StreamSupport.stream(
+                        java.util.Spliterators.spliteratorUnknownSize(
+                                iterator(), java.util.Spliterator.ORDERED | java.util.Spliterator.NONNULL),
+                        false)
+                .onClose(this::close);
+    }
+
+    /** Closes the connection. Safe to call again. */
+    @Override
+    public void close() {
+        this.closed = true;
+        try {
+            this.reader.close();
+        } catch (java.io.IOException e) {
+            // the connection is being dropped: nothing to recover
+            return;
+        }
+    }
+
+    /** The next event, or {@code null} at the end of the stream. */
+    private {{ n.SseEvent }}<T> read() {
+        if (this.closed) {
+            return null;
+        }
+        try {
+            String line = this.reader.readLine();
+            while (line != null) {
+                if (line.isEmpty()) {
+                    {{ n.SseEvent }}<T> event = dispatch();
+                    if (event != null) {
+                        return event;
+                    }
+                } else {
+                    field(line);
+                }
+                line = this.reader.readLine();
+            }
+        } catch (java.io.IOException e) {
+            if (this.closed) {
+                return null;
+            }
+            close();
+            throw new {{ n.ApiTransportException }}(this.operation, e);
+        } catch (RuntimeException e) {
+            close();
+            throw e;
+        }
+        close();
+        return null;
+    }
+
+    private void field(String line) {
+        if (line.charAt(0) == ':') {
+            return;
+        }
+        String field = line;
+        String value = "";
+        int colon = line.indexOf(':');
+        if (colon >= 0) {
+            field = line.substring(0, colon);
+            value = line.substring(colon + 1);
+            if (value.startsWith(" ")) {
+                value = value.substring(1);
+            }
+        }
+        switch (field) {
+            case "event":
+                this.name = value;
+                break;
+            case "data":
+                if (this.hasData) {
+                    this.data.append('\n');
+                }
+                this.data.append(value);
+                this.hasData = true;
+                break;
+            case "id":
+                if (value.indexOf('\0') < 0) {
+                    this.idBuffer = value.isEmpty() ? null : value;
+                    this.idSeen = true;
+                }
+                break;
+            case "retry":
+                if (!value.isEmpty() && value.chars().allMatch(c -> c >= '0' && c <= '9')) {
+                    try {
+                        this.retry = Long.parseLong(value);
+                        this.streamRetry = this.retry;
+                    } catch (NumberFormatException e) {
+                        // too large to be a time: ignored, like any invalid value
+                        this.retry = null;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** The event of the block that just ended, or {@code null} when it had no data. */
+    private {{ n.SseEvent }}<T> dispatch() {
+        if (this.idSeen) {
+            this.lastId = this.idBuffer;
+            this.idSeen = false;
+        }
+        String event = this.name.isEmpty() ? "message" : this.name;
+        Long ms = this.retry;
+        boolean dispatched = this.hasData;
+        String text = this.data.toString();
+        this.name = "";
+        this.retry = null;
+        this.data.setLength(0);
+        this.hasData = false;
+        if (!dispatched) {
+            return null;
+        }
+        return new {{ n.SseEvent }}<>(event, this.decode.apply(event, text), this.lastId, ms);
+    }
+}
+{% elif class == "JsonLines" %}
+
+/**
+ * The items of a newline-delimited JSON response ({@code application/x-ndjson},
+ * JSON Lines, single-line JSON text sequences), read as the caller iterates.
+ * Blank lines are skipped. The stream holds the connection open until it is
+ * read to its end, fails or is {@link #close() closed}: use
+ * try-with-resources. It can be iterated once. A failure while reading
+ * ({@link {{ n.ApiTransportException }}}) or decoding ({@link {{ n.ResponseDecodeException }}}) is
+ * thrown by the iterator and ends the stream.
+ *
+ * @param <T> the type of one item
+ */
+public final class {{ n.JsonLines }}<T> implements AutoCloseable, Iterable<T> {
+    private final java.net.http.HttpResponse<java.io.InputStream> response;
+    private final java.io.BufferedReader reader;
+    private final String operation;
+    private final java.util.function.Function<String, T> decode;
+    private T current;
+    private boolean started;
+    private volatile boolean closed;
+
+    {{ n.JsonLines }}(java.net.http.HttpResponse<java.io.InputStream> response, String operation, java.util.function.Function<String, T> decode) {
+        this.response = response;
+        this.reader = new java.io.BufferedReader(new java.io.InputStreamReader(response.body(), java.nio.charset.StandardCharsets.UTF_8));
+        this.operation = operation;
+        this.decode = decode;
+    }
+
+    /**
+     * The status code of the response.
+     *
+     * @return the status code
+     */
+    public int statusCode() {
+        return this.response.statusCode();
+    }
+
+    /**
+     * The headers of the response (case-insensitive names), including the
+     * ones the API description declares.
+     *
+     * @return the response headers
+     */
+    public java.net.http.HttpHeaders headers() {
+        return this.response.headers();
+    }
+
+    /**
+     * The items, in order. Reading blocks until the next item arrives.
+     *
+     * @return the iterator of the items
+     * @throws IllegalStateException when the stream was already iterated
+     */
+    @Override
+    public java.util.Iterator<T> iterator() {
+        if (this.started) {
+            throw new IllegalStateException("a JSON lines stream can be iterated once");
+        }
+        this.started = true;
+        return new java.util.Iterator<>() {
+            private boolean ready;
+
+            @Override
+            public boolean hasNext() {
+                if (!this.ready) {
+                    this.ready = fetch();
+                }
+                return this.ready;
+            }
+
+            @Override
+            public T next() {
+                if (!hasNext()) {
+                    throw new java.util.NoSuchElementException();
+                }
+                this.ready = false;
+                T item = current;
+                current = null;
+                return item;
+            }
+        };
+    }
+
+    /**
+     * The items as a {@code java.util.stream.Stream}; closing it closes this
+     * stream.
+     *
+     * @return a sequential stream of the items
+     * @throws IllegalStateException when the stream was already iterated
+     */
+    public java.util.stream.Stream<T> stream() {
+        return java.util.stream.StreamSupport.stream(
+                        java.util.Spliterators.spliteratorUnknownSize(iterator(), java.util.Spliterator.ORDERED),
+                        false)
+                .onClose(this::close);
+    }
+
+    /** Closes the connection. Safe to call again. */
+    @Override
+    public void close() {
+        this.closed = true;
+        try {
+            this.reader.close();
+        } catch (java.io.IOException e) {
+            // the connection is being dropped: nothing to recover
+            return;
+        }
+    }
+
+    /** Reads the next item into {@code current}; {@code false} at the end of the stream. */
+    private boolean fetch() {
+        if (this.closed) {
+            return false;
+        }
+        try {
+            String line = this.reader.readLine();
+            while (line != null) {
+                String record = !line.isEmpty() && line.charAt(0) == 0x1e ? line.substring(1) : line;
+                if (!record.isBlank()) {
+                    this.current = this.decode.apply(record);
+                    return true;
+                }
+                line = this.reader.readLine();
+            }
+        } catch (java.io.IOException e) {
+            if (this.closed) {
+                return false;
+            }
+            close();
+            throw new {{ n.ApiTransportException }}(this.operation, e);
+        } catch (RuntimeException e) {
+            close();
+            throw e;
+        }
+        close();
+        return false;
+    }
+}
+{% endif %}

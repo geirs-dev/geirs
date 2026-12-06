@@ -1,0 +1,156 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SPEC-IGNORED",
+      "severity": "warning",
+      "message": "`webhooks` describe calls the server makes; ignored by client generation",
+      "location": "#/webhooks"
+    },
+    {
+      "code": "W-SCHEMA-UNKNOWN-KEYWORD",
+      "severity": "warning",
+      "message": "unknown schema keyword `sortOrder`; ignored",
+      "location": "#/components/schemas/Thing/properties/name/sortOrder"
+    },
+    {
+      "code": "W-SPEC-UNKNOWN-FIELD",
+      "severity": "warning",
+      "message": "unknown field `frobnicate` in an operation; ignored",
+      "location": "#/paths/~1things/get/frobnicate"
+    },
+    {
+      "code": "W-SPEC-IGNORED",
+      "severity": "warning",
+      "message": "`callbacks` has no effect on generated clients and is ignored",
+      "location": "#/paths/~1things/get/callbacks"
+    },
+    {
+      "code": "W-SPEC-IGNORED",
+      "severity": "warning",
+      "message": "`links` has no effect on generated clients and is ignored",
+      "location": "#/paths/~1things/get/responses/200/links"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "unknown-fields",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Thing": {
+        "name": {
+          "original": "Thing",
+          "words": [
+            "thing"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Thing",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "constraints": {
+          "max_properties": 10
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "constraints": {
+              "min_length": 1,
+              "pattern": "^[a-z]+$"
+            },
+            "source": "#/components/schemas/Thing/properties/name"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "list_things",
+        "name": {
+          "original": "list_things",
+          "words": [
+            "list",
+            "things"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/things",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/things"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Thing"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1things/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1things/get"
+      ]
+    },
+    {
+      "feature": "constraints",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Thing",
+        "#/components/schemas/Thing/properties/name"
+      ]
+    }
+  ]
+}

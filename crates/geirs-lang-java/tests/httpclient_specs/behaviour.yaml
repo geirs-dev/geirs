@@ -1,0 +1,139 @@
+# The operations the `httpclient` behavior tests call
+# (`tests/httpclient_java/Behaviour.java`, against an in-process JDK server):
+# a bearer-protected echo of the request headers with a documented error,
+# an unprotected slow operation, a slow large download, and one that allows
+# anonymous calls.
+openapi: 3.1.0
+info: {title: behaviour, version: "1.0.0"}
+security:
+  - bearer: []
+paths:
+  /echo:
+    get:
+      operationId: echo
+      parameters:
+        - {name: X-Op, in: header, schema: {type: string}}
+        - {name: c, in: cookie, schema: {type: string}}
+        - {name: mode, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: the request headers
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Echo"}
+        "404":
+          description: a documented error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /slow:
+    get:
+      operationId: slow
+      security: []
+      parameters:
+        - {name: ms, in: query, required: true, schema: {type: integer}}
+      responses:
+        "204": {description: done}
+  /stream:
+    get:
+      operationId: stream
+      security: []
+      parameters:
+        - {name: ms, in: query, required: true, schema: {type: integer}}
+      responses:
+        "200":
+          description: a large body, after a pause
+          content:
+            application/octet-stream:
+              schema: {type: string, format: binary}
+  /events:
+    get:
+      operationId: events
+      security: []
+      responses:
+        "200":
+          description: an endless event stream
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /lines:
+    get:
+      operationId: lines
+      security: []
+      responses:
+        "200":
+          description: JSON lines
+          content:
+            application/x-ndjson:
+              schema: {type: array, items: {type: integer, format: int32}}
+  /open:
+    get:
+      operationId: open
+      security:
+        - {}
+        - bearer: []
+      responses:
+        "200":
+          description: the request headers
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Echo"}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+  schemas:
+    Echo:
+      type: object
+      required: [headers]
+      properties:
+        headers:
+          type: object
+          additionalProperties: {type: string}
+    Problem:
+      type: object
+      properties:
+        title: {type: string}
+    Outer:
+      anyOf:
+        - $ref: "#/components/schemas/Pair"
+        - $ref: "#/components/schemas/Inner"
+    Inner:
+      anyOf:
+        - $ref: "#/components/schemas/Short"
+        - $ref: "#/components/schemas/Long"
+    Pair:
+      type: object
+      required: [t, x]
+      properties:
+        t: {type: integer}
+        x: {type: integer}
+    Short:
+      type: object
+      required: [t]
+      properties:
+        t: {type: integer}
+    Long:
+      type: object
+      required: [t, z]
+      properties:
+        t: {type: integer}
+        z: {type: integer}
+        x: {type: integer}
+        y: {type: integer}
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/SmallTree"
+        - $ref: "#/components/schemas/BigTree"
+    SmallTree:
+      type: object
+      required: [v]
+      properties:
+        v: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    BigTree:
+      type: object
+      required: [v, w]
+      properties:
+        v: {type: integer}
+        w: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}

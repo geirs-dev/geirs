@@ -1,0 +1,34 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-STREAM-INVALID",
+      "severity": "error",
+      "message": "every member of a union of events needs an `event` property with a single `const` (or one-value `enum`) value",
+      "location": "#/paths/~1unnamed/get/responses/200/content/text~1event-stream",
+      "hint": "name each event, e.g. `event: {const: message}`"
+    },
+    {
+      "code": "E-STREAM-INVALID",
+      "severity": "error",
+      "message": "the event `a` is declared more than once",
+      "location": "#/paths/~1duplicate/get/responses/200/content/text~1event-stream"
+    },
+    {
+      "code": "E-STREAM-INVALID",
+      "severity": "error",
+      "message": "an event `data` with `contentMediaType: image/png` must be a string schema",
+      "location": "#/paths/~1binary-data/get/responses/200/content/text~1event-stream"
+    },
+    {
+      "code": "E-STREAM-INVALID",
+      "severity": "error",
+      "message": "a streaming success response must be the operation's only 2xx response",
+      "location": "#/paths/~1two-successes/get"
+    }
+  ],
+  "ir": null
+}

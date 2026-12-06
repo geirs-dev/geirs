@@ -1,0 +1,17 @@
+{# geirs:template okhttp/operation.kt.jinja v1 #}
+{#- View: doc (KDoc lines, indented), attrs (annotation lines, indented),
+    signature (the declaration lines, the last one ending in `{`), body
+    (statement lines, indented). One per generated method. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for line in attrs %}
+{{ line }}
+{% endfor %}
+{% for line in signature %}
+{{ line }}
+{% endfor %}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+    }

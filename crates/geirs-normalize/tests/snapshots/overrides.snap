@@ -1,0 +1,364 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-IGNORE-APPLIED",
+      "severity": "info",
+      "message": "property `legacy` is ignored (`x-geirs-ignore`)",
+      "location": "#/components/schemas/BlockObject/properties/legacy"
+    },
+    {
+      "code": "I-IGNORE-APPLIED",
+      "severity": "info",
+      "message": "component schema `Hidden` is ignored (`x-geirs-ignore`)",
+      "location": "#/components/schemas/Hidden"
+    },
+    {
+      "code": "I-IGNORE-APPLIED",
+      "severity": "info",
+      "message": "operation `GET /internal` is ignored (`x-geirs-ignore`)",
+      "location": "#/paths/~1internal/get"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "overrides",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "BlockObject": {
+        "name": {
+          "original": "Block",
+          "words": [
+            "block"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/BlockObject",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "r#type",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/BlockObject/properties/r#type"
+          },
+          {
+            "wire_name": "state",
+            "name": {
+              "original": "power_state",
+              "words": [
+                "power",
+                "state"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "BlockObjectState"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/BlockObject/properties/state"
+          },
+          {
+            "wire_name": "shape",
+            "name": {
+              "original": "shape",
+              "words": [
+                "shape"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "BlockObjectShape"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/BlockObject/properties/shape"
+          }
+        ]
+      },
+      "DebugInfo": {
+        "name": {
+          "original": "Diagnostics",
+          "words": [
+            "diagnostics"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DebugInfo",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "trace",
+            "name": {
+              "original": "trace",
+              "words": [
+                "trace"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/DebugInfo/properties/trace"
+          }
+        ]
+      },
+      "BlockObjectState": {
+        "name": {
+          "original": "BlockObjectState",
+          "words": [
+            "block",
+            "object",
+            "state"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/BlockObject/properties/state",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "on",
+            "name": {
+              "original": "on",
+              "words": [
+                "on"
+              ]
+            }
+          },
+          {
+            "value": "off",
+            "name": {
+              "original": "disabled",
+              "words": [
+                "disabled"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "BlockObjectShape": {
+        "name": {
+          "original": "BlockObjectShape",
+          "words": [
+            "block",
+            "object",
+            "shape"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/BlockObject/properties/shape",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "t"
+        },
+        "variants": [
+          {
+            "tag_value": "circle",
+            "name": {
+              "original": "Round",
+              "words": [
+                "round"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          },
+          {
+            "tag_value": "square",
+            "name": {
+              "original": "Box",
+              "words": [
+                "box"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": false
+      }
+    },
+    "operations": [
+      {
+        "id": "list_documents_handler",
+        "name": {
+          "original": "list_documents",
+          "words": [
+            "list",
+            "documents"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/docs",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/docs"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "q",
+            "name": {
+              "original": "query",
+              "words": [
+                "query"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1docs/get/parameters/0"
+          },
+          {
+            "wire_name": "page_size",
+            "name": {
+              "original": "limit",
+              "words": [
+                "limit"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "source": "#/paths/~1docs/get/parameters/1"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "BlockObject"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1docs/get"
+      }
+    ],
+    "unreached_components": [
+      "DebugInfo"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1docs/get"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 2,
+      "sources": [
+        "#/paths/~1docs/get/parameters/0",
+        "#/paths/~1docs/get/parameters/1"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/BlockObject/properties/state"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/BlockObject/properties/shape"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 1,
+      "sources": [
+        "#/paths/~1docs/get"
+      ]
+    }
+  ]
+}

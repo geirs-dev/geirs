@@ -1,0 +1,236 @@
+{# geirs:template fetch/runtime/params.ts.jinja v1 #}
+{#- View: (none) -#}
+// Parameter serialization per OpenAPI `style` and `explode`. Values arrive
+// as text (scalars), lists of text (arrays) or text pairs (objects).
+
+/** A query, path or cookie style. */
+export type Style =
+  | "simple"
+  | "label"
+  | "matrix"
+  | "form"
+  | "spaceDelimited"
+  | "pipeDelimited"
+  | "deepObject";
+
+const RESERVED = /[:/?#[\]@!$&'()*+,;=]/;
+
+/** Percent-encodes everything but unreserved characters. */
+function encode(text: string): string {
+  return encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+}
+
+/** Like `encode`, but reserved characters and `%XX` escapes stay (`allowReserved`). */
+function encodeReserved(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charAt(i);
+    const escape = c === "%" && /^[0-9A-Fa-f]{2}$/.test(text.slice(i + 1, i + 3));
+    out += RESERVED.test(c) || escape ? c : encode(c);
+  }
+  return out;
+}
+
+function value(text: string, reserved: boolean): string {
+  return reserved ? encodeReserved(text) : encode(text);
+}
+
+function delimiter(style: Style): string {
+  switch (style) {
+    case "spaceDelimited":
+      return "%20";
+    case "pipeDelimited":
+      return "%7C";
+    default:
+      return ",";
+  }
+}
+
+function flatten(pairs: readonly (readonly [string, string])[]): string[] {
+  return pairs.flatMap(([k, v]) => [k, v]);
+}
+
+/** A path parameter holding a scalar. */
+export function pathScalar(style: Style, name: string, text: string): string {
+  switch (style) {
+    case "label":
+      return `.${encode(text)}`;
+    case "matrix":
+      return text === "" ? `;${encode(name)}` : `;${encode(name)}=${encode(text)}`;
+    default:
+      return encode(text);
+  }
+}
+
+/** A path parameter holding an array. */
+export function pathArray(
+  style: Style,
+  name: string,
+  items: readonly string[],
+  explode: boolean,
+): string {
+  const joined = (sep: string): string => items.map(encode).join(sep);
+  switch (style) {
+    case "label":
+      return `.${joined(explode ? "." : ",")}`;
+    case "matrix":
+      return explode
+        ? items.map((i) => `;${encode(name)}=${encode(i)}`).join("")
+        : `;${encode(name)}=${joined(",")}`;
+    default:
+      return joined(",");
+  }
+}
+
+/** A path parameter holding an object. */
+export function pathObject(
+  style: Style,
+  name: string,
+  pairs: readonly (readonly [string, string])[],
+  explode: boolean,
+): string {
+  const assigned = (sep: string): string =>
+    pairs.map(([k, v]) => `${encode(k)}=${encode(v)}`).join(sep);
+  const flat = flatten(pairs).map(encode).join(",");
+  switch (style) {
+    case "label":
+      return explode ? `.${assigned(".")}` : `.${flat}`;
+    case "matrix":
+      return explode ? `;${assigned(";")}` : `;${encode(name)}=${flat}`;
+    default:
+      return explode ? assigned(",") : flat;
+  }
+}
+
+/** A query parameter holding a scalar. */
+export function queryScalar(query: string[], name: string, text: string, reserved: boolean): void {
+  query.push(`${encode(name)}=${value(text, reserved)}`);
+}
+
+/** A query parameter holding an array. */
+export function queryArray(
+  query: string[],
+  name: string,
+  items: readonly string[],
+  style: Style,
+  explode: boolean,
+  reserved: boolean,
+): void {
+  if (items.length === 0) {
+    return;
+  }
+  if (explode && style === "form") {
+    for (const item of items) {
+      queryScalar(query, name, item, reserved);
+    }
+    return;
+  }
+  const joined = items.map((i) => value(i, reserved)).join(delimiter(style));
+  query.push(`${encode(name)}=${joined}`);
+}
+
+/** A query parameter holding an object. */
+export function queryObject(
+  query: string[],
+  name: string,
+  pairs: readonly (readonly [string, string])[],
+  style: Style,
+  explode: boolean,
+  reserved: boolean,
+): void {
+  if (pairs.length === 0) {
+    return;
+  }
+  if (style === "deepObject") {
+    for (const [k, v] of pairs) {
+      queryScalar(query, `${name}[${k}]`, v, reserved);
+    }
+    return;
+  }
+  if (explode) {
+    for (const [k, v] of pairs) {
+      queryScalar(query, k, v, reserved);
+    }
+    return;
+  }
+  const joined = flatten(pairs)
+    .map((i) => value(i, reserved))
+    .join(delimiter(style));
+  query.push(`${encode(name)}=${joined}`);
+}
+
+/** A header parameter holding an array (`simple` style). */
+export function headerArray(items: readonly string[]): string {
+  return items.join(",");
+}
+
+/** A header parameter holding an object (`simple` style). */
+export function headerObject(
+  pairs: readonly (readonly [string, string])[],
+  explode: boolean,
+): string {
+  return explode ? pairs.map(([k, v]) => `${k}=${v}`).join(",") : flatten(pairs).join(",");
+}
+
+/** A cookie parameter holding an array (`form` style). */
+export function cookieArray(
+  cookies: [string, string][],
+  name: string,
+  items: readonly string[],
+  explode: boolean,
+): void {
+  if (explode) {
+    for (const item of items) {
+      cookies.push([name, item]);
+    }
+  } else if (items.length > 0) {
+    cookies.push([name, items.join(",")]);
+  }
+}
+
+/** A cookie parameter holding an object (`form` style). */
+export function cookieObject(
+  cookies: [string, string][],
+  name: string,
+  pairs: readonly (readonly [string, string])[],
+  explode: boolean,
+): void {
+  if (explode) {
+    for (const [k, v] of pairs) {
+      cookies.push([k, v]);
+    }
+  } else if (pairs.length > 0) {
+    cookies.push([name, flatten(pairs).join(",")]);
+  }
+}
+
+/**
+ * The members of a JSON object (as JSON text) as text pairs: strings as
+ * they are, other values as JSON text; `null` members are left out.
+ */
+export function jsonPairs(json: string): [string, string][] {
+  const value: unknown = JSON.parse(json);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return [];
+  }
+  const out: [string, string][] = [];
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (v === null || v === undefined) {
+      continue;
+    }
+    out.push([k, typeof v === "string" ? v : JSON.stringify(v)]);
+  }
+  return out;
+}
+
+/** The items of an array (as JSON text) as text: strings as they are, other values as JSON text. */
+export function jsonItems(json: string): string[] {
+  const value: unknown = JSON.parse(json);
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value.map((v: unknown) => (typeof v === "string" ? v : JSON.stringify(v)));
+}

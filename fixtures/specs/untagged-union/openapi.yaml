@@ -1,0 +1,32 @@
+# No tag can be inferred: untagged unions (W-UNION-UNTAGGED), and a type
+# array with several types (W-SCHEMA-MULTI-TYPE).
+openapi: 3.1.0
+info: {title: untagged-union, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    StringOrNumber:
+      oneOf:
+        - type: string
+        - type: number
+    Shape:
+      anyOf:
+        - $ref: "#/components/schemas/Circle"
+        - $ref: "#/components/schemas/Square"
+        - type: array
+          items: {type: integer}
+        - type: object
+          properties:
+            free: {type: boolean}
+    Circle:
+      type: object
+      required: [radius]
+      properties:
+        radius: {type: number}
+    Square:
+      type: object
+      required: [side]
+      properties:
+        side: {type: number}
+    Loose:
+      type: [string, integer, "null"]

@@ -1,0 +1,7 @@
+{#- View: library (its name), dir (its directory under `src/`), modules (the `./<operation>.js` specifier of every helper module, in order). -#}
+// The {{ library }} helpers of every operation. Side-effect free: import one
+// from `<package>/{{ dir }}/<name>` to keep a bundle small.
+export type { QueryError } from "../runtime/query.js";
+{% for m in modules %}
+export * from "{{ m }}";
+{% endfor %}

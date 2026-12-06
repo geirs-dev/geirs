@@ -1,0 +1,33 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-SPEC-INVALID",
+      "severity": "error",
+      "message": "unknown type `strin`",
+      "location": "#/components/schemas/A/properties/id/type"
+    },
+    {
+      "code": "E-SPEC-INVALID",
+      "severity": "error",
+      "message": "`required` must be an array of strings",
+      "location": "#/components/schemas/A/required"
+    },
+    {
+      "code": "E-SPEC-INVALID",
+      "severity": "error",
+      "message": "`tags` must be an array of strings",
+      "location": "#/paths/~1a/get/tags"
+    },
+    {
+      "code": "I-OPERATION-ID-SYNTHESIZED",
+      "severity": "info",
+      "message": "operation has no `operationId`; using `get_a`",
+      "location": "#/paths/~1a/get"
+    }
+  ],
+  "ir": null
+}

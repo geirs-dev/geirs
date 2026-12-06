@@ -1,0 +1,387 @@
+{# geirs:template okhttp/client.kt.jinja v3 min v3 #}
+{#- View: vis (`public ` or `internal `), ivis (`public ` or "": members of
+    an interface), package (Kotlin code), file_annotations (`@file:` lines),
+    imports (sorted), client_doc (KDoc lines of the Client class),
+    credentials (declare Credentials), bearer / basic / api_key: {doc (KDoc
+    lines)} or none, schemes: [{id, kind (`bearer`, `basic`, `apiKey`), place
+    (`HEADER`, `QUERY`, `COOKIE`), name}] (id and name are Kotlin string
+    literals; empty: no authentication code), multipart, form (helpers for
+    those bodies), operations (rendered methods), types (rendered
+    declarations), n: the type names of the client by their usual name
+    (`n.Client`, `n.ApiException`, ...; a name a model already declares has a
+    number). -#}
+{% for line in file_annotations %}
+{{ line }}
+{% endfor %}
+{% if file_annotations %}
+
+{% endif %}
+package {{ package }}
+
+{% for import in imports %}
+import {{ import }}
+{% endfor %}
+
+/**
+ * Settings of one call: pass it as the last argument of an operation method.
+ *
+ * - [headers] replace the header of the same name (in any case) that the
+ *   client's default headers, the operation's parameters, its credentials, its
+ *   cookies or its content type would send, `Authorization`, `Cookie` and
+ *   `Content-Type` included. When two names differ only in case, the one that
+ *   sorts last wins.
+ * - [timeout] replaces the client's timeout for this call (`null` keeps it):
+ *   it is the OkHttp call timeout, the deadline of the whole call (connecting,
+ *   writing the request, the server's answer, reading the body). Zero, a
+ *   negative duration or [kotlin.time.Duration.INFINITE] turn it off for this
+ *   call; the `OkHttpClient`'s connect, read and write timeouts still apply.
+ *   Canceling the calling coroutine cancels the call too.
+ */
+{{ vis }}data class {{ n.RequestOptions }}(
+    /** Headers sent with the call, by name. */
+    {{ vis }}val headers: Map<String, String> = emptyMap(),
+    /** The timeout of the call, or `null` for the client's. */
+    {{ vis }}val timeout: kotlin.time.Duration? = null,
+)
+{% if credentials %}
+
+/** The credentials of the security schemes the operations use. */
+{{ vis }}class {{ n.Credentials }}(
+{% if bearer %}
+    /**
+     * The token sent as `Authorization: Bearer <token>` by the operations that
+     * use these security schemes (OAuth 2.0 and OpenID Connect access tokens
+     * are obtained by the caller):
+     *
+{% for line in bearer.doc %}
+     * {{ line }}
+{% endfor %}
+     */
+    {{ vis }}val bearerToken: String? = null,
+{% endif %}
+{% if basic %}
+    /**
+     * The user and password sent with HTTP basic authentication (UTF-8) by the
+     * operations that use these security schemes:
+     *
+{% for line in basic.doc %}
+     * {{ line }}
+{% endfor %}
+     */
+    {{ vis }}val basicAuth: BasicAuth? = null,
+{% endif %}
+{% if api_key %}
+    /**
+     * The keys of the API key security schemes, by the scheme's name in the API
+     * description. The scheme says where the key is sent:
+     *
+{% for line in api_key.doc %}
+     * {{ line }}
+{% endfor %}
+     */
+    {{ vis }}val apiKeys: Map<String, String> = emptyMap(),
+{% endif %}
+){% if basic %} {
+    /** A user and a password for HTTP basic authentication. */
+    {{ vis }}class BasicAuth({{ vis }}val user: String, {{ vis }}val password: String) {
+        override fun toString(): String = "BasicAuth(user=$user)"
+    }
+}
+{% endif %}
+
+{% endif %}
+
+/**
+ * The server answered with a status that is not a documented success: the base
+ * of [{{ n.ApiException }}], [{{ n.UnexpectedStatusException }}] and
+ * [{{ n.DecodeException }}].
+ */
+{{ vis }}abstract class {{ n.ResponseException }}(
+    /** The HTTP status code. */
+    {{ vis }}val statusCode: Int,
+    /** The response headers. */
+    {{ vis }}val headers: okhttp3.Headers,
+    /** The response body, as received. */
+    {{ vis }}val body: ByteArray,
+    message: String,
+    cause: Throwable? = null,
+) : Exception(message, cause) {
+    /** The response body as UTF-8 text. */
+    {{ vis }}val bodyText: String
+        get() = body.decodeToString()
+}
+
+/**
+ * The server answered with a status the operation documents as an error.
+ *
+ * [parsed] is the body decoded as documented for that status: a model value for
+ * a JSON body, a `String` for a text body; `null` when the status documents no
+ * body or the body did not decode. [body] is always the raw body.
+ */
+{{ vis }}class {{ n.ApiException }}(
+    statusCode: Int,
+    headers: okhttp3.Headers,
+    body: ByteArray,
+    /** The body decoded as documented for this status. */
+    {{ vis }}val parsed: Any? = null,
+) : {{ n.ResponseException }}(statusCode, headers, body, "the server answered with status $statusCode")
+
+/**
+ * The server answered with a status the operation does not document (a success
+ * status other than the documented ones counts too).
+ */
+{{ vis }}class {{ n.UnexpectedStatusException }}(
+    statusCode: Int,
+    headers: okhttp3.Headers,
+    body: ByteArray,
+) : {{ n.ResponseException }}(statusCode, headers, body, "the server answered with the undocumented status $statusCode")
+
+/** The body of a success response does not decode as documented; [cause] is the decoder's error. */
+{{ vis }}class {{ n.DecodeException }}(
+    statusCode: Int,
+    headers: okhttp3.Headers,
+    body: ByteArray,
+    cause: Throwable,
+) : {{ n.ResponseException }}(statusCode, headers, body, "decode the response body (status $statusCode): ${cause.message}", cause)
+{% if schemes %}
+
+/**
+ * None of the security requirements of an operation can be met with the
+ * client's credentials. Nothing was sent.
+ */
+{{ vis }}class {{ n.MissingCredentialsException }}(
+    /** The operation id. */
+    {{ vis }}val operation: String,
+    /**
+     * The security requirements: the security schemes of each one apply
+     * together; one of them is enough.
+     */
+    {{ vis }}val alternatives: List<List<String>>,
+) : Exception(
+    "$operation: missing credentials: set those of " +
+        alternatives.joinToString(" or ") { it.joinToString(" and ") },
+)
+{% endif %}
+
+{% for line in client_doc %}
+{{ line }}
+{% endfor %}
+{{ vis }}class {{ n.Client }}(
+    baseUrl: String,
+    /**
+     * Sends the requests. Share one `OkHttpClient` between clients: it holds
+     * the connection pool and the threads. Configure proxies, caches,
+     * interceptors, TLS client certificates (mutual TLS) and its own timeouts
+     * on it.
+     */
+    {{ vis }}val httpClient: okhttp3.OkHttpClient = okhttp3.OkHttpClient(),
+    defaultHeaders: Map<String, String> = emptyMap(),
+    timeout: kotlin.time.Duration? = null,
+    cookies: Map<String, String> = emptyMap(),
+{% if credentials %}
+    credentials: {{ n.Credentials }} = {{ n.Credentials }}(),
+{% endif %}
+) {
+    /** The base URL of the API, without a trailing `/`. */
+    {{ vis }}val baseUrl: String = baseUrl.trimEnd('/')
+    private val _headers: List<Pair<String, String>> = defaultHeaders.entries.sortedBy { it.key }.map { it.key to it.value }
+    private val _timeout: kotlin.time.Duration? = timeout
+    private val _cookies: List<String> = cookies.entries.sortedBy { it.key }.map { it.key + "=" + it.value }
+{% if credentials %}
+    private val _credentials: {{ n.Credentials }} = credentials
+{% endif %}
+
+    init {
+        require(this.baseUrl.toHttpUrlOrNull() != null) { "not an http or https URL: $baseUrl" }
+    }
+
+    /**
+     * Builds the request, applies the call's options and sends it. Headers come
+     * from the client's defaults, then the operation (which replaces them), then
+     * the call's options (which replace both).
+     */
+{% if stream %}
+    private fun _call(builder: {{ n.GeirsWire }}.Builder, options: {{ n.RequestOptions }}): okhttp3.Call {
+{% else %}
+    private suspend fun _send(builder: {{ n.GeirsWire }}.Builder, options: {{ n.RequestOptions }}): {{ n.GeirsWire }}.Raw {
+{% endif %}
+        val target = StringBuilder(baseUrl).append(builder.path)
+        if (builder.query.isNotEmpty()) {
+            target.append('?').append(builder.query.joinToString("&"))
+        }
+        val url = target.toString().toHttpUrlOrNull() ?: throw IllegalArgumentException("not a valid URL: $target")
+        val headers = {{ n.GeirsWire }}.Fields()
+        for ((name, value) in _headers) {
+            headers.set(name, value)
+        }
+        for ((name, value) in builder.headers.list) {
+            headers.set(name, value)
+        }
+        val content = builder.finishBody()
+        if (content != null) {
+            headers.set("Content-Type", content.second)
+        }
+        val cookies = _cookies + builder.cookies
+        if (cookies.isNotEmpty()) {
+            headers.set("Cookie", cookies.joinToString("; "))
+        }
+        for ((name, value) in options.headers.entries.sortedBy { it.key }) {
+            headers.set(name, value)
+        }
+        // The body carries the final Content-Type: OkHttp writes the body's own
+        // media type over the header.
+        val body = content?.first?.toRequestBody(headers.get("Content-Type")?.toMediaTypeOrNull())
+            ?: if (builder.method in {{ n.GeirsWire }}.BODY_METHODS) ByteArray(0).toRequestBody(null) else null
+        val request = okhttp3.Request.Builder().url(url)
+        for ((name, value) in headers.list) {
+            request.addHeader(name, value)
+        }
+        request.method(builder.method, body)
+        val call = httpClient.newCall(request.build())
+        val timeout = options.timeout ?: _timeout
+        if (timeout != null) {
+            if (timeout.isPositive() && timeout.isFinite()) {
+                call.timeout().timeout(timeout.inWholeNanoseconds, java.util.concurrent.TimeUnit.NANOSECONDS)
+            } else {
+                call.timeout().timeout(0, java.util.concurrent.TimeUnit.NANOSECONDS)
+            }
+        }
+{% if stream %}
+        return call
+    }
+
+    /** Sends the request and reads the whole response. */
+    private suspend fun _send(builder: {{ n.GeirsWire }}.Builder, options: {{ n.RequestOptions }}): {{ n.GeirsWire }}.Raw =
+        {{ n.GeirsWire }}.await(_call(builder, options), null)
+
+    /**
+     * Sends the request of a streaming operation: the response whose status
+     * `streamed` accepts is not read, it is kept open for the stream; any other
+     * is read whole.
+     */
+    private suspend fun _open(
+        builder: {{ n.GeirsWire }}.Builder,
+        options: {{ n.RequestOptions }},
+        streamed: (Int) -> Boolean,
+    ): {{ n.GeirsWire }}.Raw = {{ n.GeirsWire }}.await(_call(builder, options), streamed)
+{% else %}
+        return {{ n.GeirsWire }}.await(call)
+    }
+{% endif %}
+{% if schemes %}
+
+    /**
+     * Applies the first alternative whose schemes all have credentials. Without
+     * one, the call goes on anonymously when the operation allows it, and fails
+     * with [{{ n.MissingCredentialsException }}] otherwise.
+     */
+    private fun _authorize(
+        builder: {{ n.GeirsWire }}.Builder,
+        operation: String,
+        anonymous: Boolean,
+        alternatives: List<List<String>>,
+    ) {
+        for (alternative in alternatives) {
+            val resolved = alternative.mapNotNull { _credential(it) }
+            if (resolved.size != alternative.size) {
+                continue
+            }
+            for (credential in resolved) {
+                when (credential.place) {
+                    {{ n.GeirsWire }}.Place.QUERY -> builder.addQuery(credential.name, credential.value, false)
+                    {{ n.GeirsWire }}.Place.COOKIE -> builder.addCookie(credential.name, credential.value)
+                    {{ n.GeirsWire }}.Place.HEADER -> builder.headers.set(credential.name, credential.value)
+                }
+            }
+            return
+        }
+        if (!anonymous) {
+            throw {{ n.MissingCredentialsException }}(operation, alternatives)
+        }
+    }
+
+    /** Where and how the credential of a security scheme is sent. */
+    private fun _credential(scheme: String): {{ n.GeirsWire }}.Credential? = when (scheme) {
+{% for s in schemes %}
+{% if s.kind == "bearer" %}
+        {{ s.id }} -> _credentials.bearerToken?.let { {{ n.GeirsWire }}.Credential({{ n.GeirsWire }}.Place.HEADER, "Authorization", "Bearer $it") }
+{% elif s.kind == "basic" %}
+        {{ s.id }} -> _credentials.basicAuth?.let {
+            {{ n.GeirsWire }}.Credential({{ n.GeirsWire }}.Place.HEADER, "Authorization", okhttp3.Credentials.basic(it.user, it.password, Charsets.UTF_8))
+        }
+{% else %}
+        {{ s.id }} -> _credentials.apiKeys[{{ s.id }}]?.let { {{ n.GeirsWire }}.Credential({{ n.GeirsWire }}.Place.{{ s.place }}, {{ s.name }}, it) }
+{% endif %}
+{% endfor %}
+        else -> null
+    }
+{% endif %}
+{% for item in operations %}
+
+{{ item }}
+{% endfor %}
+}
+{% if sse %}
+
+/**
+ * One event of a `text/event-stream` response.
+ *
+ * [event] is the event name (`message` when the block had no `event:` line);
+ * [id] is the last event ID in effect (it persists from one event to the next);
+ * [retry] is the reconnection time in milliseconds, set only on the event whose
+ * block carried a valid `retry:` line.
+ */
+{{ vis }}data class {{ n.SseEvent }}<out T>(
+    {{ vis }}val event: String,
+    {{ vis }}val data: T,
+    {{ vis }}val id: String?,
+    {{ vis }}val retry: Long?,
+)
+{% endif %}
+{% if sse %}
+
+/**
+ * The events of a `text/event-stream` response: a cold [Flow] of [{{ n.SseEvent }}]
+ * to collect once, with what the response and the stream have shown so far.
+ *
+ * [status] and [headers] are those of the response (declared headers are not
+ * typed: read them here). [lastEventId] is the last event ID of the stream as
+ * the WHATWG specification defines it (updated at every blank line from the
+ * `id:` buffer, even for a block without data; `null` when none was sent), and
+ * [retry] the latest valid `retry:` value in milliseconds. Both stay readable
+ * after the flow fails, so a caller can resume with a `Last-Event-ID` header
+ * (`RequestOptions.headers`) after the delay it likes; the client itself never
+ * reconnects.
+ */
+{{ vis }}class {{ n.EventStream }}<out T> internal constructor(
+    flow: kotlinx.coroutines.flow.Flow<{{ n.SseEvent }}<T>>,
+    {{ vis }}val status: Int,
+    {{ vis }}val headers: okhttp3.Headers,
+    private val state: {{ n.GeirsWire }}.SseState,
+) : kotlinx.coroutines.flow.Flow<{{ n.SseEvent }}<T>> by flow {
+    /** The last event ID of the stream so far (`null` when none). */
+    {{ vis }}val lastEventId: String?
+        get() = state.lastEventId
+
+    /** The latest valid `retry:` value in milliseconds (`null` when none). */
+    {{ vis }}val retry: Long?
+        get() = state.retry
+}
+{% endif %}
+{% if lines %}
+
+/**
+ * The items of a JSON-lines response: a cold [Flow] to collect once, with the
+ * [status] and the [headers] of the response (declared headers are not typed:
+ * read them here).
+ */
+{{ vis }}class {{ n.JsonLines }}<out T> internal constructor(
+    flow: kotlinx.coroutines.flow.Flow<T>,
+    {{ vis }}val status: Int,
+    {{ vis }}val headers: okhttp3.Headers,
+) : kotlinx.coroutines.flow.Flow<T> by flow
+{% endif %}
+{% for item in types %}
+
+{{ item }}
+{% endfor %}

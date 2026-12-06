@@ -1,0 +1,49 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "this `$ref` chain loops without reaching a definition",
+      "location": "#/components/schemas/A"
+    },
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "this `$ref` chain loops without reaching a definition",
+      "location": "#/components/schemas/B"
+    },
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "alias `C` names itself through a chain of aliases (`allOf` or `oneOf` wrappers around a `$ref`), so the chain never reaches a definition",
+      "location": "#/components/schemas/C",
+      "hint": "give one schema in the chain its own definition (properties, items or a type)"
+    },
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "alias `D` names itself through a chain of aliases (`allOf` or `oneOf` wrappers around a `$ref`), so the chain never reaches a definition",
+      "location": "#/components/schemas/D",
+      "hint": "give one schema in the chain its own definition (properties, items or a type)"
+    },
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "alias `E` names itself through a chain of aliases (`allOf` or `oneOf` wrappers around a `$ref`), so the chain never reaches a definition",
+      "location": "#/components/schemas/E",
+      "hint": "give one schema in the chain its own definition (properties, items or a type)"
+    },
+    {
+      "code": "E-REF-CYCLE",
+      "severity": "error",
+      "message": "alias `F` names itself through a chain of aliases (`allOf` or `oneOf` wrappers around a `$ref`), so the chain never reaches a definition",
+      "location": "#/components/schemas/F",
+      "hint": "give one schema in the chain its own definition (properties, items or a type)"
+    }
+  ],
+  "ir": null
+}

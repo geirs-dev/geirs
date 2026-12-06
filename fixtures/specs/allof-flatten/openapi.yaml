@@ -1,0 +1,59 @@
+# Pass 3: single-ref wrappers, flattening (through refs and nested allOf),
+# narrowing a string with an enum, 3.1 `$ref` siblings, `required` next to a
+# `$ref`, and annotations merged across redeclared properties.
+openapi: 3.1.0
+info: {title: allof-flatten, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string}
+    Loose:
+      type: object
+      properties:
+        id: {type: string}
+        label: {type: string}
+    Tightened:
+      description: "`required` next to a `$ref` flattens to a struct."
+      $ref: "#/components/schemas/Loose"
+      required: [id]
+    Server:
+      allOf:
+        - $ref: "#/components/schemas/Loose"
+        - type: object
+          properties:
+            id: {type: string, readOnly: true, description: Assigned by the server.}
+    Timestamps:
+      type: object
+      properties:
+        created_at: {type: string, format: date-time}
+    Wrapper:
+      description: utoipa wraps refs to attach a description.
+      allOf:
+        - $ref: "#/components/schemas/Base"
+    Holder:
+      type: object
+      properties:
+        base:
+          description: A described reference.
+          allOf:
+            - $ref: "#/components/schemas/Base"
+    Derived:
+      allOf:
+        - $ref: "#/components/schemas/Base"
+        - allOf:
+            - $ref: "#/components/schemas/Timestamps"
+        - type: object
+          required: [name, kind]
+          properties:
+            name: {type: string}
+            kind: {type: string, enum: [derived]}
+    Siblings:
+      description: "3.1: properties next to $ref apply too (same as allOf)."
+      $ref: "#/components/schemas/Base"
+      properties:
+        extra: {type: boolean}

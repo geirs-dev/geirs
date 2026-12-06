@@ -1,0 +1,690 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `OrderStatus` is already taken by `OrderStatus`; using `OrderStatus2`",
+      "location": "#/components/schemas/Order_Status"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `OrderStatus` is already taken by `OrderStatus`; using `OrderStatus3`",
+      "location": "#/components/schemas/Order/properties/status"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `CreateOrderRequest` is already taken by `CreateOrderRequest`; using `CreateOrderRequest2`",
+      "location": "#/paths/~1orders/post/requestBody/content/application~1json/schema"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "hoisting",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Order": {
+        "name": {
+          "original": "Order",
+          "words": [
+            "order"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Order",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "status",
+            "name": {
+              "original": "status",
+              "words": [
+                "status"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OrderStatus3"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/status"
+          },
+          {
+            "wire_name": "address",
+            "name": {
+              "original": "address",
+              "words": [
+                "address"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OrderAddress"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/address"
+          },
+          {
+            "wire_name": "by_sku",
+            "name": {
+              "original": "by_sku",
+              "words": [
+                "by",
+                "sku"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "OrderBySkuValue"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/by_sku"
+          }
+        ]
+      },
+      "OrderStatus": {
+        "name": {
+          "original": "OrderStatus",
+          "words": [
+            "order",
+            "status"
+          ]
+        },
+        "doc": {
+          "description": "Collides with Order.status hoisted as OrderStatus."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OrderStatus",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "Order_Status": {
+        "name": {
+          "original": "Order_Status",
+          "words": [
+            "order",
+            "status",
+            "2"
+          ]
+        },
+        "doc": {
+          "description": "Two components whose names split to the same words."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Order_Status",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "string"
+        }
+      },
+      "CreateOrderRequest": {
+        "name": {
+          "original": "CreateOrderRequest",
+          "words": [
+            "create",
+            "order",
+            "request"
+          ]
+        },
+        "doc": {
+          "description": "Collides with the operation's hoisted request body."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/CreateOrderRequest",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "json_value"
+          }
+        }
+      },
+      "OrderStatus3": {
+        "name": {
+          "original": "OrderStatus3",
+          "words": [
+            "order",
+            "status",
+            "3"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Order/properties/status",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "open",
+            "name": {
+              "original": "open",
+              "words": [
+                "open"
+              ]
+            }
+          },
+          {
+            "value": "closed",
+            "name": {
+              "original": "closed",
+              "words": [
+                "closed"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "OrderAddress": {
+        "name": {
+          "original": "OrderAddress",
+          "words": [
+            "order",
+            "address"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Order/properties/address",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "city",
+            "name": {
+              "original": "city",
+              "words": [
+                "city"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/address/properties/city"
+          }
+        ]
+      },
+      "OrderBySkuValue": {
+        "name": {
+          "original": "OrderBySkuValue",
+          "words": [
+            "order",
+            "by",
+            "sku",
+            "value"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Order/properties/by_sku/additionalProperties",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "qty",
+            "name": {
+              "original": "qty",
+              "words": [
+                "qty"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Order/properties/by_sku/additionalProperties/properties/qty"
+          }
+        ]
+      },
+      "CreateOrderMode": {
+        "name": {
+          "original": "CreateOrderMode",
+          "words": [
+            "create",
+            "order",
+            "mode"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1orders/post/parameters/0/schema",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "fast",
+            "name": {
+              "original": "fast",
+              "words": [
+                "fast"
+              ]
+            }
+          },
+          {
+            "value": "slow",
+            "name": {
+              "original": "slow",
+              "words": [
+                "slow"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "CreateOrderRequestLinesItem": {
+        "name": {
+          "original": "CreateOrderRequestLinesItem",
+          "words": [
+            "create",
+            "order",
+            "request",
+            "lines",
+            "item"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1orders/post/requestBody/content/application~1json/schema/properties/lines/items",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "sku",
+            "name": {
+              "original": "sku",
+              "words": [
+                "sku"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1orders/post/requestBody/content/application~1json/schema/properties/lines/items/properties/sku"
+          }
+        ]
+      },
+      "CreateOrderRequest2": {
+        "name": {
+          "original": "CreateOrderRequest2",
+          "words": [
+            "create",
+            "order",
+            "request",
+            "2"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1orders/post/requestBody/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "lines",
+            "name": {
+              "original": "lines",
+              "words": [
+                "lines"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "CreateOrderRequestLinesItem"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1orders/post/requestBody/content/application~1json/schema/properties/lines"
+          }
+        ]
+      },
+      "CreateOrder201Response": {
+        "name": {
+          "original": "CreateOrder201Response",
+          "words": [
+            "create",
+            "order",
+            "201",
+            "response"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1orders/post/responses/201/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1orders/post/responses/201/content/application~1json/schema/properties/id"
+          }
+        ]
+      },
+      "CreateOrderDefaultResponse": {
+        "name": {
+          "original": "CreateOrderDefaultResponse",
+          "words": [
+            "create",
+            "order",
+            "default",
+            "response"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1orders/post/responses/default/content/application~1json/schema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "message",
+            "name": {
+              "original": "message",
+              "words": [
+                "message"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1orders/post/responses/default/content/application~1json/schema/properties/message"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "create_order",
+        "name": {
+          "original": "create_order",
+          "words": [
+            "create",
+            "order"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/orders",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/orders"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "mode",
+            "name": {
+              "original": "mode",
+              "words": [
+                "mode"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "named",
+              "id": "CreateOrderMode"
+            },
+            "source": "#/paths/~1orders/post/parameters/0"
+          }
+        ],
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "CreateOrderRequest2"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 201
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "CreateOrder201Response"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "created"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "CreateOrderDefaultResponse"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "error"
+            }
+          }
+        ],
+        "source": "#/paths/~1orders/post"
+      }
+    ],
+    "unreached_components": [
+      "Order",
+      "OrderStatus",
+      "Order_Status",
+      "CreateOrderRequest"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1orders/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 2,
+      "sources": [
+        "#/paths/~1orders/post"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1orders/post/parameters/0"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Order/properties/status",
+        "#/components/schemas/OrderStatus",
+        "#/paths/~1orders/post/parameters/0/schema"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/CreateOrderRequest",
+        "#/components/schemas/Order/properties/by_sku"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Order/properties/by_sku/additionalProperties/properties/qty"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/CreateOrderRequest"
+      ]
+    }
+  ]
+}

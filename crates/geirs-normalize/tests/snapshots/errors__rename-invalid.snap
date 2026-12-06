@@ -1,0 +1,14 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-RENAME-INVALID",
+      "severity": "error",
+      "message": "`--` has no letters or digits and cannot be used as a name"
+    }
+  ],
+  "ir": null
+}

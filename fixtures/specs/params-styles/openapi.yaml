@@ -1,0 +1,76 @@
+# Parameter locations, styles and explode defaults; path-level parameters
+# merged with operation-level ones; deepObject.
+openapi: 3.1.0
+info: {title: params-styles, version: "1.0.0"}
+paths:
+  /items/{id}.{format}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      - {name: verbose, in: query, schema: {type: boolean}}
+    get:
+      operationId: get_item
+      parameters:
+        - {name: format, in: path, required: true, schema: {type: string, enum: [json, csv]}}
+        - name: verbose
+          in: query
+          description: Operation-level parameter overrides the path-level one.
+          schema: {type: integer, format: int32}
+        - {name: tags, in: query, schema: {type: array, items: {type: string}}}
+        - {name: ids, in: query, style: pipeDelimited, explode: false, schema: {type: array, items: {type: integer}}}
+        - {name: q, in: query, allowReserved: true, schema: {type: string}}
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          schema: {type: object}
+        - name: range
+          in: query
+          style: deepObject
+          schema:
+            type: object
+            properties:
+              gte: {type: string, format: date}
+              lte: {type: string, format: date}
+        - name: labels
+          in: query
+          schema: {$ref: '#/components/schemas/Labels'}
+        - name: attrs
+          in: query
+          style: deepObject
+          schema: {$ref: '#/components/schemas/Attrs'}
+        - name: window
+          in: query
+          style: deepObject
+          schema: {$ref: '#/components/schemas/Window'}
+        - {name: X-Request-Id, in: header, required: true, schema: {type: string, format: uuid}}
+        - {name: Accept, in: header, schema: {type: string}}
+        - {name: session, in: cookie, schema: {type: string}}
+        - name: page
+          in: query
+          deprecated: true
+          schema: {type: integer, minimum: 1, default: 1}
+          example: 2
+      responses:
+        "200": {description: ok}
+  /labels/{label}:
+    get:
+      operationId: get_label
+      parameters:
+        - name: label
+          in: path
+          style: label
+          explode: true
+          description: Not marked required (W-PATH-PARAM-OPTIONAL).
+          schema: {type: array, items: {type: string}}
+        - {name: debug, in: query, schema: {type: boolean}, x-geirs-ignore: true}
+      responses:
+        "200": {description: ok}
+components:
+  schemas:
+    Labels: {type: array, items: {type: string}}
+    Attrs: {type: object, additionalProperties: {type: string}}
+    Window:
+      type: object
+      properties:
+        from: {type: string}
+        to: {type: string}

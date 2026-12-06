@@ -1,0 +1,125 @@
+{# geirs:template httpclient/RequestOptions.java.jinja v2 #}
+{#- View: package, n: the class names of the client. -#}
+package {{ package }};
+
+/**
+ * Settings of one call: pass them as the last argument of an operation
+ * method. Immutable: every method returns new options.
+ *
+ * <ul>
+ * <li>{@link #header(String, String)} replaces the header of the same name (in
+ * any case) that the client's default headers, the operation's parameters, its
+ * credentials, its cookies or its content type would send,
+ * {@code Authorization} and {@code Cookie} included.</li>
+ * <li>{@link #timeout(java.time.Duration)} replaces the client's timeout for this
+ * call; {@link #noTimeout()} turns it off. The timeout is that of
+ * {@code java.net.http.HttpRequest}: the time until the response headers
+ * arrive.</li>
+ * <li>{@link #executor(java.util.concurrent.Executor)} runs the completion of an
+ * asynchronous call (decoding the response, then the stages that depend on
+ * the returned future) on that executor instead of the {@code HttpClient}'s.
+ * Synchronous calls ignore it.</li>
+ * </ul>
+ */
+public final class {{ n.RequestOptions }} {
+    private final java.util.Map<String, String> headers;
+    private final java.time.Duration timeout;
+    private final boolean timeoutSet;
+    private final java.util.concurrent.Executor executor;
+
+    private {{ n.RequestOptions }}(
+            java.util.Map<String, String> headers,
+            java.time.Duration timeout,
+            boolean timeoutSet,
+            java.util.concurrent.Executor executor) {
+        this.headers = headers;
+        this.timeout = timeout;
+        this.timeoutSet = timeoutSet;
+        this.executor = executor;
+    }
+
+    /**
+     * No settings: the client's headers and timeout apply.
+     *
+     * @return empty options
+     */
+    public static {{ n.RequestOptions }} none() {
+        return new {{ n.RequestOptions }}(java.util.Map.of(), null, false, null);
+    }
+
+    /**
+     * These options with the header {@code name} set to {@code value}.
+     *
+     * @param name the header name (compared without regard to case)
+     * @param value the value
+     * @return new options
+     */
+    public {{ n.RequestOptions }} header(String name, String value) {
+        java.util.Objects.requireNonNull(name, "name");
+        java.util.Objects.requireNonNull(value, "value");
+        java.util.Map<String, String> next = new java.util.LinkedHashMap<>();
+        for (java.util.Map.Entry<String, String> e : this.headers.entrySet()) {
+            if (!e.getKey().equalsIgnoreCase(name)) {
+                next.put(e.getKey(), e.getValue());
+            }
+        }
+        next.put(name, value);
+        return new {{ n.RequestOptions }}(java.util.Collections.unmodifiableMap(next), this.timeout, this.timeoutSet, this.executor);
+    }
+
+    /**
+     * These options with a timeout; zero or negative turns it off.
+     *
+     * @param timeout the timeout of the call
+     * @return new options
+     */
+    public {{ n.RequestOptions }} timeout(java.time.Duration timeout) {
+        java.util.Objects.requireNonNull(timeout, "timeout");
+        boolean off = timeout.isZero() || timeout.isNegative();
+        return new {{ n.RequestOptions }}(this.headers, off ? null : timeout, true, this.executor);
+    }
+
+    /**
+     * These options without a timeout, whatever the client's.
+     *
+     * @return new options
+     */
+    public {{ n.RequestOptions }} noTimeout() {
+        return new {{ n.RequestOptions }}(this.headers, null, true, this.executor);
+    }
+
+    /**
+     * These options with an executor for the completion of asynchronous
+     * calls (the {@code HttpClient}'s by default).
+     *
+     * @param executor the executor
+     * @return new options
+     */
+    public {{ n.RequestOptions }} executor(java.util.concurrent.Executor executor) {
+        java.util.Objects.requireNonNull(executor, "executor");
+        return new {{ n.RequestOptions }}(this.headers, this.timeout, this.timeoutSet, executor);
+    }
+
+    /**
+     * The executor of asynchronous completions, if one was set.
+     *
+     * @return the executor, or empty for the {@code HttpClient}'s
+     */
+    public java.util.Optional<java.util.concurrent.Executor> executor() {
+        return java.util.Optional.ofNullable(this.executor);
+    }
+
+    /**
+     * The headers of the call, in the order they were set.
+     *
+     * @return an unmodifiable map
+     */
+    public java.util.Map<String, String> headers() {
+        return this.headers;
+    }
+
+    /** The timeout of the call: this call's when set, else {@code fallback}. */
+    java.time.Duration timeoutOr(java.time.Duration fallback) {
+        return this.timeoutSet ? this.timeout : fallback;
+    }
+}

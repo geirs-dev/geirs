@@ -1,0 +1,11 @@
+{# geirs:template codable/alias.swift.jinja v1 #}
+{#- View: doc (comment lines), line (`public typealias X = T`), after
+    (deprecated alias lines). Recursive aliases are structs, see
+    codable/block.swift.jinja. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{{ line }}
+{% for l in after %}
+{{ l }}
+{% endfor %}

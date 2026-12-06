@@ -1,0 +1,50 @@
+# Recursion: direct, mutual, through arrays and maps, and through a union.
+openapi: 3.1.0
+info: {title: recursion, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Node:
+      type: object
+      required: [value]
+      properties:
+        value: {type: string}
+        next: {$ref: "#/components/schemas/Node"}
+    Tree:
+      type: object
+      properties:
+        children:
+          type: array
+          items: {$ref: "#/components/schemas/Tree"}
+        index:
+          type: object
+          additionalProperties: {$ref: "#/components/schemas/Tree"}
+    A:
+      type: object
+      properties:
+        b: {$ref: "#/components/schemas/B"}
+    B:
+      type: object
+      properties:
+        a:
+          oneOf:
+            - {$ref: "#/components/schemas/A"}
+            - {type: "null"}
+        leaf: {$ref: "#/components/schemas/Leaf"}
+    Leaf:
+      type: object
+      properties:
+        x: {type: string}
+    Expr:
+      oneOf:
+        - type: object
+          required: [kind, value]
+          properties:
+            kind: {type: string, enum: [lit]}
+            value: {type: integer}
+        - type: object
+          required: [kind, left, right]
+          properties:
+            kind: {type: string, enum: [add]}
+            left: {$ref: "#/components/schemas/Expr"}
+            right: {$ref: "#/components/schemas/Expr"}

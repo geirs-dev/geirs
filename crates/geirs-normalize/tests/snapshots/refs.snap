@@ -1,0 +1,458 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "refs",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Id": {
+        "name": {
+          "original": "Id",
+          "words": [
+            "id"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Id",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "IdChain"
+        }
+      },
+      "IdChain": {
+        "name": {
+          "original": "IdChain",
+          "words": [
+            "id",
+            "chain"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/IdChain",
+        "usage": {
+          "json": false,
+          "form": false,
+          "param_or_header": true
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "a/b~c": {
+        "name": {
+          "original": "a/b~c",
+          "words": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/a~1b~0c",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/a~1b~0c/properties/x"
+          }
+        ]
+      },
+      "Holder": {
+        "name": {
+          "original": "Holder",
+          "words": [
+            "holder"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Holder",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "inner",
+            "name": {
+              "original": "inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OuterInner"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/inner"
+          },
+          {
+            "wire_name": "inner_again",
+            "name": {
+              "original": "inner_again",
+              "words": [
+                "inner",
+                "again"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OuterInner"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/inner_again"
+          },
+          {
+            "wire_name": "percent",
+            "name": {
+              "original": "percent",
+              "words": [
+                "percent"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/percent"
+          },
+          {
+            "wire_name": "defs",
+            "name": {
+              "original": "defs",
+              "words": [
+                "defs"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OuterPoint"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/defs"
+          }
+        ]
+      },
+      "Outer": {
+        "name": {
+          "original": "Outer",
+          "words": [
+            "outer"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Outer",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "inner",
+            "name": {
+              "original": "inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OuterInner"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Outer/properties/inner"
+          }
+        ]
+      },
+      "OuterInner": {
+        "name": {
+          "original": "OuterInner",
+          "words": [
+            "outer",
+            "inner"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Outer/properties/inner",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Outer/properties/inner/properties/y"
+          }
+        ]
+      },
+      "OuterPoint": {
+        "name": {
+          "original": "OuterPoint",
+          "words": [
+            "outer",
+            "point"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Outer/$defs/Point",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "px",
+            "name": {
+              "original": "px",
+              "words": [
+                "px"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Outer/$defs/Point/properties/px"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "get_a",
+        "name": {
+          "original": "get_a",
+          "words": [
+            "get",
+            "a"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/a/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/a/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "named",
+              "id": "Id"
+            },
+            "source": "#/components/parameters/Id"
+          }
+        ],
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "a/b~c"
+                }
+              },
+              "examples": [
+                {
+                  "x": 1
+                }
+              ]
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Holder"
+                  }
+                }
+              }
+            ],
+            "headers": [
+              {
+                "wire_name": "X-Trace",
+                "name": {
+                  "original": "X-Trace",
+                  "words": [
+                    "x",
+                    "trace"
+                  ]
+                },
+                "ty": {
+                  "kind": "primitive",
+                  "type": "string"
+                },
+                "presence": "optional",
+                "source": "#/components/headers/Trace"
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1a~1{id}/get"
+      }
+    ],
+    "unreached_components": [
+      "Outer"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1a~1{id}/get"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1a~1{id}/get"
+      ]
+    },
+    {
+      "feature": "response_headers",
+      "count": 1,
+      "sources": [
+        "#/paths/~1a~1{id}/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/components/parameters/Id"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Holder/properties/percent",
+        "#/components/schemas/a~1b~0c/properties/x"
+      ]
+    },
+    {
+      "feature": "uuid",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/IdChain"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# GitHub collapses generated files in pull request diffs and leaves them out of language stats.
+*.snap linguist-generated=true

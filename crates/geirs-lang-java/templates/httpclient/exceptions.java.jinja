@@ -1,0 +1,272 @@
+{# geirs:template httpclient/exceptions.java.jinja v1 #}
+{#- View: package, class (the name of the class to render: one of the
+    exception classes), schemes (credentials are used), n: the class names
+    of the client. One file per exception class. -#}
+package {{ package }};
+{% if class == "ApiException" %}
+
+/**
+ * The base of every error of {@link {{ n.ApiClient }}}: an error status, a
+ * response body that does not decode, missing credentials, or a failed
+ * exchange.
+ */
+public class {{ n.ApiException }} extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * Creates the exception.
+     *
+     * @param message what went wrong
+     * @param cause the underlying error, or {@code null}
+     */
+    protected {{ n.ApiException }}(String message, Throwable cause) {
+        super(message, cause);
+    }
+}
+{% elif class == "ApiStatusException" %}
+
+/**
+ * The server answered with a status the operation documents as an error.
+ *
+ * <p>{@link #parsed()} is the body decoded as documented for that status: a
+ * model value for a JSON body, a {@code String} for a text body; {@code null}
+ * when the status documents no body or the body did not decode.
+ * {@link #body()} is always the raw body.
+ */
+public final class {{ n.ApiStatusException }} extends {{ n.ApiException }} {
+    private static final long serialVersionUID = 1L;
+
+    private final int statusCode;
+    private final transient java.net.http.HttpHeaders headers;
+    private final byte[] body;
+    private final transient Object parsed;
+
+    /**
+     * Creates the exception.
+     *
+     * @param statusCode the HTTP status code
+     * @param headers the response headers
+     * @param body the response body
+     * @param parsed the body decoded as documented, or {@code null}
+     */
+    public {{ n.ApiStatusException }}(int statusCode, java.net.http.HttpHeaders headers, byte[] body, Object parsed) {
+        super("the server answered with status " + statusCode, null);
+        this.statusCode = statusCode;
+        this.headers = headers;
+        this.body = body.clone();
+        this.parsed = parsed;
+    }
+
+    /**
+     * The HTTP status code.
+     *
+     * @return the status
+     */
+    public int statusCode() {
+        return this.statusCode;
+    }
+
+    /**
+     * The response headers.
+     *
+     * @return the headers
+     */
+    public java.net.http.HttpHeaders headers() {
+        return this.headers;
+    }
+
+    /**
+     * The response body, as received.
+     *
+     * @return a copy of the body
+     */
+    public byte[] body() {
+        return this.body.clone();
+    }
+
+    /**
+     * The body decoded as documented for this status.
+     *
+     * @return a model value, a {@code String}, or {@code null}
+     */
+    public Object parsed() {
+        return this.parsed;
+    }
+}
+{% elif class == "UnexpectedStatusException" %}
+
+/**
+ * The server answered with a status the operation does not document (a
+ * success status other than the documented ones counts too).
+ */
+public final class {{ n.UnexpectedStatusException }} extends {{ n.ApiException }} {
+    private static final long serialVersionUID = 1L;
+
+    private final int statusCode;
+    private final transient java.net.http.HttpHeaders headers;
+    private final byte[] body;
+
+    /**
+     * Creates the exception.
+     *
+     * @param statusCode the HTTP status code
+     * @param headers the response headers
+     * @param body the response body
+     */
+    public {{ n.UnexpectedStatusException }}(int statusCode, java.net.http.HttpHeaders headers, byte[] body) {
+        super("the server answered with the undocumented status " + statusCode, null);
+        this.statusCode = statusCode;
+        this.headers = headers;
+        this.body = body.clone();
+    }
+
+    /**
+     * The HTTP status code.
+     *
+     * @return the status
+     */
+    public int statusCode() {
+        return this.statusCode;
+    }
+
+    /**
+     * The response headers.
+     *
+     * @return the headers
+     */
+    public java.net.http.HttpHeaders headers() {
+        return this.headers;
+    }
+
+    /**
+     * The response body, as received.
+     *
+     * @return a copy of the body
+     */
+    public byte[] body() {
+        return this.body.clone();
+    }
+}
+{% elif class == "ResponseDecodeException" %}
+
+/** The body of a success response does not decode as documented; the cause says why. */
+public final class {{ n.ResponseDecodeException }} extends {{ n.ApiException }} {
+    private static final long serialVersionUID = 1L;
+
+    private final int statusCode;
+    private final transient java.net.http.HttpHeaders headers;
+    private final byte[] body;
+
+    /**
+     * Creates the exception.
+     *
+     * @param statusCode the HTTP status code
+     * @param headers the response headers
+     * @param body the response body
+     * @param cause the decoder's error
+     */
+    public {{ n.ResponseDecodeException }}(int statusCode, java.net.http.HttpHeaders headers, byte[] body, Throwable cause) {
+        super("decode the response body (status " + statusCode + "): " + cause.getMessage(), cause);
+        this.statusCode = statusCode;
+        this.headers = headers;
+        this.body = body.clone();
+    }
+
+    /**
+     * The HTTP status code.
+     *
+     * @return the status
+     */
+    public int statusCode() {
+        return this.statusCode;
+    }
+
+    /**
+     * The response headers.
+     *
+     * @return the headers
+     */
+    public java.net.http.HttpHeaders headers() {
+        return this.headers;
+    }
+
+    /**
+     * The response body, as received.
+     *
+     * @return a copy of the body
+     */
+    public byte[] body() {
+        return this.body.clone();
+    }
+}
+{% elif class == "MissingCredentialsException" %}
+
+/**
+ * None of the security requirements of an operation can be met with the
+ * client's credentials. Nothing was sent.
+ */
+public final class {{ n.MissingCredentialsException }} extends {{ n.ApiException }} {
+    private static final long serialVersionUID = 1L;
+
+    private final String operation;
+    private final transient java.util.List<java.util.List<String>> alternatives;
+
+    /**
+     * Creates the exception.
+     *
+     * @param operation the operation id
+     * @param alternatives the security requirements: the schemes of each one
+     *     apply together; one of them is enough
+     */
+    public {{ n.MissingCredentialsException }}(String operation, java.util.List<java.util.List<String>> alternatives) {
+        super(operation + ": missing credentials: set those of " + describe(alternatives), null);
+        this.operation = operation;
+        this.alternatives = java.util.List.copyOf(alternatives);
+    }
+
+    private static String describe(java.util.List<java.util.List<String>> alternatives) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (java.util.List<String> a : alternatives) {
+            out.add(String.join(" and ", a));
+        }
+        return String.join(" or ", out);
+    }
+
+    /**
+     * The operation id.
+     *
+     * @return the id in the API description
+     */
+    public String operation() {
+        return this.operation;
+    }
+
+    /**
+     * The security requirements of the operation.
+     *
+     * @return lists of security scheme names
+     */
+    public java.util.List<java.util.List<String>> alternatives() {
+        return this.alternatives;
+    }
+}
+{% elif class == "ApiTransportException" %}
+
+/**
+ * The exchange failed: the connection, a timeout ({@code HttpTimeoutException}
+ * as the cause), or an interrupted thread (whose interrupt flag is set again).
+ */
+public final class {{ n.ApiTransportException }} extends {{ n.ApiException }} {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * Creates the exception.
+     *
+     * @param operation the operation id
+     * @param cause the underlying error
+     */
+    public {{ n.ApiTransportException }}(String operation, Throwable cause) {
+        super(operation + ": " + cause, cause);
+    }
+}
+{% endif %}

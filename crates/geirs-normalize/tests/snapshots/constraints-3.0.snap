@@ -1,0 +1,58 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "constraints (3.0)",
+      "version": "1.0.0",
+      "openapi_version": "3.0.3"
+    },
+    "types": {
+      "Ratio": {
+        "name": {
+          "original": "Ratio",
+          "words": [
+            "ratio"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Ratio",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "constraints": {
+          "maximum": 1,
+          "exclusive_minimum": 0
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "float",
+          "bits": 64
+        }
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Ratio"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "constraints",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Ratio"
+      ]
+    }
+  ]
+}

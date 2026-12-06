@@ -1,0 +1,41 @@
+{# geirs:template encoding-json-v2/tuple.go.jinja v2 min v2 #}
+{#- View: name, doc, fields: [{name, ty, doc}] (one per position, in order). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} struct {
+{% for f in fields %}
+{% if f.doc and not loop.first %}
+
+{% endif %}
+{% for line in f.doc %}
+	{{ line }}
+{% endfor %}
+	{{ f.name }} {{ f.ty }}
+{% endfor %}
+}
+
+// MarshalJSON encodes {{ name }} as a JSON array of {{ fields | length }} items, one per field in order.
+func (v {{ name }}) MarshalJSON() ([]byte, error) {
+	return encodeJSON([]any{
+{% for f in fields %}
+		v.{{ f.name }},
+{% endfor %}
+	})
+}
+
+// UnmarshalJSON decodes {{ name }} from a JSON array of exactly {{ fields | length }} items.
+func (v *{{ name }}) UnmarshalJSON(data []byte) error {
+	items, err := decodeTuple(data, "{{ name }}", {{ fields | length }})
+	if err != nil {
+		return err
+	}
+	var out {{ name }}
+{% for f in fields %}
+	if err := decodeItem(items, {{ loop.index0 }}, "{{ name }}", &out.{{ f.name }}); err != nil {
+		return err
+	}
+{% endfor %}
+	*v = out
+	return nil
+}

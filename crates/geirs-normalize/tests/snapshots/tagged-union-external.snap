@@ -1,0 +1,236 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "tagged-union-external",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "ApiError": {
+        "name": {
+          "original": "ApiError",
+          "words": [
+            "api",
+            "error"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ApiError",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "external"
+        },
+        "variants": [
+          {
+            "tag_value": "Conflict",
+            "name": {
+              "original": "Conflict",
+              "words": [
+                "conflict"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            },
+            "doc": {
+              "description": "Already exists."
+            }
+          },
+          {
+            "tag_value": "Invalid",
+            "name": {
+              "original": "Invalid",
+              "words": [
+                "invalid"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "FieldError"
+            }
+          },
+          {
+            "tag_value": "Many",
+            "name": {
+              "original": "Many",
+              "words": [
+                "many"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "array",
+                "items": {
+                  "kind": "named",
+                  "id": "FieldError"
+                }
+              }
+            }
+          },
+          {
+            "tag_value": "Maybe",
+            "name": {
+              "original": "Maybe",
+              "words": [
+                "maybe"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "nullable",
+                "inner": {
+                  "kind": "primitive",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          {
+            "tag_value": "Inline",
+            "name": {
+              "original": "Inline",
+              "words": [
+                "inline"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ApiErrorInline"
+            }
+          },
+          {
+            "tag_value": "Unauthorized",
+            "name": {
+              "original": "Unauthorized",
+              "words": [
+                "unauthorized"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": true
+      },
+      "FieldError": {
+        "name": {
+          "original": "FieldError",
+          "words": [
+            "field",
+            "error"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/FieldError",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "field",
+            "name": {
+              "original": "field",
+              "words": [
+                "field"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/FieldError/properties/field"
+          }
+        ]
+      },
+      "ApiErrorInline": {
+        "name": {
+          "original": "ApiErrorInline",
+          "words": [
+            "api",
+            "error",
+            "inline"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/ApiError/oneOf/4/properties/Inline",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "code",
+            "name": {
+              "original": "code",
+              "words": [
+                "code"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ApiError/oneOf/4/properties/Inline/properties/code"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "ApiError",
+      "FieldError"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "tagged_union_external",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ApiError"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ApiError"
+      ]
+    }
+  ]
+}

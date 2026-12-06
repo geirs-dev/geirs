@@ -1,0 +1,21 @@
+openapi: 3.1.0
+info: {title: Stream behaviour, version: "1"}
+paths:
+  /events:
+    get:
+      operationId: events
+      responses:
+        "200":
+          description: events
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /lines:
+    get:
+      operationId: lines
+      responses:
+        "200":
+          description: lines
+          content:
+            application/x-ndjson:
+              schema: {type: integer}

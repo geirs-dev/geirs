@@ -1,0 +1,130 @@
+{# geirs:template fetch/runtime/auth.ts.jinja v1 #}
+{#- View: (none) -#}
+// Credentials and how they are applied to a request.
+
+import { RequestError } from "./errors.js";
+import type { Client } from "./http.js";
+
+/** A token or an API key, or a function returning one (called per request). */
+export type Credential = string | (() => string | undefined | Promise<string | undefined>);
+
+/**
+ * HTTP basic credentials (an object, or `"user:password"`), or a function
+ * returning them (called per request).
+ */
+export type BasicCredential =
+  | string
+  | { readonly username: string; readonly password: string }
+  | (() =>
+      | { readonly username: string; readonly password: string }
+      | undefined
+      | Promise<{ readonly username: string; readonly password: string } | undefined>);
+
+/** A security scheme of the API (generated in `security.ts`). */
+export interface Scheme {
+  /** The scheme's id in the API description. */
+  readonly id: string;
+  /** Its property in `Credentials`. */
+  readonly key: string;
+  /**
+   * `bearer` (also OAuth2 and OpenID Connect: a ready access token),
+   * `basic`, `apiKey`, or `external` (mutual TLS: configured outside the
+   * client, nothing to send).
+   */
+  readonly kind: "bearer" | "basic" | "apiKey" | "external";
+  /** Where an API key goes. */
+  readonly in?: "header" | "query" | "cookie";
+  /** The header, query parameter or cookie of an API key. */
+  readonly name?: string;
+}
+
+type Resolved =
+  | { readonly kind: "text"; readonly value: string }
+  | { readonly kind: "basic"; readonly username: string; readonly password: string };
+
+async function resolve(credential: unknown): Promise<Resolved | undefined> {
+  const value: unknown =
+    typeof credential === "function" ? await (credential as () => unknown)() : credential;
+  if (typeof value === "string") {
+    return { kind: "text", value };
+  }
+  if (typeof value === "object" && value !== null && "username" in value && "password" in value) {
+    const { username, password } = value;
+    if (typeof username === "string" && typeof password === "string") {
+      return { kind: "basic", username, password };
+    }
+  }
+  return undefined;
+}
+
+/** `Basic <base64 of the UTF-8 of "user:password">`. */
+function basic(userAndPassword: string): string {
+  let binary = "";
+  for (const b of new TextEncoder().encode(userAndPassword)) {
+    binary += String.fromCharCode(b);
+  }
+  return `Basic ${btoa(binary)}`;
+}
+
+/**
+ * Applies the first alternative whose schemes all have credentials; an
+ * alternative without schemes (anonymous access) is the fallback; with
+ * neither, the request is not sent (`RequestError`).
+ */
+export async function applyAuth(
+  client: Client,
+  operationId: string,
+  security: readonly (readonly Scheme[])[],
+  headers: Headers,
+  query: string[],
+  cookies: string[],
+): Promise<void> {
+  const auth = (client.auth ?? {}) as Readonly<Record<string, unknown>>;
+  for (const requirement of security) {
+    if (requirement.length === 0) {
+      continue;
+    }
+    const found: [Scheme, Resolved][] = [];
+    let complete = true;
+    for (const scheme of requirement) {
+      if (scheme.kind === "external") {
+        continue;
+      }
+      const value = await resolve(auth[scheme.key]);
+      if (value === undefined) {
+        // A browser sends its own cookies with `credentials: "include"`.
+        const browserCookie = scheme.in === "cookie" && client.credentials === "include";
+        complete = browserCookie;
+        if (!complete) {
+          break;
+        }
+        continue;
+      }
+      found.push([scheme, value]);
+    }
+    if (!complete) {
+      continue;
+    }
+    for (const [scheme, value] of found) {
+      const text = value.kind === "text" ? value.value : `${value.username}:${value.password}`;
+      if (scheme.kind === "bearer") {
+        headers.set("Authorization", `Bearer ${text}`);
+      } else if (scheme.kind === "basic") {
+        // A string credential is `user:password`.
+        headers.set("Authorization", basic(text));
+      } else if (scheme.in === "header" && scheme.name !== undefined) {
+        headers.set(scheme.name, text);
+      } else if (scheme.in === "query" && scheme.name !== undefined) {
+        query.push(`${encodeURIComponent(scheme.name)}=${encodeURIComponent(text)}`);
+      } else if (scheme.in === "cookie" && scheme.name !== undefined) {
+        cookies.push(`${scheme.name}=${text}`);
+      }
+    }
+    return;
+  }
+  if (security.some((requirement) => requirement.length === 0)) {
+    return;
+  }
+  const ids = security.map((r) => r.map((s) => s.id).join(" + ")).join(", ");
+  throw new RequestError(operationId, `no credentials for any security requirement (${ids})`);
+}

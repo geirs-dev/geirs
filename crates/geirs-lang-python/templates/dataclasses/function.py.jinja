@@ -1,0 +1,10 @@
+{# geirs:template dataclasses/function.py.jinja v1 #}
+{#- View: name (`decode_x`), ret (the type it returns), doc (docstring lines, not indented),
+    body (statement lines, not indented). -#}
+def {{ name }}(value: object, path: str = "$") -> {{ ret }}:
+{% for line in doc %}
+    {{ line }}
+{% endfor %}
+{% for line in body %}
+    {{ line }}
+{% endfor %}

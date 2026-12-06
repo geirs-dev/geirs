@@ -1,0 +1,27 @@
+{
+  "name": "geirs-typescript-tools",
+  "private": true,
+  "description": "Pinned tools for the geirs TypeScript compile, lint, round-trip, conformance and bundle checks.",
+  "type": "module",
+  "devDependencies": {
+    "@biomejs/biome": "2.6.2",
+    "@eslint/js": "10.0.1",
+    "@pinia/colada": "1.4.9",
+    "@tanstack/query-core": "5.108.2",
+    "@tanstack/react-query": "5.108.2",
+    "@tanstack/solid-query": "5.108.2",
+    "@tanstack/vue-query": "5.108.2",
+    "@types/node": "22.20.5",
+    "@types/react": "19.3.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.13.0",
+    "pinia": "4.1.0",
+    "react": "19.3.1",
+    "solid-js": "1.9.20",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "valibot": "1.5.0",
+    "vue": "3.5.46",
+    "zod": "4.6.7"
+  }
+}

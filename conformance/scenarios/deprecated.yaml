@@ -1,0 +1,10 @@
+spec: deprecated
+scenarios:
+  - name: non_deprecated_operation
+    description: "`legacy_list` is deprecated and left out of the client by default; this one stays."
+    operation: list_things
+    request: {method: GET, path: /things}
+    response:
+      status: 200
+      body: {json: {old: {x: a}, e: a, u: {k: one}}}
+    expect: {ok: {json: {old: {x: a}, e: a, u: {k: one}}}}

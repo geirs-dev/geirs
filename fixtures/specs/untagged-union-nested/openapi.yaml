@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info: {title: untagged-union-nested, version: "1"}
+paths: {}
+components:
+  schemas:
+    Outer:
+      anyOf: [{$ref: "#/components/schemas/Pair"}, {$ref: "#/components/schemas/Inner"}]
+    Inner:
+      anyOf: [{$ref: "#/components/schemas/Short"}, {$ref: "#/components/schemas/Long"}]
+    Pair: {type: object, required: [t, x], properties: {t: {type: integer}, x: {type: integer}}}
+    Short: {type: object, required: [t], properties: {t: {type: integer}}}
+    Long:
+      type: object
+      required: [t, z]
+      properties: {t: {type: integer}, z: {type: integer}, x: {type: integer}, y: {type: integer}}
+    Tree:
+      anyOf: [{$ref: "#/components/schemas/SmallTree"}, {$ref: "#/components/schemas/BigTree"}]
+    SmallTree:
+      type: object
+      required: [v]
+      properties: {v: {type: integer}, next: {$ref: "#/components/schemas/Tree"}}
+    BigTree:
+      type: object
+      required: [v, w]
+      properties: {v: {type: integer}, w: {type: integer}, next: {$ref: "#/components/schemas/Tree"}}
+    Nul:
+      anyOf: [{$ref: "#/components/schemas/NulSmall"}, {$ref: "#/components/schemas/NulBig"}]
+    NulOther:
+      anyOf: [{$ref: "#/components/schemas/NulBig"}, {$ref: "#/components/schemas/NulQ"}]
+    NulSmall: {type: object, required: [a], properties: {a: {type: integer}}}
+    NulBig:
+      type: object
+      required: [a, n]
+      properties: {a: {type: integer}, b: {type: integer}, n: {type: [string, "null"]}}
+    NulQ: {type: object, required: [q], properties: {q: {type: integer}}}

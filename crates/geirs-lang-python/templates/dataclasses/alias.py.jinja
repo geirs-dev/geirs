@@ -1,0 +1,7 @@
+{# geirs:template dataclasses/alias.py.jinja v1 #}
+{#- View: name, expr (a type expression; a string literal for an alias that refers to itself),
+    doc (docstring lines, not indented, placed after the assignment). -#}
+{{ name }}: typing.TypeAlias = {{ expr }}
+{% for line in doc %}
+{{ line }}
+{% endfor %}

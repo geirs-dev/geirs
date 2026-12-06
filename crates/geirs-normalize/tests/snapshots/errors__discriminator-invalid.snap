@@ -1,0 +1,95 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "`Base` has a `discriminator` but no `oneOf`/`anyOf`, and no component schema extends it with `allOf`",
+      "location": "#/components/schemas/Base",
+      "hint": "add `allOf: [{$ref: '#/components/schemas/Base'}, …]` subtypes or a `oneOf`"
+    },
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "cannot determine the `kind` value of this variant (no mapping, no single-value enum, not a component `$ref`)",
+      "location": "#/components/schemas/Pet/oneOf/1"
+    },
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "mapping `bird` → `#/components/schemas/Bird` does not match any `oneOf`/`anyOf` variant",
+      "location": "#/components/schemas/Pet/discriminator"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Cat` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Pet/oneOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Cat` is already taken by `Cat`; using `CatPayload`",
+      "location": "#/components/schemas/Cat"
+    },
+    {
+      "code": "I-UNION-INHERITED",
+      "severity": "info",
+      "message": "`Shape` has a `discriminator` but no `oneOf`/`anyOf`; its variants are the component schemas that extend it: `Circle`, `Square`",
+      "location": "#/components/schemas/Shape"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Circle` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Circle/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Circle` is already taken by `Circle`; using `CirclePayload`",
+      "location": "#/components/schemas/Circle"
+    },
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "tag value `Square` is used by more than one variant",
+      "location": "#/components/schemas/Square/allOf/0"
+    },
+    {
+      "code": "I-UNION-INHERITED",
+      "severity": "info",
+      "message": "`Animal` has a `discriminator` but no `oneOf`/`anyOf`; its variants are the component schemas that extend it: `Fox`",
+      "location": "#/components/schemas/Animal"
+    },
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "mapping `ghost` → `#/components/schemas/Ghost` does not match any `oneOf`/`anyOf` variant",
+      "location": "#/components/schemas/Animal/discriminator"
+    },
+    {
+      "code": "I-UNION-TAG-FIELD-STRIPPED",
+      "severity": "info",
+      "message": "`#/components/schemas/Fox` declares the tag property `kind`; the variant payload is a copy without it",
+      "location": "#/components/schemas/Fox/allOf/0"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Fox` is already taken by `Fox`; using `FoxPayload`",
+      "location": "#/components/schemas/Fox"
+    },
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "a `discriminator` without `oneOf`/`anyOf` is only supported on a component schema that others extend with `allOf`; it is ignored",
+      "location": "#/components/schemas/Holder/properties/inline",
+      "hint": "move the schema to `components/schemas`, or list the subtypes in a `oneOf`"
+    }
+  ],
+  "ir": null
+}

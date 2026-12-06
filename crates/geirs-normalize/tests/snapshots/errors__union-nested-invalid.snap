@@ -1,0 +1,42 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-UNION-NESTED-INVALID",
+      "severity": "error",
+      "message": "a nested-union variant may only add the tag property to the inner union",
+      "location": "#/components/schemas/Outer/oneOf/0"
+    },
+    {
+      "code": "E-UNION-NESTED-INVALID",
+      "severity": "error",
+      "message": "the nested union `External` is not internally tagged, so its fields cannot sit beside the outer tag",
+      "location": "#/components/schemas/Outer/oneOf/1"
+    },
+    {
+      "code": "E-UNION-NESTED-INVALID",
+      "severity": "error",
+      "message": "the nested union `Inner` uses the tag `type`, which an enclosing union already reads (`Outer` -> `Inner`), so a decoder would read the outer tag again",
+      "location": "#/components/schemas/Outer",
+      "hint": "give each nested union a tag of its own, or move the inner union into an object property"
+    },
+    {
+      "code": "E-UNION-NESTED-INVALID",
+      "severity": "error",
+      "message": "the nested union `NestA` uses the tag `x`, which an enclosing union already reads (`NestA` -> `NestB` -> `NestA`), so a decoder would read the outer tag again",
+      "location": "#/components/schemas/NestB",
+      "hint": "give each nested union a tag of its own, or move the inner union into an object property"
+    },
+    {
+      "code": "E-UNION-NESTED-INVALID",
+      "severity": "error",
+      "message": "the nested union `NestB` uses the tag `y`, which an enclosing union already reads (`NestB` -> `NestA` -> `NestB`), so a decoder would read the outer tag again",
+      "location": "#/components/schemas/NestA",
+      "hint": "give each nested union a tag of its own, or move the inner union into an object property"
+    }
+  ],
+  "ir": null
+}

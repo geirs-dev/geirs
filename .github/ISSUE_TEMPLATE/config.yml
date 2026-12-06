@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/geirs-dev/geirs/security/advisories/new
+    about: Please report security problems privately, not in a public issue.
+  - name: Documentation
+    url: https://github.com/geirs-dev/geirs/tree/main/docs
+    about: Configuration reference, customizing, support matrix and plugin guide.

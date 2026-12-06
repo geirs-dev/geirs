@@ -1,0 +1,50 @@
+name: Feature request
+description: A new language, model or transport backend, CLI command, config option or other improvement.
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please open a feature request before starting a large change (a new plugin, a new `geirs.toml` key, an IR change), so that we can agree on the design first.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - New language
+        - New model backend
+        - New transport backend
+        - Generated code (existing target)
+        - CLI or geirs.toml
+        - Plugin API / IR
+        - Documentation or website
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what stops you today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What you would like geirs to do. For generated code, an example of the output you expect helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you use today (an option, a type or name override, a template override), or other designs.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to implement it?
+      options:
+        - "Yes"
+        - "Yes, with some guidance"
+        - "No"

@@ -1,0 +1,276 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-TAG-SHADOWS-FIELD",
+      "severity": "warning",
+      "message": "`#/components/schemas/Mention` has its own property `type` with other values, but the union tag `type` (= \"mention\") occupies that key on the wire; the property is dropped from this variant",
+      "location": "#/components/schemas/RichTextObject/oneOf/0",
+      "hint": "rename the property or the tag in the source types; both cannot be sent"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `Mention` is already taken by `Mention`; using `MentionPayload`",
+      "location": "#/components/schemas/Mention"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "union-tag-shadow",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "RichTextObject": {
+        "name": {
+          "original": "RichTextObject",
+          "words": [
+            "rich",
+            "text",
+            "object"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/RichTextObject",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "type"
+        },
+        "variants": [
+          {
+            "tag_value": "mention",
+            "name": {
+              "original": "mention",
+              "words": [
+                "mention"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "MentionPayload"
+            }
+          },
+          {
+            "tag_value": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "Text"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Mention": {
+        "name": {
+          "original": "Mention",
+          "words": [
+            "mention"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Mention",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Mention/properties/id"
+          },
+          {
+            "wire_name": "type",
+            "name": {
+              "original": "type",
+              "words": [
+                "type"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "MentionType"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Mention/properties/type"
+          }
+        ]
+      },
+      "MentionType": {
+        "name": {
+          "original": "MentionType",
+          "words": [
+            "mention",
+            "type"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/MentionType",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "document",
+            "name": {
+              "original": "document",
+              "words": [
+                "document"
+              ]
+            }
+          },
+          {
+            "value": "user",
+            "name": {
+              "original": "user",
+              "words": [
+                "user"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "Text": {
+        "name": {
+          "original": "Text",
+          "words": [
+            "text"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Text",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Text/properties/content"
+          }
+        ]
+      },
+      "MentionPayload": {
+        "name": {
+          "original": "MentionPayload",
+          "words": [
+            "mention",
+            "payload"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/components/schemas/Mention",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Mention/properties/id"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "RichTextObject",
+      "Mention",
+      "MentionType",
+      "Text"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/MentionType"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/RichTextObject"
+      ]
+    }
+  ]
+}

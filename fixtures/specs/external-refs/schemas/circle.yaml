@@ -1,0 +1,5 @@
+type: object
+required: [kind, radius]
+properties:
+  kind: {type: string}
+  radius: {type: number}

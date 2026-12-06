@@ -1,0 +1,69 @@
+{# geirs:template kotlinx-serialization/struct.kt.jinja v2 #}
+{#- View: name, vis ("" or "internal "), doc (KDoc lines, unindented), deprecated,
+    deprecated_message (the finished literal), form_only (no serialization annotations),
+    custom (a hand-written `Serializer` wraps the generated one), fields: [{name, ty, default,
+    doc, deprecated, deprecated_message, renamed, wire}] (see `_macros.kt.jinja`), additional
+    (null, or {name, ty (the map's value type), ser (the finished serializer expression)}),
+    known (the finished literals of every wire name), read_only (the finished literals of the
+    read-only wire names), fixed ([{name, ty, value (the finished literal), wire (the finished
+    literal of the wire name)}]: tag fields kept outside the constructor and written by the
+    serializer), name_lit (the finished literal of `name`). Without fields and
+    additional properties the type is a plain class with value equality. -#}
+{% import "kotlinx-serialization/_macros.kt.jinja" as m %}
+{% if doc %}
+{{ doc | join("\n") }}
+{% endif %}
+{% if not form_only %}
+{% if custom %}
+@Serializable(with = {{ name }}.Serializer::class)
+@KeepGeneratedSerializer
+{% else %}
+@Serializable
+{% endif %}
+@JsonIgnoreUnknownKeys
+{% endif %}
+{% if deprecated %}
+@Deprecated({{ deprecated_message }})
+{% endif %}
+{% if not fields and not additional %}
+{{ vis }}class {{ name }} {
+{% if fixed %}
+{{ m.fixed_props(fixed, vis) }}
+{% endif %}
+    override fun equals(other: Any?): Boolean = other is {{ name }}
+
+    override fun hashCode(): Int = 0
+
+    override fun toString(): String = "{{ name }}()"
+{% if custom %}
+
+{{ m.serializer(name, name_lit, additional, known, read_only, fixed) }}
+{% endif %}
+}
+{% else %}
+{{ vis }}data class {{ name }}(
+{% for f in fields %}
+{% if not loop.first and (f.doc or f.deprecated or (not form_only and (f.renamed or f.default)) or loop.previtem.doc or loop.previtem.deprecated or (not form_only and (loop.previtem.renamed or loop.previtem.default))) %}
+
+{% endif %}
+{{ m.field(f, vis, form_only) | indent(4, true) }}
+{% endfor %}
+{% if additional %}
+{% if fields %}
+
+{% endif %}
+    /** Properties not declared by the schema. */
+{% if not form_only %}
+    @Transient
+{% endif %}
+    {{ vis }}val {{ additional.name }}: Map<String, {{ additional.ty }}> = emptyMap(),
+{% endif %}
+{% if custom %}
+) {
+{% if fixed %}
+{{ m.fixed_props(fixed, vis) }}{% endif %}
+{{ m.serializer(name, name_lit, additional, known, read_only, fixed) }}}
+{% else %}
+)
+{% endif %}
+{% endif %}

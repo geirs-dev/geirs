@@ -1,0 +1,9 @@
+func partNullable<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> Nullable<T> {
+    try partsNamed(parts, name).first.map { .value(try read($0)) } ?? .absent
+}
+
+func partAllNullable<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> Nullable<[T]> {
+    let all = try partAll(parts, name, read)
+    return all.isEmpty ? .absent : .value(all)
+}
+

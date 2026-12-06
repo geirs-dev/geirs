@@ -1,0 +1,304 @@
+{# geirs:template fetch/runtime/stream.ts.jinja v2 #}
+{#- View: sse (bool: some operation streams Server-Sent Events), lines (bool: some operation
+    streams JSON lines), union (bool: some SSE stream has named events). Rendered into
+    `src/runtime/stream.ts` only when an operation streams. -#}
+// Streaming responses: Server-Sent Events (the parsing rules of the WHATWG HTML
+// standard) and newline-delimited JSON. A stream is an `AsyncIterable`: the
+// body is read, split into lines and decoded as the consumer iterates, and the
+// connection is released when the stream ends, fails, or is closed (`close()`,
+// or leaving a `for await` loop early).
+
+import type { RawResponse } from "./http.js";
+
+/** An item or event of a stream whose text does not decode as documented. */
+export class StreamDecodeError extends Error {
+  override readonly name = "StreamDecodeError";
+  /** The raw text of the failing item (the data of the failing event). */
+  readonly text: string;
+  /** What the decoder threw. */
+  readonly reason: unknown;
+
+  constructor(text: string, reason: unknown) {
+    super(
+      `an item of the stream does not decode: ${reason instanceof Error ? reason.message : String(reason)}`,
+    );
+    this.text = text;
+    this.reason = reason;
+  }
+}
+
+/** The body of a streaming response, read line by line. */
+class Body {
+  readonly status: number;
+  readonly headers: Headers;
+  private readonly reader: ReadableStreamDefaultReader<Uint8Array>;
+  private readonly release: (() => void) | undefined;
+  private closed = false;
+
+  constructor(response: RawResponse) {
+    this.status = response.status;
+    this.headers = response.headers;
+    const stream =
+      response.stream ??
+      new ReadableStream<Uint8Array>({
+        start: (controller) => {
+          controller.close();
+        },
+      });
+    this.reader = stream.getReader();
+    this.release = response.release;
+  }
+
+  /** Stops reading and releases the connection (harmless when already closed). */
+  close(): void {
+    if (this.closed) {
+      return;
+    }
+    this.closed = true;
+    this.reader.cancel().catch(() => undefined);
+    this.release?.();
+  }
+
+  /**
+   * The lines of the body. With `anyBreak`, `\n`, `\r\n` and `\r` end a
+   * line (SSE); otherwise only `\n` does. The last line may lack its break.
+   */
+  async *lines(anyBreak: boolean): AsyncGenerator<string, void, undefined> {
+    const decoder = new TextDecoder();
+    const breaks = anyBreak ? /\r\n|\r|\n/g : /\n/g;
+    let buffer = "";
+    let skipLf = false;
+    try {
+      for (;;) {
+        const { done, value } = await this.reader.read();
+        let text = done ? decoder.decode() : decoder.decode(value, { stream: true });
+        if (skipLf && text.startsWith("\n")) {
+          text = text.slice(1);
+        }
+        if (text.length > 0) {
+          skipLf = false;
+        }
+        buffer += text;
+        let start = 0;
+        for (;;) {
+          breaks.lastIndex = start;
+          const found = breaks.exec(buffer);
+          if (found === null) {
+            break;
+          }
+          yield buffer.slice(start, found.index);
+          start = found.index + found[0].length;
+          // A CR at the end of the buffer may be the first half of a CRLF.
+          skipLf = found[0] === "\r" && start === buffer.length;
+        }
+        buffer = buffer.slice(start);
+        if (done) {
+          break;
+        }
+      }
+      if (buffer.length > 0) {
+        yield buffer;
+      }
+    } finally {
+      this.close();
+    }
+  }
+}
+{% if sse %}
+
+/** One Server-Sent Event of a `text/event-stream` response. */
+export interface SseEvent<T> {
+  /** The event name (`message` when the block had no `event:` line). */
+  readonly event: string;
+  /** The decoded `data` (several `data:` lines are joined with a line feed). */
+  readonly data: T;
+  /** The last event ID in effect when the event was dispatched. */
+  readonly id: string | undefined;
+  /** The reconnection time in milliseconds, when this event's block set one. */
+  readonly retry: number | undefined;
+}
+
+/** Decodes the `data` of an event (and gets its name). */
+export type EventDecoder<T> = (data: string, event: string) => T;
+
+/**
+ * The events of a `text/event-stream` response, in order. Iterate it once
+ * with `for await`; `close()` stops the stream early.
+ *
+ * Iteration throws `StreamDecodeError` for an event whose data does not
+ * decode, and the network's own error when the connection fails.
+ */
+export class EventStream<T> implements AsyncIterable<SseEvent<T>> {
+  /** The HTTP status of the response. */
+  readonly status: number;
+  /** The response headers (case-insensitive; the declared ones are not typed). */
+  readonly headers: Headers;
+  private readonly body: Body;
+  private readonly decode: EventDecoder<T>;
+  private lastId: string | undefined;
+  private reconnect: number | undefined;
+
+  constructor(response: RawResponse, decode: EventDecoder<T>) {
+    this.body = new Body(response);
+    this.status = this.body.status;
+    this.headers = this.body.headers;
+    this.decode = decode;
+  }
+
+  /**
+   * The last event ID the stream has set: the `id` of the last block ended by
+   * a blank line, even when that block had no `data` (so no event);
+   * `undefined` when none did (or the last one was empty). A block cut off by
+   * the end of the connection does not count. Pass it as `Last-Event-ID`
+   * (`options.headers`) to resume.
+   */
+  get lastEventId(): string | undefined {
+    return this.lastId;
+  }
+
+  /** The latest valid `retry:` value in milliseconds, `undefined` when none came. */
+  get retry(): number | undefined {
+    return this.reconnect;
+  }
+
+  /** Stops reading and releases the connection. */
+  close(): void {
+    this.body.close();
+  }
+
+  async *[Symbol.asyncIterator](): AsyncGenerator<SseEvent<T>, void, undefined> {
+    let event = "";
+    let data: string[] = [];
+    let retry: number | undefined;
+    let idBuffer = "";
+    for await (const line of this.body.lines(true)) {
+      if (line === "") {
+        this.lastId = idBuffer === "" ? undefined : idBuffer;
+        if (data.length > 0) {
+          const text = data.join("\n");
+          const name = event === "" ? "message" : event;
+          let decoded: T;
+          try {
+            decoded = this.decode(text, name);
+          } catch (e) {
+            throw new StreamDecodeError(text, e);
+          }
+          yield { event: name, data: decoded, id: this.lastId, retry };
+        }
+        event = "";
+        data = [];
+        retry = undefined;
+        continue;
+      }
+      if (line.startsWith(":")) {
+        continue;
+      }
+      const colon = line.indexOf(":");
+      const field = colon < 0 ? line : line.slice(0, colon);
+      let value = colon < 0 ? "" : line.slice(colon + 1);
+      if (value.startsWith(" ")) {
+        value = value.slice(1);
+      }
+      if (field === "event") {
+        event = value;
+      } else if (field === "data") {
+        data.push(value);
+      } else if (field === "id") {
+        if (!value.includes("\0")) {
+          idBuffer = value;
+        }
+      } else if (field === "retry" && /^[0-9]+$/.test(value)) {
+        retry = Number(value);
+        this.reconnect = retry;
+      }
+    }
+  }
+}
+
+/** The events of `response`, `decode` turning each one's data into a value. */
+export function eventStream<T>(response: RawResponse, decode: EventDecoder<T>): EventStream<T> {
+  return new EventStream(response, decode);
+}
+{% endif %}
+{% if union %}
+
+/** How the data of a named event is read: JSON, plain text, or absent. */
+export type EventKind = "json" | "text" | "none";
+
+/**
+ * The JSON text `{"event": name, "data": …}` of an event, with `data` as its
+ * declaration in `kinds` says (an event it does not list gets the raw text,
+ * so the open union decodes it as unknown).
+ */
+export function eventValue(
+  kinds: ReadonlyMap<string, EventKind>,
+  event: string,
+  data: string,
+): string {
+  const kind = kinds.get(event);
+  if (kind === "none") {
+    return JSON.stringify({ event });
+  }
+  if (kind === "json") {
+    return JSON.stringify({ event, data: JSON.parse(data) as unknown });
+  }
+  return JSON.stringify({ event, data });
+}
+{% endif %}
+{% if lines %}
+
+/** Decodes one line of a JSON-lines response. */
+export type LineDecoder<T> = (text: string) => T;
+
+/**
+ * The items of a newline-delimited JSON response (NDJSON, JSON Lines,
+ * single-line JSON text sequences), in order. Iterate it once with
+ * `for await`; `close()` stops the stream early.
+ *
+ * Iteration throws `StreamDecodeError` for a line that does not decode, and
+ * the network's own error when the connection fails.
+ */
+export class JsonLines<T> implements AsyncIterable<T> {
+  /** The HTTP status of the response. */
+  readonly status: number;
+  /** The response headers (case-insensitive; the declared ones are not typed). */
+  readonly headers: Headers;
+  private readonly body: Body;
+  private readonly decode: LineDecoder<T>;
+
+  constructor(response: RawResponse, decode: LineDecoder<T>) {
+    this.body = new Body(response);
+    this.status = this.body.status;
+    this.headers = this.body.headers;
+    this.decode = decode;
+  }
+
+  /** Stops reading and releases the connection. */
+  close(): void {
+    this.body.close();
+  }
+
+  async *[Symbol.asyncIterator](): AsyncGenerator<T, void, undefined> {
+    for await (const line of this.body.lines(false)) {
+      const unbroken = line.endsWith("\r") ? line.slice(0, -1) : line;
+      // A JSON text sequence (RFC 7464) starts each record with a record separator.
+      const text = unbroken.startsWith("\u001e") ? unbroken.slice(1) : unbroken;
+      if (text.trim() === "") {
+        continue;
+      }
+      let item: T;
+      try {
+        item = this.decode(text);
+      } catch (e) {
+        throw new StreamDecodeError(text, e);
+      }
+      yield item;
+    }
+  }
+}
+
+/** The items of `response`, `decode` turning each line into a value. */
+export function jsonLines<T>(response: RawResponse, decode: LineDecoder<T>): JsonLines<T> {
+  return new JsonLines(response, decode);
+}
+{% endif %}

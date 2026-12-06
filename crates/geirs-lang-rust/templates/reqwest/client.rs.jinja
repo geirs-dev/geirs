@@ -1,0 +1,550 @@
+{# geirs:template reqwest/client.rs.jinja v4 min v4 #}
+{#- View: doc (`//!` lines), uses (`use` paths from type overrides),
+    schemes: [{field, method, kind ("token" | "basic"), doc (lines)}],
+    operations (the methods of `impl Client`, each already rendered; they
+    call `rt::send(request, &self.options)`),
+    types (params structs, argument structs and enums, each rendered),
+    sse / lines (bool: some operation streams server-sent events / JSON
+    lines; the stream types and decoders are emitted only then). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for u in uses %}
+
+use {{ u }};
+{% endfor %}
+{% raw %}
+
+use reqwest::StatusCode;
+use reqwest::header::HeaderMap;
+
+/// The result of an operation: its value, or an [`Error`] whose documented
+/// error bodies are of type `E`.
+pub type ApiResult<T, E = std::convert::Infallible> = std::result::Result<T, Error<E>>;
+
+/// Why a call failed.
+#[derive(Debug, thiserror::Error)]
+pub enum Error<E = std::convert::Infallible> {
+    /// The request could not be sent, or the response could not be read
+    /// (connection, TLS, timeout, ...).
+    #[error("request failed: {0}")]
+    Transport(#[from] reqwest::Error),
+    /// The request could not be built: a value did not encode, validation
+    /// failed, a header value was invalid.
+    #[error("could not build the request: {0}")]
+    Request(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// A successful response did not decode as the documented type.
+    #[error("could not decode the response body: {0}")]
+    Decode(#[source] Box<dyn std::error::Error + Send + Sync>),
+    /// The server answered with a documented error status.
+    #[error("{0}")]
+    Api(Box<ApiError<E>>),
+    /// The server answered with a status the API description does not
+    /// document for this operation. The body is returned as received.
+    #[error("{0}")]
+    UnexpectedStatus(Box<UnexpectedStatus>),
+    /// None of the security requirements of the operation can be met with
+    /// the credentials configured on the client.
+    #[error("operation `{operation}` needs credentials for {alternatives}")]
+    MissingCredentials {
+        operation: &'static str,
+        alternatives: &'static str,
+    },
+}
+
+/// A documented error response: its status, headers and decoded body.
+#[derive(Debug, Clone)]
+pub struct ApiError<E> {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    /// The body, in the operation's error type (one variant per documented
+    /// status).
+    pub body: E,
+}
+
+impl<E> std::fmt::Display for ApiError<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "the server answered with status {}", self.status)
+    }
+}
+
+/// An undocumented response status, with the raw body.
+#[derive(Debug, Clone)]
+pub struct UnexpectedStatus {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    pub body: bytes::Bytes,
+}
+
+impl std::fmt::Display for UnexpectedStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "unexpected response status {}", self.status)
+    }
+}
+
+/// A success response together with its status and headers (returned by
+/// operations whose success response declares headers).
+#[derive(Debug, Clone)]
+pub struct Response<T> {
+    pub status: StatusCode,
+    pub headers: HeaderMap,
+    pub body: T,
+}
+{% endraw %}
+{% if sse or lines %}
+{% raw %}
+
+/// Why reading a stream failed. The call itself succeeded: the status was
+/// fine and the stream was returned; this is raised by the stream, per item.
+#[derive(Debug, thiserror::Error)]
+pub enum StreamError {
+    /// The connection failed while the stream was being read.
+    #[error("reading the stream failed: {0}")]
+    Transport(#[from] reqwest::Error),
+    /// An item (the data of an event, or a line) did not decode as the
+    /// documented type. The stream can be polled further.
+    #[error("could not decode a stream item: {0}")]
+    Decode(#[source] Box<dyn std::error::Error + Send + Sync>),
+}
+{% endraw %}
+{% endif %}
+{% if sse %}
+{% raw %}
+
+/// One Server-Sent Event, with its data decoded as `T`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SseEvent<T> {
+    /// The `event:` name; `message` when the event had none.
+    pub event: String,
+    /// The decoded `data:` lines.
+    pub data: T,
+    /// The last event ID in effect (the latest non-empty `id:` line so far).
+    pub id: Option<String>,
+    /// The reconnection time in milliseconds, set on the event whose block
+    /// carried a valid `retry:` line.
+    pub retry: Option<u64>,
+}
+
+/// A stream of Server-Sent Events (`text/event-stream`), parsed as the WHATWG
+/// specification says. It implements [`futures_core::Stream`]; dropping it
+/// closes the connection. Reconnecting is not done: to resume after an
+/// error or the end of the stream, call the operation again with
+/// [`EventStream::last_event_id`] as the `Last-Event-ID` header (see
+/// [`RequestOptions::header`]), after [`EventStream::retry`].
+pub struct EventStream<T> {
+    status: reqwest::StatusCode,
+    headers: HeaderMap,
+    reader: rt::SseReader,
+    decode: fn(Vec<u8>) -> Result<T, rt::DecodeError>,
+}
+
+impl<T> EventStream<T> {
+    fn new(
+        response: reqwest::Response,
+        decode: fn(Vec<u8>) -> Result<T, rt::DecodeError>,
+        events: Option<&'static [(&'static str, rt::EventData)]>,
+    ) -> Self {
+        Self {
+            status: response.status(),
+            headers: response.headers().clone(),
+            reader: rt::SseReader::new(response, events),
+            decode,
+        }
+    }
+
+    /// The status of the response.
+    pub fn status(&self) -> reqwest::StatusCode {
+        self.status
+    }
+
+    /// The headers of the response (names are case-insensitive), also those
+    /// the specification declares: they are not typed.
+    pub fn headers(&self) -> &HeaderMap {
+        &self.headers
+    }
+
+    /// The last event ID: the value of the latest `id:` line of a block
+    /// that ended with a blank line, even when the block dispatched no
+    /// event (WHATWG). `None` when there is none. Reflects what has been
+    /// read so far.
+    pub fn last_event_id(&self) -> Option<&str> {
+        self.reader.last_event_id()
+    }
+
+    /// The reconnection time of the latest valid `retry:` line read so far.
+    pub fn retry(&self) -> Option<std::time::Duration> {
+        self.reader.retry()
+    }
+}
+
+impl<T> std::fmt::Debug for EventStream<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EventStream").finish_non_exhaustive()
+    }
+}
+
+impl<T> futures_core::Stream for EventStream<T> {
+    type Item = Result<SseEvent<T>, StreamError>;
+
+    fn poll_next(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Self::Item>> {
+        let this = &mut *self;
+        let item = match std::task::ready!(this.reader.poll_event(cx)) {
+            None => None,
+            Some(Err(e)) => Some(Err(e)),
+            Some(Ok(raw)) => Some(
+                (this.decode)(raw.data)
+                    .map(|data| SseEvent {
+                        event: raw.event,
+                        data,
+                        id: raw.id,
+                        retry: raw.retry,
+                    })
+                    .map_err(|e| StreamError::Decode(e.0)),
+            ),
+        };
+        std::task::Poll::Ready(item)
+    }
+}
+{% endraw %}
+{% endif %}
+{% if lines %}
+{% raw %}
+
+/// A stream of JSON values, one per line (`application/x-ndjson`,
+/// `application/jsonl`, JSON text sequences). It implements
+/// [`futures_core::Stream`]; dropping it closes the connection. A trailing
+/// `\r`, a leading record separator (`0x1E`) and blank lines are ignored.
+pub struct JsonLines<T> {
+    status: reqwest::StatusCode,
+    headers: HeaderMap,
+    reader: rt::LineReader,
+    decode: fn(Vec<u8>) -> Result<T, rt::DecodeError>,
+}
+
+impl<T> JsonLines<T> {
+    fn new(
+        response: reqwest::Response,
+        decode: fn(Vec<u8>) -> Result<T, rt::DecodeError>,
+    ) -> Self {
+        Self {
+            status: response.status(),
+            headers: response.headers().clone(),
+            reader: rt::LineReader::new(response),
+            decode,
+        }
+    }
+
+    /// The status of the response.
+    pub fn status(&self) -> reqwest::StatusCode {
+        self.status
+    }
+
+    /// The headers of the response (names are case-insensitive), also those
+    /// the specification declares: they are not typed.
+    pub fn headers(&self) -> &HeaderMap {
+        &self.headers
+    }
+}
+
+impl<T> std::fmt::Debug for JsonLines<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("JsonLines").finish_non_exhaustive()
+    }
+}
+
+impl<T> futures_core::Stream for JsonLines<T> {
+    type Item = Result<T, StreamError>;
+
+    fn poll_next(
+        mut self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Option<Self::Item>> {
+        let this = &mut *self;
+        let item = match std::task::ready!(this.reader.poll_line(cx)) {
+            None => None,
+            Some(Err(e)) => Some(Err(e)),
+            Some(Ok(line)) => Some((this.decode)(line).map_err(|e| StreamError::Decode(e.0))),
+        };
+        std::task::Poll::Ready(item)
+    }
+}
+{% endraw %}
+{% endif %}
+{% raw %}
+
+/// Credentials by security scheme. Debug output never shows secrets.
+#[derive(Clone, Default)]
+pub struct Credentials {
+{% endraw %}
+{% for s in schemes %}
+{% for line in s.doc %}
+    {{ line }}
+{% endfor %}
+    pub {{ s.field }}: {% if s.kind == "basic" %}Option<(String, String)>{% else %}Option<String>{% endif %},
+{% endfor %}
+{% raw %}
+}
+
+impl std::fmt::Debug for Credentials {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Credentials")
+{% endraw %}
+{% for s in schemes %}
+            .field("{{ s.field }}", &self.{{ s.field }}.as_ref().map(|_| "<redacted>"))
+{% endfor %}
+{% raw %}
+            .finish()
+    }
+}
+
+/// Settings for some calls only, given to [`Client::with_options`].
+///
+/// They win over the client's own: each header replaces the headers of the
+/// same name (case-insensitive) that the client, the operation or its
+/// authentication would send, so a call can send another `Authorization`;
+/// the timeout replaces the client's, and [`RequestOptions::no_timeout`]
+/// turns it off. Settings left unset keep the client's. Debug output never
+/// shows header values.
+#[derive(Clone, Default)]
+pub struct RequestOptions {
+    headers: HeaderMap,
+    timeout: rt::Timeout,
+    error: Option<String>,
+}
+
+impl RequestOptions {
+    /// No settings: the client's own apply.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Sends this header instead of any header of the same name. Several
+    /// values given for one name are all sent. An invalid name or value
+    /// fails the call with [`Error::Request`] before anything is sent.
+    #[must_use]
+    pub fn header(mut self, name: &str, value: &str) -> Self {
+        match (
+            reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+            reqwest::header::HeaderValue::from_str(value),
+        ) {
+            (Ok(n), Ok(v)) => {
+                self.headers.append(n, v);
+            }
+            _ => {
+                if self.error.is_none() {
+                    self.error = Some(format!("invalid header `{name}` in the request options"));
+                }
+            }
+        }
+        self
+    }
+
+    /// Fails calls that take longer than this, instead of the client's
+    /// timeout.
+    #[must_use]
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.timeout = rt::Timeout::After(timeout);
+        self
+    }
+
+    /// No timeout, whatever the client's. A timeout configured on an
+    /// injected `reqwest::Client` still applies.
+    #[must_use]
+    pub fn no_timeout(mut self) -> Self {
+        self.timeout = rt::Timeout::Off;
+        self
+    }
+
+    /// `later` over `self`: its headers replace those of the same name, its
+    /// timeout (when set) replaces this one.
+    fn merge(mut self, later: Self) -> Self {
+        self.headers.extend(later.headers);
+        if !matches!(later.timeout, rt::Timeout::Client) {
+            self.timeout = later.timeout;
+        }
+        self.error = self.error.or(later.error);
+        self
+    }
+}
+
+impl std::fmt::Debug for RequestOptions {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RequestOptions")
+            .field("headers", &self.headers.keys().collect::<Vec<_>>())
+            .field("timeout", &self.timeout)
+            .field("error", &self.error)
+            .finish()
+    }
+}
+
+/// A client for the API. Cheap to clone; clones share the connection pool.
+#[derive(Debug, Clone)]
+pub struct Client {
+    http: reqwest::Client,
+    base_url: String,
+    headers: HeaderMap,
+    timeout: Option<std::time::Duration>,
+    credentials: Credentials,
+    options: RequestOptions,
+}
+
+/// Builds a [`Client`].
+#[derive(Debug)]
+pub struct ClientBuilder {
+    base_url: String,
+    http: Option<reqwest::Client>,
+    headers: HeaderMap,
+    timeout: Option<std::time::Duration>,
+    credentials: Credentials,
+    error: Option<String>,
+}
+
+impl ClientBuilder {
+    /// Uses this `reqwest::Client` (proxies, TLS identity for mutual TLS,
+    /// connection settings) instead of a default one.
+    #[must_use]
+    pub fn http_client(mut self, client: reqwest::Client) -> Self {
+        self.http = Some(client);
+        self
+    }
+
+    /// Sends this header with every request.
+    #[must_use]
+    pub fn default_header(mut self, name: &str, value: &str) -> Self {
+        match (
+            reqwest::header::HeaderName::from_bytes(name.as_bytes()),
+            reqwest::header::HeaderValue::from_str(value),
+        ) {
+            (Ok(n), Ok(v)) => {
+                self.headers.append(n, v);
+            }
+            _ => self.error = Some(format!("invalid default header `{name}`")),
+        }
+        self
+    }
+
+    /// Fails requests that take longer than this.
+    #[must_use]
+    pub fn timeout(mut self, timeout: std::time::Duration) -> Self {
+        self.timeout = Some(timeout);
+        self
+    }
+{% endraw %}
+{% for s in schemes %}
+
+{% for line in s.doc %}
+    {{ line }}
+{% endfor %}
+    #[must_use]
+{% if s.kind == "basic" %}
+    pub fn {{ s.method }}(mut self, user: impl Into<String>, password: impl Into<String>) -> Self {
+        self.credentials.{{ s.field }} = Some((user.into(), password.into()));
+        self
+    }
+{% else %}
+    pub fn {{ s.method }}(mut self, value: impl Into<String>) -> Self {
+        self.credentials.{{ s.field }} = Some(value.into());
+        self
+    }
+{% endif %}
+{% endfor %}
+{% raw %}
+
+    /// Builds the client.
+    pub fn build(self) -> Result<Client, Error> {
+        if let Some(message) = self.error {
+            return Err(Error::Request(message.into()));
+        }
+        let http = match self.http {
+            Some(http) => http,
+            None => reqwest::Client::builder().build()?,
+        };
+        Ok(Client {
+            http,
+            base_url: self.base_url,
+            headers: self.headers,
+            timeout: self.timeout,
+            credentials: self.credentials,
+            options: RequestOptions::default(),
+        })
+    }
+}
+
+impl Client {
+    /// Starts a builder. `base_url` is the server URL without a trailing
+    /// slash (including any path prefix of the API).
+    pub fn builder(base_url: impl Into<String>) -> ClientBuilder {
+        let mut base_url = base_url.into();
+        while base_url.ends_with('/') {
+            base_url.pop();
+        }
+        ClientBuilder {
+            base_url,
+            http: None,
+            headers: HeaderMap::new(),
+            timeout: None,
+            credentials: Credentials::default(),
+            error: None,
+        }
+    }
+
+    /// A client with default settings and no credentials.
+    pub fn new(base_url: impl Into<String>) -> Result<Self, Error> {
+        Self::builder(base_url).build()
+    }
+
+    /// The credentials this client was built with.
+    pub fn credentials(&self) -> &Credentials {
+        &self.credentials
+    }
+
+    /// This client with `options` for the calls made through it, as in
+    /// `client.with_options(RequestOptions::new().no_timeout()).<operation>(..)`.
+    /// `options` win over the client's settings and over those of an
+    /// earlier `with_options`; `self` is unchanged. Cheap: the copy shares
+    /// the connection pool.
+    #[must_use]
+    pub fn with_options(&self, options: RequestOptions) -> Self {
+        let mut client = self.clone();
+        client.options = client.options.merge(options);
+        client
+    }
+
+    /// Starts a request (used by the operation methods).
+    #[doc(hidden)]
+    pub fn request(
+        &self,
+        method: reqwest::Method,
+        path: &str,
+        query: &rt::Query,
+    ) -> reqwest::RequestBuilder {
+        let mut url = format!("{}{}", self.base_url, path);
+        if !query.is_empty() {
+            url.push('?');
+            url.push_str(query.as_str());
+        }
+        let mut request = self.http.request(method, url).headers(self.headers.clone());
+        if let Some(timeout) = self.timeout {
+            request = request.timeout(timeout);
+        }
+        request
+    }
+}
+
+/// Support code of the generated operations (not a stable API).
+#[doc(hidden)]
+pub mod rt;
+
+impl Client {
+{% endraw %}
+{% for item in operations %}
+{{ item }}
+{% endfor %}
+}
+{% for item in types %}
+
+{{ item }}
+{% endfor %}

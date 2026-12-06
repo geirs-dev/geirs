@@ -1,0 +1,112 @@
+{# geirs:template serde/enum.rs.jinja v1 #}
+{#- View: name, doc, attrs, string (bool: string repr; else integer), int_ty,
+    open, unknown (fallback variant name), unknown_ty, expected (Rust slice
+    literal of wire values), variants: [{name, literal, doc}], validate. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+pub enum {{ name }} {
+{% for v in variants %}
+{% for line in v.doc %}
+    {{ line }}
+{% endfor %}
+    {{ v.name }},
+{% endfor %}
+{% if open %}
+    /// A value this client does not know, kept as received.
+    {{ unknown }}({{ unknown_ty }}),
+{% endif %}
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl {{ name }} {
+    /// The wire value.
+{% if string %}
+    pub fn as_str(&self) -> &str {
+        match self {
+{% for v in variants %}
+            Self::{{ v.name }} => {{ v.literal }},
+{% endfor %}
+{% if open %}
+            Self::{{ unknown }}(value) => value.as_str(),
+{% endif %}
+        }
+    }
+{% else %}
+    pub fn value(&self) -> {{ int_ty }} {
+        match self {
+{% for v in variants %}
+            Self::{{ v.name }} => {{ v.literal }},
+{% endfor %}
+{% if open %}
+            Self::{{ unknown }}(value) => *value,
+{% endif %}
+        }
+    }
+{% endif %}
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl std::fmt::Display for {{ name }} {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+{% if string %}
+        f.write_str(self.as_str())
+{% else %}
+        write!(f, "{}", self.value())
+{% endif %}
+    }
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl serde::Serialize for {{ name }} {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+{% if string %}
+        serializer.serialize_str(self.as_str())
+{% else %}
+        serde::Serialize::serialize(&self.value(), serializer)
+{% endif %}
+    }
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl<'de> serde::Deserialize<'de> for {{ name }} {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+{% if string %}
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+{% for v in variants %}
+            {{ v.literal }} => Ok(Self::{{ v.name }}),
+{% endfor %}
+{% if open %}
+            _ => Ok(Self::{{ unknown }}(value)),
+{% else %}
+            other => Err(serde::de::Error::unknown_variant(other, {{ expected }})),
+{% endif %}
+        }
+{% else %}
+        let value = <{{ int_ty }} as serde::Deserialize>::deserialize(deserializer)?;
+        match value {
+{% for v in variants %}
+            {{ v.literal }} => Ok(Self::{{ v.name }}),
+{% endfor %}
+{% if open %}
+            other => Ok(Self::{{ unknown }}(other)),
+{% else %}
+            other => Err(serde::de::Error::custom(format!("unknown value {other}, expected one of {}", {{ expected_text }}))),
+{% endif %}
+        }
+{% endif %}
+    }
+}
+{{ validate }}

@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Never: false
+    NotEverything:
+      type: string
+      not: {}
+    NeverMember:
+      allOf:
+        - type: object
+          properties:
+            a: {type: string}
+        - false

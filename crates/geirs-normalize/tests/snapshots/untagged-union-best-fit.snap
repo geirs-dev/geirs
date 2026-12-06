@@ -1,0 +1,1653 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/SummaryOrMap",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/MapOrSummary",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/DeepOrWide",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/WideOrDeep",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/SummaryOrExtras",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/MaybeMap",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/NullableVariant",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Nested",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Tie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/ReversedTie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/NumberOrText",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Tree",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/BlobOrSummary",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-BYTES-IN-JSON",
+      "severity": "warning",
+      "message": "field `data` holds raw bytes (`format: binary`) but `Blob` is sent as JSON",
+      "location": "#/components/schemas/Blob/properties/data",
+      "hint": "use `format: byte` (base64) for binary data inside JSON"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `DeepOrWide`, all required properties of `Deep` are properties of `Wide`, so a value of `Wide` may also decode as `Deep`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/DeepOrWide",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `WideOrDeep`, all required properties of `Wide` are properties of `Deep`, so a value of `Deep` may also decode as `Wide`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/WideOrDeep",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `SummaryOrExtras`, all required properties of `Summary` are properties of `Extras`, so a value of `Extras` may also decode as `Summary`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/SummaryOrExtras",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `Tie`, all required properties of `Left` are properties of `Right`, so a value of `Right` may also decode as `Left`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/Tie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `ReversedTie`, all required properties of `Right` are properties of `Left`, so a value of `Left` may also decode as `Right`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/ReversedTie",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `NumberOrText`, all required properties of `Number` are properties of `Text`, so a value of `Text` may also decode as `Number`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/NumberOrText",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "I-UNION-VARIANT-OVERLAP",
+      "severity": "info",
+      "message": "in the untagged union `BlobOrSummary`, all required properties of `Summary` are properties of `Blob`, so a value of `Blob` may also decode as `Summary`; decoders first try the variant that knows more of the value's keys",
+      "location": "#/components/schemas/BlobOrSummary",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "untagged-union-best-fit",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "SummaryOrMap": {
+        "name": {
+          "original": "SummaryOrMap",
+          "words": [
+            "summary",
+            "or",
+            "map"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SummaryOrMap",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ]
+      },
+      "MapOrSummary": {
+        "name": {
+          "original": "MapOrSummary",
+          "words": [
+            "map",
+            "or",
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/MapOrSummary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          },
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          }
+        ]
+      },
+      "DeepOrWide": {
+        "name": {
+          "original": "DeepOrWide",
+          "words": [
+            "deep",
+            "or",
+            "wide"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/DeepOrWide",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Deep",
+              "words": [
+                "deep"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Deep"
+            }
+          },
+          {
+            "name": {
+              "original": "Wide",
+              "words": [
+                "wide"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Wide"
+            }
+          }
+        ]
+      },
+      "WideOrDeep": {
+        "name": {
+          "original": "WideOrDeep",
+          "words": [
+            "wide",
+            "or",
+            "deep"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/WideOrDeep",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Wide",
+              "words": [
+                "wide"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Wide"
+            }
+          },
+          {
+            "name": {
+              "original": "Deep",
+              "words": [
+                "deep"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Deep"
+            }
+          }
+        ]
+      },
+      "SummaryOrExtras": {
+        "name": {
+          "original": "SummaryOrExtras",
+          "words": [
+            "summary",
+            "or",
+            "extras"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SummaryOrExtras",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "Extras",
+              "words": [
+                "extras"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Extras"
+            }
+          }
+        ]
+      },
+      "MaybeMap": {
+        "name": {
+          "original": "MaybeMap",
+          "words": [
+            "maybe",
+            "map"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/MaybeMap",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ]
+      },
+      "NullableVariant": {
+        "name": {
+          "original": "NullableVariant",
+          "words": [
+            "nullable",
+            "variant"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NullableVariant",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "MaybeSummary",
+              "words": [
+                "maybe",
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "nullable",
+              "inner": {
+                "kind": "named",
+                "id": "MaybeSummary"
+              }
+            }
+          },
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "integer",
+                "bits": 64,
+                "signed": true
+              }
+            }
+          }
+        ]
+      },
+      "MaybeSummary": {
+        "name": {
+          "original": "MaybeSummary",
+          "words": [
+            "maybe",
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/MaybeSummary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Summary"
+        }
+      },
+      "Nested": {
+        "name": {
+          "original": "Nested",
+          "words": [
+            "nested"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nested",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "SummaryOrMap",
+              "words": [
+                "summary",
+                "or",
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SummaryOrMap"
+            }
+          },
+          {
+            "name": {
+              "original": "Texts",
+              "words": [
+                "texts"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Texts"
+            }
+          }
+        ]
+      },
+      "Texts": {
+        "name": {
+          "original": "Texts",
+          "words": [
+            "texts"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Texts",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "string"
+          }
+        }
+      },
+      "Tie": {
+        "name": {
+          "original": "Tie",
+          "words": [
+            "tie"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tie",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Left",
+              "words": [
+                "left"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Left"
+            }
+          },
+          {
+            "name": {
+              "original": "Right",
+              "words": [
+                "right"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Right"
+            }
+          }
+        ]
+      },
+      "ReversedTie": {
+        "name": {
+          "original": "ReversedTie",
+          "words": [
+            "reversed",
+            "tie"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ReversedTie",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Right",
+              "words": [
+                "right"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Right"
+            }
+          },
+          {
+            "name": {
+              "original": "Left",
+              "words": [
+                "left"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Left"
+            }
+          }
+        ]
+      },
+      "NumberOrText": {
+        "name": {
+          "original": "NumberOrText",
+          "words": [
+            "number",
+            "or",
+            "text"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/NumberOrText",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Number",
+              "words": [
+                "number"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Number"
+            }
+          },
+          {
+            "name": {
+              "original": "Text",
+              "words": [
+                "text"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Text"
+            }
+          }
+        ]
+      },
+      "Tree": {
+        "name": {
+          "original": "Tree",
+          "words": [
+            "tree"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tree",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 0
+            },
+            "target": "Branch",
+            "through_collection": false
+          },
+          {
+            "slot": {
+              "kind": "untagged_variant",
+              "index": 1
+            },
+            "target": "Tree",
+            "through_collection": true
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Branch",
+              "words": [
+                "branch"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Branch"
+            }
+          },
+          {
+            "name": {
+              "original": "map",
+              "words": [
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "Tree"
+              }
+            }
+          },
+          {
+            "name": {
+              "original": "integer",
+              "words": [
+                "integer"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            }
+          }
+        ]
+      },
+      "Branch": {
+        "name": {
+          "original": "Branch",
+          "words": [
+            "branch"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Branch",
+        "recursive_via": [
+          {
+            "slot": {
+              "kind": "field",
+              "wire_name": "next"
+            },
+            "target": "Tree",
+            "through_collection": false
+          }
+        ],
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Branch/properties/total"
+          },
+          {
+            "wire_name": "next",
+            "name": {
+              "original": "next",
+              "words": [
+                "next"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Tree"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Branch/properties/next"
+          }
+        ]
+      },
+      "BlobOrSummary": {
+        "name": {
+          "original": "BlobOrSummary",
+          "words": [
+            "blob",
+            "or",
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/BlobOrSummary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Summary",
+              "words": [
+                "summary"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Summary"
+            }
+          },
+          {
+            "name": {
+              "original": "Blob",
+              "words": [
+                "blob"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Blob"
+            }
+          }
+        ]
+      },
+      "Holder": {
+        "name": {
+          "original": "Holder",
+          "words": [
+            "holder"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Holder",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "value",
+            "name": {
+              "original": "value",
+              "words": [
+                "value"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "SummaryOrMap"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/value"
+          },
+          {
+            "wire_name": "maybe",
+            "name": {
+              "original": "maybe",
+              "words": [
+                "maybe"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "MaybeMap"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Holder/properties/maybe"
+          },
+          {
+            "wire_name": "other",
+            "name": {
+              "original": "other",
+              "words": [
+                "other"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "DeepOrWide"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Holder/properties/other"
+          }
+        ]
+      },
+      "Summary": {
+        "name": {
+          "original": "Summary",
+          "words": [
+            "summary"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Summary",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Summary/properties/total"
+          }
+        ]
+      },
+      "Extras": {
+        "name": {
+          "original": "Extras",
+          "words": [
+            "extras"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Extras",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Extras/properties/total"
+          }
+        ],
+        "additional": {
+          "kind": "primitive",
+          "type": "integer",
+          "bits": 64,
+          "signed": true
+        }
+      },
+      "Deep": {
+        "name": {
+          "original": "Deep",
+          "words": [
+            "deep"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Deep",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "inner",
+            "name": {
+              "original": "inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Deep/properties/inner"
+          }
+        ]
+      },
+      "Inner": {
+        "name": {
+          "original": "Inner",
+          "words": [
+            "inner"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Inner",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inner/properties/a"
+          },
+          {
+            "wire_name": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inner/properties/b"
+          },
+          {
+            "wire_name": "c",
+            "name": {
+              "original": "c",
+              "words": [
+                "c"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inner/properties/c"
+          },
+          {
+            "wire_name": "d",
+            "name": {
+              "original": "d",
+              "words": [
+                "d"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inner/properties/d"
+          }
+        ]
+      },
+      "Wide": {
+        "name": {
+          "original": "Wide",
+          "words": [
+            "wide"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Wide",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "inner",
+            "name": {
+              "original": "inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "json_value"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Wide/properties/inner"
+          },
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Wide/properties/x"
+          },
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Wide/properties/y"
+          }
+        ]
+      },
+      "Left": {
+        "name": {
+          "original": "Left",
+          "words": [
+            "left"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Left",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Left/properties/id"
+          },
+          {
+            "wire_name": "left",
+            "name": {
+              "original": "left",
+              "words": [
+                "left"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Left/properties/left"
+          }
+        ]
+      },
+      "Right": {
+        "name": {
+          "original": "Right",
+          "words": [
+            "right"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Right",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Right/properties/id"
+          },
+          {
+            "wire_name": "right",
+            "name": {
+              "original": "right",
+              "words": [
+                "right"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Right/properties/right"
+          }
+        ]
+      },
+      "Number": {
+        "name": {
+          "original": "Number",
+          "words": [
+            "number"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Number",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "value",
+            "name": {
+              "original": "value",
+              "words": [
+                "value"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Number/properties/value"
+          }
+        ]
+      },
+      "Text": {
+        "name": {
+          "original": "Text",
+          "words": [
+            "text"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Text",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "value",
+            "name": {
+              "original": "value",
+              "words": [
+                "value"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Text/properties/value"
+          }
+        ]
+      },
+      "Blob": {
+        "name": {
+          "original": "Blob",
+          "words": [
+            "blob"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Blob",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Blob/properties/total"
+          },
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "binary"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Blob/properties/data"
+          },
+          {
+            "wire_name": "at",
+            "name": {
+              "original": "at",
+              "words": [
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Blob/properties/at"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "SummaryOrMap",
+      "MapOrSummary",
+      "DeepOrWide",
+      "WideOrDeep",
+      "SummaryOrExtras",
+      "MaybeMap",
+      "NullableVariant",
+      "MaybeSummary",
+      "Nested",
+      "Texts",
+      "Tie",
+      "ReversedTie",
+      "NumberOrText",
+      "Tree",
+      "Branch",
+      "BlobOrSummary",
+      "Holder",
+      "Summary",
+      "Extras",
+      "Deep",
+      "Inner",
+      "Wide",
+      "Left",
+      "Right",
+      "Number",
+      "Text",
+      "Blob"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "untagged_union",
+      "count": 13,
+      "sources": [
+        "#/components/schemas/BlobOrSummary",
+        "#/components/schemas/DeepOrWide",
+        "#/components/schemas/MapOrSummary",
+        "#/components/schemas/MaybeMap",
+        "#/components/schemas/Nested"
+      ]
+    },
+    {
+      "feature": "recursion",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Branch",
+        "#/components/schemas/Tree"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 6,
+      "sources": [
+        "#/components/schemas/MapOrSummary",
+        "#/components/schemas/MaybeMap",
+        "#/components/schemas/NullableVariant",
+        "#/components/schemas/SummaryOrMap",
+        "#/components/schemas/Texts"
+      ]
+    },
+    {
+      "feature": "additional_properties",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Extras"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Holder/properties/maybe"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/NullableVariant"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 21,
+      "sources": [
+        "#/components/schemas/Blob/properties/total",
+        "#/components/schemas/Branch/properties/total",
+        "#/components/schemas/Extras",
+        "#/components/schemas/Extras/properties/total",
+        "#/components/schemas/Inner/properties/a"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Blob/properties/at"
+      ]
+    },
+    {
+      "feature": "binary_in_models",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Blob/properties/data"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Wide/properties/inner"
+      ]
+    }
+  ]
+}

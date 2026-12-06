@@ -1,0 +1,40 @@
+spec: external-refs
+scenarios:
+  - name: get_pet_through_files
+    description: The path parameter and the 200 response come from other files; the Pet <-> Owner cycle spans two schema files (a ref back to the root file included).
+    operation: get_pet
+    input:
+      params: {id: 123e4567-e89b-12d3-a456-426614174000}
+    request:
+      method: GET
+      path: /pets/123e4567-e89b-12d3-a456-426614174000
+    response:
+      status: 200
+      body: {json: {id: 123e4567-e89b-12d3-a456-426614174000, name: Rex, owner: {name: Ann, tag: good, pets: [{id: 123e4567-e89b-12d3-a456-426614174001, name: Fido}]}}}
+    expect: {ok: {json: {id: 123e4567-e89b-12d3-a456-426614174000, name: Rex, owner: {name: Ann, tag: good, pets: [{id: 123e4567-e89b-12d3-a456-426614174001, name: Fido}]}}}}
+
+  - name: create_owner_through_files
+    description: The request body is a schema file; the response is a file whose name has a space.
+    operation: create_owner
+    input:
+      body: {json: {name: Ann, tag: bad}}
+    request:
+      method: POST
+      path: /owners
+      body: {json: {name: Ann, tag: bad}}
+    response:
+      status: 200
+      body: {json: {note: hi}}
+    expect: {ok: {json: {note: hi}}}
+
+  - name: create_shape_through_path_item_file
+    description: A path item file with a discriminator whose mapping points at schema files.
+    operation: create_shape
+    input:
+      body: {json: {kind: round, radius: 2.5}}
+    request:
+      method: POST
+      path: /shapes
+      body: {json: {kind: round, radius: 2.5}}
+    response: {status: 204}
+    expect: {ok: null}

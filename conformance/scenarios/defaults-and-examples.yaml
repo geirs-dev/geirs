@@ -1,0 +1,16 @@
+spec: defaults-and-examples
+scenarios:
+  - name: json_body_without_read_only_field
+    description: The read-only `version` is never sent; the server's copy is decoded.
+    operation: create_thing
+    input:
+      body: {json: {name: box, size: 3, tags: [a], version: 9, secret: s3}}
+    request:
+      method: POST
+      path: /things
+      headers: {Content-Type: application/json}
+      body: {json: {name: box, size: 3, tags: [a], secret: s3}}
+    response:
+      status: 201
+      body: {json: {name: box, size: 3, tags: [a], version: 1}}
+    expect: {ok: {json: {name: box, size: 3, tags: [a]}}}

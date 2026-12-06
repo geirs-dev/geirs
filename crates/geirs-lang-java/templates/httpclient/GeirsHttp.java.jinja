@@ -1,0 +1,603 @@
+{# geirs:template httpclient/GeirsHttp.java.jinja v2 min v2 #}
+{#- View: package, multipart, form (helpers for those bodies), n: the class
+    names of the client by their usual name (`n.GeirsHttp`, ...). -#}
+package {{ package }};
+
+/**
+ * The helpers that build the requests of the operations: parameter
+ * serialization per style, percent-encoding, header and cookie merging, and
+ * request bodies. Not part of the package's API: it may change whenever the
+ * package is generated again.
+ */
+final class {{ n.GeirsHttp }} {
+    private {{ n.GeirsHttp }}() {}
+
+    /** A parameter style. */
+    enum Style {
+        SIMPLE,
+        LABEL,
+        MATRIX,
+        FORM,
+        SPACE_DELIMITED,
+        PIPE_DELIMITED,
+        DEEP_OBJECT
+    }
+
+    /** Where a credential goes. */
+    enum Place {
+        HEADER,
+        QUERY,
+        COOKIE
+    }
+
+    /** A key and a value (an object member, a form field). */
+    record Pair(String key, String value) {}
+
+    /** Header fields whose names compare without regard to case; the last set wins. */
+    static final class Headers {
+        private final java.util.List<Pair> fields = new java.util.ArrayList<>();
+
+        /** Sets the field {@code name}, replacing every field of that name (any case). */
+        void set(String name, String value) {
+            this.fields.removeIf(f -> f.key().equalsIgnoreCase(name));
+            this.fields.add(new Pair(name, value));
+        }
+
+        java.util.List<Pair> fields() {
+            return this.fields;
+        }
+    }
+
+    /** A request being built. */
+    static final class Request {
+        final String method;
+        final StringBuilder path = new StringBuilder();
+        final java.util.List<String> query = new java.util.ArrayList<>();
+        final Headers headers = new Headers();
+        final java.util.List<String> cookies = new java.util.ArrayList<>();
+        byte[] body;
+        String contentType;
+
+        Request(String method) {
+            this.method = method;
+        }
+
+        void addPath(String literal) {
+            this.path.append(literal);
+        }
+
+        void setBody(byte[] data, String contentType) {
+            this.body = data;
+            this.contentType = contentType;
+        }
+
+        void addQuery(String name, String value, boolean allowReserved) {
+            this.query.add(escapeQuery(name, false) + "=" + escapeQuery(value, allowReserved));
+        }
+
+        void queryArray(String name, java.util.List<String> items, Style style, boolean explode, boolean allowReserved) {
+            if (items.isEmpty()) {
+                return;
+            }
+            if (explode) {
+                for (String item : items) {
+                    addQuery(name, item, allowReserved);
+                }
+                return;
+            }
+            this.query.add(escapeQuery(name, false) + "=" + joinQuery(items, queryDelimiter(style), allowReserved));
+        }
+
+        void queryObject(String name, java.util.List<Pair> pairs, Style style, boolean explode, boolean allowReserved) {
+            if (pairs.isEmpty()) {
+                return;
+            }
+            if (style == Style.DEEP_OBJECT) {
+                for (Pair pair : pairs) {
+                    addQuery(name + "[" + pair.key() + "]", pair.value(), allowReserved);
+                }
+            } else if (explode) {
+                for (Pair pair : pairs) {
+                    addQuery(pair.key(), pair.value(), allowReserved);
+                }
+            } else {
+                this.query.add(escapeQuery(name, false) + "=" + joinQuery(flatten(pairs), queryDelimiter(style), allowReserved));
+            }
+        }
+
+        void pathScalar(Style style, String name, String text) {
+            switch (style) {
+                case LABEL:
+                    this.path.append('.').append(escapePath(text));
+                    break;
+                case MATRIX:
+                    this.path.append(';').append(escapePath(name));
+                    if (!text.isEmpty()) {
+                        this.path.append('=').append(escapePath(text));
+                    }
+                    break;
+                default:
+                    this.path.append(escapePath(text));
+                    break;
+            }
+        }
+
+        void pathArray(Style style, String name, java.util.List<String> items, boolean explode) {
+            switch (style) {
+                case LABEL:
+                    this.path.append('.').append(joinPath(items, explode ? "." : ","));
+                    break;
+                case MATRIX:
+                    if (explode) {
+                        for (String item : items) {
+                            this.path.append(';').append(escapePath(name)).append('=').append(escapePath(item));
+                        }
+                    } else {
+                        this.path.append(';').append(escapePath(name)).append('=').append(joinPath(items, ","));
+                    }
+                    break;
+                default:
+                    this.path.append(joinPath(items, ","));
+                    break;
+            }
+        }
+
+        void pathObject(Style style, String name, java.util.List<Pair> pairs, boolean explode) {
+            switch (style) {
+                case LABEL:
+                    this.path.append('.').append(explode ? assigned(pairs, ".") : joinPath(flatten(pairs), ","));
+                    break;
+                case MATRIX:
+                    if (explode) {
+                        this.path.append(';').append(assigned(pairs, ";"));
+                    } else {
+                        this.path.append(';').append(escapePath(name)).append('=').append(joinPath(flatten(pairs), ","));
+                    }
+                    break;
+                default:
+                    this.path.append(explode ? assigned(pairs, ",") : joinPath(flatten(pairs), ","));
+                    break;
+            }
+        }
+
+        void addCookie(String name, String value) {
+            this.cookies.add(name + "=" + value);
+        }
+
+        void cookieArray(String name, java.util.List<String> items, boolean explode) {
+            if (explode) {
+                for (String item : items) {
+                    addCookie(name, item);
+                }
+            } else if (!items.isEmpty()) {
+                addCookie(name, String.join(",", items));
+            }
+        }
+
+        void cookieObject(String name, java.util.List<Pair> pairs, boolean explode) {
+            if (explode) {
+                for (Pair pair : pairs) {
+                    addCookie(pair.key(), pair.value());
+                }
+            } else if (!pairs.isEmpty()) {
+                addCookie(name, String.join(",", flatten(pairs)));
+            }
+        }
+    }
+
+    private static String assigned(java.util.List<Pair> pairs, String separator) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Pair pair : pairs) {
+            out.add(escapePath(pair.key()) + "=" + escapePath(pair.value()));
+        }
+        return String.join(separator, out);
+    }
+
+    static java.util.List<String> flatten(java.util.List<Pair> pairs) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Pair pair : pairs) {
+            out.add(pair.key());
+            out.add(pair.value());
+        }
+        return out;
+    }
+
+    static String headerArray(java.util.List<String> items) {
+        return String.join(",", items);
+    }
+
+    static String headerObject(java.util.List<Pair> pairs, boolean explode) {
+        if (!explode) {
+            return String.join(",", flatten(pairs));
+        }
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Pair pair : pairs) {
+            out.add(pair.key() + "=" + pair.value());
+        }
+        return String.join(",", out);
+    }
+
+    static String queryDelimiter(Style style) {
+        switch (style) {
+            case SPACE_DELIMITED:
+                return "%20";
+            case PIPE_DELIMITED:
+                return "%7C";
+            default:
+                return ",";
+        }
+    }
+
+    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
+
+    private static boolean isHex(byte b) {
+        return (b >= '0' && b <= '9') || (b >= 'A' && b <= 'F') || (b >= 'a' && b <= 'f');
+    }
+
+    private static boolean isUnreserved(byte b) {
+        return (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9')
+                || b == '-' || b == '.' || b == '_' || b == '~';
+    }
+
+    /** Decides which bytes of a UTF-8 text stay as they are. */
+    @FunctionalInterface
+    private interface Keep {
+        boolean test(byte[] bytes, int index);
+    }
+
+    /** Percent-encodes the UTF-8 bytes of {@code text} except those {@code keep} accepts. */
+    private static String encode(String text, Keep keep) {
+        byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        StringBuilder out = new StringBuilder(bytes.length);
+        for (int i = 0; i < bytes.length; i++) {
+            byte b = bytes[i];
+            if (keep.test(bytes, i)) {
+                out.append((char) b);
+            } else {
+                out.append('%').append(HEX[(b >> 4) & 0x0F]).append(HEX[b & 0x0F]);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * Percent-encodes {@code text} for a query string. With {@code allowReserved},
+     * the reserved characters of RFC 3986 and existing {@code %XX} escapes are kept.
+     */
+    static String escapeQuery(String text, boolean allowReserved) {
+        return encode(text, (bytes, i) -> {
+            byte b = bytes[i];
+            if (isUnreserved(b)) {
+                return true;
+            }
+            if (!allowReserved) {
+                return false;
+            }
+            if ("-._~:/?[]@!$&'()*+,;=".indexOf(b) >= 0) {
+                return true;
+            }
+            return b == '%' && i + 2 < bytes.length && isHex(bytes[i + 1]) && isHex(bytes[i + 2]);
+        });
+    }
+
+    /** Percent-encodes {@code text} for one path segment. */
+    static String escapePath(String text) {
+        return encode(text, (bytes, i) -> isUnreserved(bytes[i]) || "$&+=:@".indexOf(bytes[i]) >= 0);
+    }
+
+    static String joinQuery(java.util.List<String> items, String separator, boolean allowReserved) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String item : items) {
+            out.add(escapeQuery(item, allowReserved));
+        }
+        return String.join(separator, out);
+    }
+
+    static String joinPath(java.util.List<String> items, String separator) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String item : items) {
+            out.add(escapePath(item));
+        }
+        return String.join(separator, out);
+    }
+
+    /**
+     * The success body {@code decode} reads from {@code resp}; a
+     * {@link {{ n.ResponseDecodeException }}} when it does not decode.
+     */
+    static <T> T decoded(java.net.http.HttpResponse<byte[]> resp, java.util.function.Supplier<T> decode) {
+        try {
+            return decode.get();
+        } catch (RuntimeException e) {
+            throw new {{ n.ResponseDecodeException }}(resp.statusCode(), resp.headers(), resp.body(), e);
+        }
+    }
+
+    /** The error body {@code decode} reads, or {@code null} when it does not decode. */
+    static Object parsed(java.util.function.Supplier<?> decode) {
+        try {
+            return decode.get();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+{% if streams %}
+    /**
+     * The item {@code decode} reads from the text of one event or line of a
+     * stream; a {@link {{ n.ResponseDecodeException }}} when it does not decode.
+     */
+    static <T> T decodedItem(java.net.http.HttpResponse<?> resp, String item, java.util.function.Function<byte[], T> decode) {
+        byte[] bytes = bytes(item);
+        try {
+            return decode.apply(bytes);
+        } catch (RuntimeException e) {
+            throw new {{ n.ResponseDecodeException }}(resp.statusCode(), resp.headers(), bytes, e);
+        }
+    }
+
+    /** The whole body of a response read as a stream, which is closed. */
+    static byte[] drain(java.io.InputStream in, String operation) {
+        try (java.io.InputStream body = in) {
+            return body.readAllBytes();
+        } catch (java.io.IOException e) {
+            throw new {{ n.ApiTransportException }}(operation, e);
+        }
+    }
+{% if events %}
+
+    /**
+     * The JSON object of a named event, which the union of events decodes:
+     * {@code {"event": name, "data": ...}}, the data as JSON, as a string or
+     * absent as the table {@code kinds} says; an event the table does not name
+     * carries its data as a string.
+     */
+    static String eventJson(String event, String data, java.util.Map<String, String> kinds) {
+        String kind = kinds.get(event);
+        StringBuilder out = new StringBuilder("{\"event\":").append(quote(event));
+        if (kind == null || kind.equals("text")) {
+            out.append(",\"data\":").append(quote(data));
+        } else if (kind.equals("json")) {
+            out.append(",\"data\":").append(data);
+        }
+        return out.append('}').toString();
+    }
+
+    /** A JSON string literal. */
+    static String quote(String text) {
+        StringBuilder out = new StringBuilder("\"");
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            switch (c) {
+                case '"':
+                    out.append("\\\"");
+                    break;
+                case '\\':
+                    out.append("\\\\");
+                    break;
+                default:
+                    if (c < 0x20) {
+                        out.append(String.format("\\u%04x", (int) c));
+                    } else {
+                        out.append(c);
+                    }
+                    break;
+            }
+        }
+        return out.append('"').toString();
+    }
+{% endif %}
+
+{% endif %}
+    /** UTF-8 text of bytes. */
+    static String text(byte[] bytes) {
+        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** UTF-8 bytes of text. */
+    static byte[] bytes(String text) {
+        return text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /**
+     * The members of a JSON object as text, in order: strings as they are,
+     * other values as JSON. {@code null} members are left out.
+     */
+    static java.util.List<Pair> objectPairs(byte[] json) {
+        Scanner s = new Scanner(text(json));
+        java.util.List<Pair> pairs = new java.util.ArrayList<>();
+        s.skipSpace();
+        s.expect('{');
+        s.skipSpace();
+        if (s.peek() == '}') {
+            return pairs;
+        }
+        while (true) {
+            s.skipSpace();
+            String key = s.string();
+            s.skipSpace();
+            s.expect(':');
+            s.skipSpace();
+            if (s.peek() == '"') {
+                pairs.add(new Pair(key, s.string()));
+            } else {
+                String raw = s.value();
+                if (!raw.equals("null")) {
+                    pairs.add(new Pair(key, raw));
+                }
+            }
+            s.skipSpace();
+            if (s.peek() == ',') {
+                s.index++;
+            } else {
+                s.expect('}');
+                return pairs;
+            }
+        }
+    }
+
+    /** A minimal reader of the top level of a JSON object. */
+    private static final class Scanner {
+        private final String text;
+        int index;
+
+        Scanner(String text) {
+            this.text = text;
+        }
+
+        char peek() {
+            return this.index < this.text.length() ? this.text.charAt(this.index) : '\0';
+        }
+
+        IllegalArgumentException malformed(String what) {
+            return new IllegalArgumentException("not a JSON object (" + what + " at " + this.index + ")");
+        }
+
+        void skipSpace() {
+            while (this.index < this.text.length() && " \t\n\r".indexOf(this.text.charAt(this.index)) >= 0) {
+                this.index++;
+            }
+        }
+
+        void expect(char c) {
+            if (peek() != c) {
+                throw malformed("expected '" + c + "'");
+            }
+            this.index++;
+        }
+
+        /** A JSON string, unescaped. */
+        String string() {
+            expect('"');
+            StringBuilder out = new StringBuilder();
+            while (this.index < this.text.length()) {
+                char c = this.text.charAt(this.index++);
+                if (c == '"') {
+                    return out.toString();
+                }
+                if (c != '\\') {
+                    out.append(c);
+                    continue;
+                }
+                if (this.index >= this.text.length()) {
+                    break;
+                }
+                char e = this.text.charAt(this.index++);
+                switch (e) {
+                    case 'b':
+                        out.append('\b');
+                        break;
+                    case 'f':
+                        out.append('\f');
+                        break;
+                    case 'n':
+                        out.append('\n');
+                        break;
+                    case 'r':
+                        out.append('\r');
+                        break;
+                    case 't':
+                        out.append('\t');
+                        break;
+                    case 'u':
+                        if (this.index + 4 > this.text.length()) {
+                            throw malformed("bad escape");
+                        }
+                        out.append((char) Integer.parseInt(this.text.substring(this.index, this.index + 4), 16));
+                        this.index += 4;
+                        break;
+                    default:
+                        out.append(e);
+                        break;
+                }
+            }
+            throw malformed("unterminated string");
+        }
+
+        /** Skips one JSON value and returns its text. */
+        String value() {
+            int start = this.index;
+            int depth = 0;
+            boolean inString = false;
+            while (this.index < this.text.length()) {
+                char c = this.text.charAt(this.index);
+                if (inString) {
+                    if (c == '\\') {
+                        this.index++;
+                    } else if (c == '"') {
+                        inString = false;
+                    }
+                } else if (c == '"') {
+                    inString = true;
+                } else if (c == '{' || c == '[') {
+                    depth++;
+                } else if (c == '}' || c == ']') {
+                    if (depth == 0) {
+                        break;
+                    }
+                    depth--;
+                } else if (depth == 0 && (c == ',' || " \t\n\r".indexOf(c) >= 0)) {
+                    break;
+                }
+                this.index++;
+            }
+            if (this.index == start) {
+                throw malformed("expected a value");
+            }
+            return this.text.substring(start, this.index);
+        }
+    }
+{% if multipart %}
+
+    /** A multipart/form-data body. */
+    static final class Multipart {
+        private final String boundary = "geirs-" + java.util.UUID.randomUUID();
+        private final java.io.ByteArrayOutputStream data = new java.io.ByteArrayOutputStream();
+
+        private void write(String text) {
+            this.data.writeBytes(bytes(text));
+        }
+
+        private static String quoted(String text) {
+            return text.replace("\\", "\\\\").replace("\"", "\\\"");
+        }
+
+        /** Adds one part; {@code fileName} and {@code contentType} may be {@code null}. */
+        void part(String name, String fileName, String contentType, byte[] content) {
+            write("--" + this.boundary + "\r\n");
+            String disposition = "form-data; name=\"" + quoted(name) + "\"";
+            if (fileName != null && !fileName.isEmpty()) {
+                disposition += "; filename=\"" + quoted(fileName) + "\"";
+            }
+            write("Content-Disposition: " + disposition + "\r\n");
+            if (contentType != null && !contentType.isEmpty()) {
+                write("Content-Type: " + contentType + "\r\n");
+            }
+            write("\r\n");
+            this.data.writeBytes(content);
+            write("\r\n");
+        }
+
+        /** Ends the body and sets it on {@code request}. */
+        void finish(Request request) {
+            write("--" + this.boundary + "--\r\n");
+            request.setBody(this.data.toByteArray(), "multipart/form-data; boundary=" + this.boundary);
+        }
+    }
+{% endif %}
+{% if form %}
+
+    /** An application/x-www-form-urlencoded body, in order. */
+    static byte[] formEncode(java.util.List<Pair> pairs) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (Pair pair : pairs) {
+            out.add(formEscape(pair.key()) + "=" + formEscape(pair.value()));
+        }
+        return bytes(String.join("&", out));
+    }
+
+    private static String formEscape(String text) {
+        return encode(text, (bytes, i) -> isUnreserved(bytes[i])).replace("%20", "+");
+    }
+{% endif %}
+}

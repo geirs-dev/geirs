@@ -1,0 +1,166 @@
+spec: query-helpers
+scenarios:
+  - name: list_pets_page
+    operation: listPets
+    input:
+      params: {limit: 2}
+    request:
+      method: GET
+      path: /pets
+      query: [[limit, "2"]]
+    response:
+      status: 200
+      body: {json: {items: [{id: p1, name: Rex}], nextCursor: c2}}
+    expect: {ok: {json: {items: [{id: p1, name: Rex}], nextCursor: c2}}}
+
+  - name: create_pet
+    operation: createPet
+    input:
+      body: {json: {id: p2, name: Tom}}
+    request:
+      method: POST
+      path: /pets
+      headers: {Content-Type: application/json}
+      body: {json: {id: p2, name: Tom}}
+    response:
+      status: 201
+      body: {json: {id: p2, name: Tom}}
+    expect: {ok: {json: {id: p2, name: Tom}}}
+
+  - name: search_pets
+    operation: searchPets
+    input:
+      params: {cursor: c1}
+      body: {json: {query: rex}}
+    request:
+      method: POST
+      path: /pets/search
+      query: [[cursor, c1]]
+      headers: {Content-Type: application/json}
+      body: {json: {query: rex}}
+    response:
+      status: 200
+      body: {json: {items: [], meta: {next: c2}}}
+    expect: {ok: {json: {items: [], meta: {next: c2}}}}
+
+  - name: watch_pets
+    operation: watchPets
+    request:
+      method: GET
+      path: /pets/watch
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: hello\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: hello}}
+
+  - name: get_pet
+    operation: getPet
+    input:
+      params: {petId: p1}
+    request:
+      method: GET
+      path: /pets/p1
+    response:
+      status: 200
+      body: {json: {id: p1, name: Rex}}
+    expect: {ok: {json: {id: p1, name: Rex}}}
+
+  - name: delete_pet
+    operation: deletePet
+    input:
+      params: {petId: p1}
+    request:
+      method: DELETE
+      path: /pets/p1
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: upload_photo_bytes
+    operation: uploadPhoto
+    input:
+      params: {petId: p1}
+      content_type: application/octet-stream
+      body: {bytes_base64: "AQID"}
+    request:
+      method: PUT
+      path: /pets/p1/photo
+      headers: {Content-Type: application/octet-stream}
+      body: {bytes_base64: "AQID"}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: list_orders
+    operation: listOrders
+    input:
+      params: {page: 1, since: "2024-05-01T10:00:00Z"}
+    request:
+      method: GET
+      path: /orders
+      query: [[page, "1"], [since, "2024-05-01T10:00:00Z"]]
+    response:
+      status: 200
+      body: {json: [{id: o1, placedAt: "2024-05-02T10:00:00Z"}]}
+    expect: {ok: {json: [{id: o1, placedAt: "2024-05-02T10:00:00Z"}]}}
+
+  - name: ping
+    operation: ping
+    request:
+      method: GET
+      path: /ping
+    response:
+      status: 200
+      body: {json: {ok: true}}
+    expect: {ok: {json: {ok: true}}}
+
+  - name: query_options
+    operation: queryOptions
+    request:
+      method: GET
+      path: /query-options
+    response:
+      status: 200
+      body: {json: [a, b]}
+    expect: {ok: {json: [a, b]}}
+
+  - name: long_named_operation
+    operation: retrieveLongNamedCollectionOfPets
+    input:
+      params: {ownerId: u1}
+    request:
+      method: GET
+      path: /owners/u1/pets
+    response:
+      status: 200
+      body: {json: {items: []}}
+    expect: {ok: {json: {items: []}}}
+
+  - name: list_logs
+    operation: listLogs
+    input:
+      params: {start: 5}
+    request:
+      method: GET
+      path: /logs
+      query: [[start, "5"]]
+    response:
+      status: 200
+      body: {json: [a, b]}
+    expect: {ok: {json: [a, b]}}
+
+  - name: list_feed
+    operation: listFeed
+    input:
+      params: {after: p9}
+    request:
+      method: GET
+      path: /feed
+      query: [[after, p9]]
+    response:
+      status: 200
+      body: {json: {items: [], nextCursor: p10}}
+    expect: {ok: {json: {items: [], nextCursor: p10}}}

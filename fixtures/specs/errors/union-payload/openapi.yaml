@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Tagged:
+      oneOf:
+        - {$ref: "#/components/schemas/Opaque"}
+        - {type: string}
+      discriminator: {propertyName: kind, mapping: {opaque: "#/components/schemas/Opaque"}}
+    Opaque:
+      type: object
+      required: [kind]
+      additionalProperties: {type: string}

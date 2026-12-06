@@ -1,0 +1,8 @@
+{# geirs:template encoding-json-v2/fit.go.jinja v1 #}
+{#- View: name, fit (a Go fitFunc expression). Only for the types that an
+    untagged union checks before it decodes. -#}
+
+// fit checks the keys of a JSON value before it decodes as {{ name }}.
+func (*{{ name }}) fit(dec *jsontext.Decoder) (int, error) {
+	return {{ fit }}(dec)
+}

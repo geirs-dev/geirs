@@ -1,0 +1,29 @@
+{# geirs:template dataclasses/struct.py.jinja v1 #}
+{#- View: name, deprecation ("" or the finished decorator expression, written before the
+    dataclass decorator), doc (finished docstring lines, unindented, may be empty), fields:
+    [{name, ty, default, doc}] (see `_macros.py.jinja`), methods: a list of methods, each a list
+    of finished lines (unindented, e.g. `from_json_value`). A class without any of these gets `pass`. -#}
+{% import "dataclasses/_macros.py.jinja" as m %}
+{% if deprecation %}
+@{{ deprecation }}
+{% endif %}
+@dataclasses.dataclass(slots=True, kw_only=True)
+class {{ name }}:
+{% if doc %}
+{{ doc | indent_lines(4) | join("\n") }}
+{% endif %}
+{% for f in fields %}
+{% if (loop.first and doc) or (not loop.first and (loop.previtem.doc or f.doc)) %}
+
+{% endif %}
+{{ m.field(f) | indent(4, true) }}
+{% endfor %}
+{% for method in methods %}
+{% if doc or fields or not loop.first %}
+
+{% endif %}
+{{ method | indent_lines(4) | join("\n") }}
+{% endfor %}
+{% if not doc and not fields and not methods %}
+    pass
+{% endif %}

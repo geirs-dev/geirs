@@ -1,0 +1,35 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-ALLOF-CONFLICT",
+      "severity": "error",
+      "message": "property `id` is also defined at #/components/schemas/A/properties/id with a different schema",
+      "location": "#/components/schemas/B/allOf/1/properties/id",
+      "hint": "make both definitions identical, or narrow a plain string with an enum"
+    },
+    {
+      "code": "W-SCHEMA-PATTERN-KEYS-IGNORED",
+      "severity": "warning",
+      "message": "`patternProperties` key patterns are not checked",
+      "location": "#/components/schemas/PatternA/patternProperties"
+    },
+    {
+      "code": "W-SCHEMA-PATTERN-KEYS-IGNORED",
+      "severity": "warning",
+      "message": "`patternProperties` key patterns are not checked",
+      "location": "#/components/schemas/PatternB/allOf/1/patternProperties"
+    },
+    {
+      "code": "E-ALLOF-CONFLICT",
+      "severity": "error",
+      "message": "property `additionalProperties` is also defined at #/components/schemas/PatternA/patternProperties/^a- with a different schema",
+      "location": "#/components/schemas/PatternB/allOf/1/patternProperties/^b-",
+      "hint": "make both definitions identical, or narrow a plain string with an enum"
+    }
+  ],
+  "ir": null
+}

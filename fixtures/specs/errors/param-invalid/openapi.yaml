@@ -1,0 +1,15 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths:
+  /a:
+    get:
+      operationId: a
+      parameters:
+        - {name: no_schema, in: query}
+        - name: content
+          in: query
+          content: {application/json: {schema: {type: object}}}
+        - {name: bad_style, in: header, style: form, schema: {type: string}}
+        - {name: unknown_style, in: query, style: fancy, schema: {type: string}}
+        - {name: deep_scalar, in: query, style: deepObject, schema: {type: string}}
+      responses: {"200": {description: ok}}

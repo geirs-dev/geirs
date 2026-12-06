@@ -1,0 +1,95 @@
+spec: multipart
+scenarios:
+  - name: file_and_text_parts
+    description: A form-only model; the file part uses the declared encoding content type.
+    operation: upload
+    input:
+      body:
+        multipart:
+          - {name: file, bytes_base64: "UEsDBA==", file_name: data.zip}
+          - {name: name, text: archive}
+          - {name: dry_run, text: "true"}
+    request:
+      method: POST
+      path: /upload
+      body:
+        multipart:
+          - {name: file, bytes_base64: "UEsDBA==", file_name: data.zip, content_type: application/zip}
+          - {name: name, text: archive}
+          - {name: dry_run, text: "true"}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: optional_parts_absent
+    operation: upload
+    input:
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA==", file_name: a.bin}
+    request:
+      method: POST
+      path: /upload
+      body:
+        multipart:
+          - {name: file, bytes_base64: "AA=="}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: repeated_file_parts_and_json_part
+    operation: inline_upload
+    input:
+      body:
+        multipart:
+          - {name: files, bytes_base64: "YQ==", file_name: a.txt}
+          - {name: files, bytes_base64: "Yg==", file_name: b.txt}
+          - {name: meta, json: {tag: t}}
+    request:
+      method: POST
+      path: /inline-upload
+      body:
+        multipart:
+          - {name: files, bytes_base64: "YQ==", file_name: a.txt}
+          - {name: files, bytes_base64: "Yg==", file_name: b.txt}
+          - {name: meta, json: {tag: t}, content_type: application/json}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: path_param
+    operation: get_attachment
+    input:
+      params: {id: a 1/2}
+    request:
+      method: GET
+      path: /attachments/a%201%2F2
+    response:
+      status: 200
+      body: {json: {name: a.txt, thumbnail: aGk=}}
+    expect: {ok: {json: {name: a.txt, thumbnail: aGk=}}}
+
+  - name: form_urlencoded
+    operation: login
+    input:
+      content_type: application/x-www-form-urlencoded
+      body:
+        form: [[username, ana], [password, "p&ss w"], [remember, "true"]]
+    request:
+      method: POST
+      path: /login
+      headers: {Content-Type: application/x-www-form-urlencoded}
+      body:
+        form: [[username, ana], [password, "p&ss w"], [remember, "true"]]
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: second_content_type
+    operation: login
+    input:
+      content_type: application/json
+      body: {json: {username: ana}}
+    request:
+      method: POST
+      path: /login
+      headers: {Content-Type: application/json}
+      body: {json: {username: ana}}
+    response: {status: 204}
+    expect: {ok: null}

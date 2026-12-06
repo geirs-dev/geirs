@@ -1,0 +1,86 @@
+spec: tuples
+scenarios:
+  - name: tuple_body_and_response
+    description: A tuple of tuples travels as a JSON array of arrays, in position order.
+    operation: create_segment
+    input:
+      body: {json: [[1.5, 2.5], [3, 4]]}
+    request:
+      method: POST
+      path: /segments
+      body: {json: [[1.5, 2.5], [3, 4]]}
+    response:
+      status: 200
+      body: {json: [[1.5, 2.5], [3, 4]]}
+    expect: {ok: {json: [[1.5, 2.5], [3, 4]]}}
+
+  - name: tuple_response_of_the_wrong_length
+    description: A decoder rejects an array that is not exactly the tuple's length.
+    operation: create_segment
+    input:
+      body: {json: [[1, 2], [3, 4]]}
+    request:
+      method: POST
+      path: /segments
+      body: {json: [[1, 2], [3, 4]]}
+    response:
+      status: 200
+      body: {json: [[1, 2], [3, 4], [5, 6]]}
+    expect: {error: {kind: decode}}
+
+  - name: tuples_in_an_object
+    operation: get_place
+    input:
+      params: {id: p1}
+    request:
+      method: GET
+      path: /places/p1
+    response:
+      status: 200
+      body:
+        json:
+          id: p1
+          coords: [10.5, 20.5]
+          path: [[0, 0], [1, 1]]
+          stop: ["home", {at: [2, 3], note: front door}]
+          span: ["2024-01-02T03:04:05+02:00", "2024-01-02T05:04:05Z"]
+    expect:
+      ok:
+        json:
+          id: p1
+          coords: [10.5, 20.5]
+          path: [[0, 0], [1, 1]]
+          stop: ["home", {at: [2, 3], note: front door}]
+          span: ["2024-01-02T03:04:05+02:00", "2024-01-02T05:04:05Z"]
+
+  - name: tuple_query_parameter
+    description: A tuple parameter travels as JSON text, like a union.
+    operation: search_places
+    input:
+      params: {bbox: [1.5, 2.5, 3.5, 4.5]}
+    request:
+      method: GET
+      path: /search
+      query: [[bbox, "[1.5,2.5,3.5,4.5]"]]
+    response:
+      status: 204
+    expect: {ok: null}
+
+  - name: tuple_multipart_part
+    description: A tuple form field is a JSON part holding an array.
+    operation: create_anchor
+    input:
+      body:
+        multipart:
+          - {name: label, text: gate}
+          - {name: anchor, json: [1.5, 2.5]}
+    request:
+      method: POST
+      path: /anchors
+      body:
+        multipart:
+          - {name: label, text: gate}
+          - {name: anchor, json: [1.5, 2.5]}
+    response:
+      status: 204
+    expect: {ok: null}

@@ -1,0 +1,330 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-OPERATION-DEPRECATED-DROPPED",
+      "severity": "info",
+      "message": "deprecated operation `legacy_list` is left out",
+      "location": "#/paths/~1legacy/get",
+      "hint": "set `deprecated_operations = \"keep\"` in `[filter]` (or list it in `include_operations`) to generate it"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "deprecated",
+      "version": "1",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Old": {
+        "name": {
+          "original": "Old",
+          "words": [
+            "old"
+          ]
+        },
+        "deprecated": true,
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Old",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "deprecated": true,
+            "source": "#/components/schemas/Old/properties/x"
+          }
+        ]
+      },
+      "OldEnum": {
+        "name": {
+          "original": "OldEnum",
+          "words": [
+            "old",
+            "enum"
+          ]
+        },
+        "deprecated": true,
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OldEnum",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            }
+          },
+          {
+            "value": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "OldUnion": {
+        "name": {
+          "original": "OldUnion",
+          "words": [
+            "old",
+            "union"
+          ]
+        },
+        "deprecated": true,
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/OldUnion",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "k",
+            "name": {
+              "original": "k",
+              "words": [
+                "k"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OldUnionK"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/OldUnion/oneOf/0/properties/k"
+          },
+          {
+            "wire_name": "v",
+            "name": {
+              "original": "v",
+              "words": [
+                "v"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Old"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/OldUnion/oneOf/0/properties/v"
+          }
+        ]
+      },
+      "UsesOld": {
+        "name": {
+          "original": "UsesOld",
+          "words": [
+            "uses",
+            "old"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/UsesOld",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "old",
+            "name": {
+              "original": "old",
+              "words": [
+                "old"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Old"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/UsesOld/properties/old"
+          },
+          {
+            "wire_name": "e",
+            "name": {
+              "original": "e",
+              "words": [
+                "e"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OldEnum"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/UsesOld/properties/e"
+          },
+          {
+            "wire_name": "u",
+            "name": {
+              "original": "u",
+              "words": [
+                "u"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "OldUnion"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/UsesOld/properties/u"
+          }
+        ]
+      },
+      "OldUnionK": {
+        "name": {
+          "original": "OldUnionK",
+          "words": [
+            "old",
+            "union",
+            "k"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/OldUnion/oneOf/0/properties/k",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            }
+          }
+        ],
+        "open": false
+      }
+    },
+    "operations": [
+      {
+        "id": "list_things",
+        "name": {
+          "original": "list_things",
+          "words": [
+            "list",
+            "things"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/things",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/things"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "UsesOld"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1things/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1things/get"
+      ]
+    },
+    {
+      "feature": "string_enum",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/OldEnum",
+        "#/components/schemas/OldUnion/oneOf/0/properties/k"
+      ]
+    }
+  ]
+}

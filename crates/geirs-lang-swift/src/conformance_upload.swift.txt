@@ -1,0 +1,10 @@
+/// Reads a part as a FileUpload (data, file name, content type).
+func uploadPart(_ part: GRPart) throws -> FileUpload {
+    var data = Data()
+    if let bytes = part.bytes {
+        guard let decoded = Data(base64Encoded: bytes) else { throw GRFailure("part \(part.name): bad base64") }
+        data = decoded
+    }
+    return FileUpload(data: data, fileName: part.fileName, contentType: part.contentType)
+}
+

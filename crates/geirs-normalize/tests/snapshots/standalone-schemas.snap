@@ -1,0 +1,344 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "standalone-schemas",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Doc": {
+        "name": {
+          "original": "Doc",
+          "words": [
+            "doc"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Doc",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Doc/properties/id"
+          },
+          {
+            "wire_name": "author",
+            "name": {
+              "original": "author",
+              "words": [
+                "author"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "User"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Doc/properties/author"
+          }
+        ]
+      },
+      "User": {
+        "name": {
+          "original": "User",
+          "words": [
+            "user"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/User",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/User/properties/name"
+          }
+        ]
+      },
+      "ServerEvent": {
+        "name": {
+          "original": "ServerEvent",
+          "words": [
+            "server",
+            "event"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ServerEvent",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "op"
+        },
+        "variants": [
+          {
+            "tag_value": "doc:update",
+            "name": {
+              "original": "doc:update",
+              "words": [
+                "doc",
+                "update"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ServerEventDocUpdate"
+            }
+          },
+          {
+            "tag_value": "presence",
+            "name": {
+              "original": "presence",
+              "words": [
+                "presence"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ServerEventPresence"
+            }
+          }
+        ],
+        "open": false
+      },
+      "Presence": {
+        "name": {
+          "original": "Presence",
+          "words": [
+            "presence"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Presence",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "users",
+            "name": {
+              "original": "users",
+              "words": [
+                "users"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "named",
+                "id": "User"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Presence/properties/users"
+          }
+        ]
+      },
+      "ServerEventDocUpdate": {
+        "name": {
+          "original": "ServerEventDocUpdate",
+          "words": [
+            "server",
+            "event",
+            "doc",
+            "update"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/ServerEvent/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Doc"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ServerEvent/oneOf/0/properties/data"
+          }
+        ]
+      },
+      "ServerEventPresence": {
+        "name": {
+          "original": "ServerEventPresence",
+          "words": [
+            "server",
+            "event",
+            "presence"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/ServerEvent/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "data",
+            "name": {
+              "original": "data",
+              "words": [
+                "data"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Presence"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ServerEvent/oneOf/1/properties/data"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "list_docs",
+        "name": {
+          "original": "list_docs",
+          "words": [
+            "list",
+            "docs"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/docs",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/docs"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "named",
+                      "id": "Doc"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1docs/get"
+      }
+    ],
+    "unreached_components": [
+      "ServerEvent",
+      "Presence"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1docs/get"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/ServerEvent"
+      ]
+    }
+  ]
+}

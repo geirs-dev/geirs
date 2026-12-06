@@ -1,0 +1,7 @@
+[names]
+"type:DebugInfo" = "Diagnostics"
+"field:BlockObject.state" = "power_state"
+"variant:BlockObjectState.off" = "disabled"
+"variant:BlockObjectShape.square" = "Box"
+"param:list_documents_handler.page_size" = "limit"
+"operation:list_documents_handler" = "list_documents"

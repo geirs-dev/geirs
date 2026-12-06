@@ -1,0 +1,13 @@
+{# geirs:template go/go.mod.jinja v1 #}
+{#- View: module, go (version), requires: [{name, version}]. -#}
+module {{ module }}
+
+go {{ go }}
+{% if requires %}
+
+require (
+{% for r in requires %}
+	{{ r.name }} {{ r.version }}
+{% endfor %}
+)
+{% endif %}

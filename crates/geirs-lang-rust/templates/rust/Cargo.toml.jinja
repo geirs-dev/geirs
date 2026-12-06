@@ -1,0 +1,15 @@
+{# geirs:template rust/Cargo.toml.jinja v1 #}
+{#- View: crate_name, version, edition, description (TOML string literal or ""),
+    dependencies: [{name, spec}] (spec is a TOML value). -#}
+[package]
+name = "{{ crate_name }}"
+version = "{{ version }}"
+edition = "{{ edition }}"
+{% if description %}
+description = {{ description }}
+{% endif %}
+
+[dependencies]
+{% for d in dependencies %}
+{{ d.name }} = {{ d.spec }}
+{% endfor %}

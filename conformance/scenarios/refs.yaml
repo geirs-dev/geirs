@@ -1,0 +1,17 @@
+spec: refs
+scenarios:
+  - name: refs_everywhere
+    description: Parameter, body and response all come through `$ref`s (an escaped component name included).
+    operation: get_a
+    input:
+      params: {id: 123e4567-e89b-12d3-a456-426614174000}
+      body: {json: {x: 1}}
+    request:
+      method: GET
+      path: /a/123e4567-e89b-12d3-a456-426614174000
+      body: {json: {x: 1}}
+    response:
+      status: 200
+      headers: {X-Trace: t-1}
+      body: {json: {inner: {y: why}, percent: 3, defs: {px: 1.5}}}
+    expect: {ok: {json: {inner: {y: why}, percent: 3, defs: {px: 1.5}}}}

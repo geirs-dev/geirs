@@ -1,0 +1,409 @@
+# A representative set for Acme: one scenario per operation shape. Acme has
+# no array query parameters and declares no bearer scheme; those shapes are
+# covered by params-styles.yaml and security-schemes.yaml.
+#
+# `crates/geirs-testkit/tests/scenarios.rs` (`acme_operation_shapes_are_covered`)
+# derives the shape features of every Acme operation from the IR (method,
+# parameter location and type, body kind, response kind of each status, auth)
+# and fails when one is not exercised by some scenario here. `confirm_delivery`
+# is the representative operation whose every documented status is covered.
+spec: acme
+scenarios:
+  - name: path_param_cookie_auth
+    operation: get_warehouse
+    input:
+      params: {warehouse_id: w1}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /warehouses/w1
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      body:
+        json: &warehouse
+          bay_counts: [12, 8]
+          capacity: 4000
+          created_at: "2024-01-02T03:04:05Z"
+          description: ""
+          dock_temperatures: [4.5, -18.0]
+          id: w1
+          location: {lat: 48.5, lon: 2.25}
+          name: North hub
+          region: north
+          updated_at: "2024-01-02T03:04:05Z"
+    expect: {ok: {json: *warehouse}}
+
+  - name: query_and_deep_object
+    operation: list_warehouses
+    input:
+      params: {page: 2, per_page: 10, filter: {region: south}}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /warehouses
+      query: [[page, "2"], [per_page, "10"], ["filter[region]", south]]
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      body:
+        json: &warehouses
+          objects:
+            - bay_counts: []
+              capacity: 10
+              created_at: "2024-01-02T03:04:05Z"
+              description: d
+              dock_temperatures: []
+              id: w2
+              location: {lat: 0.5, lon: -1.5}
+              manager: {id: o1, name: Ada}
+              name: South
+              region: south
+              updated_at: "2024-01-02T03:04:05Z"
+          pagination: {page: 2, per_page: 10, total_items: 11}
+    expect: {ok: {json: *warehouses}}
+
+  - name: json_body
+    operation: create_warehouse
+    input:
+      body: {json: {name: North hub, region: north, location: {lat: 48.5, lon: 2.25}}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /warehouses
+      headers: {Content-Type: application/json}
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {name: North hub, region: north, location: {lat: 48.5, lon: 2.25}}}
+    response:
+      status: 201
+      body: {json: *warehouse}
+    expect: {ok: {json: *warehouse}}
+
+  - name: multipart_form_only_model
+    description: ManifestUploadForm is form-only (no JSON codec); dry_run and name are nullable.
+    operation: import_manifest
+    input:
+      body:
+        multipart:
+          - {name: dry_run, text: "true"}
+          - {name: file, bytes_base64: "aWQsc2t1Cg==", file_name: manifest.csv}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/import/manifest
+      cookies: {__Secure-acme.session_token: sess}
+      body:
+        multipart:
+          - {name: dry_run, text: "true"}
+          - {name: file, bytes_base64: "aWQsc2t1Cg==", file_name: manifest.csv}
+    response:
+      status: 201
+      body:
+        json: &import {id: null, name: manifest, shipments: 3, source: csv, warnings: []}
+    expect: {ok: {json: *import}}
+
+  - name: binary_response
+    operation: print_labels
+    input:
+      body: {json: {ids: [s1, s2]}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/labels
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {ids: [s1, s2]}}
+    response:
+      status: 200
+      headers: {Content-Type: application/pdf}
+      body: {bytes_base64: "JVBERi0xLjcK"}
+    expect: {ok: {bytes_base64: "JVBERi0xLjcK"}}
+
+  - name: text_response_with_date_time_query
+    operation: export_events
+    input:
+      params: {from: "2024-01-01T00:00:00Z", format: csv}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /events/export
+      query: [[from, "2024-01-01T00:00:00Z"], [format, csv]]
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      headers: {Content-Type: text/csv}
+      body: {text: "at,shipment\n"}
+    expect: {ok: {text: "at,shipment\n"}}
+
+  - name: no_content
+    operation: delete_warehouse
+    input:
+      params: {warehouse_id: w1}
+      auth: {session_cookie: sess}
+    request:
+      method: DELETE
+      path: /warehouses/w1
+      cookies: {__Secure-acme.session_token: sess}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: declared_error_without_body
+    operation: delete_warehouse
+    input:
+      params: {warehouse_id: w1}
+      auth: {session_cookie: sess}
+    request:
+      method: DELETE
+      path: /warehouses/w1
+    response: {status: 422}
+    expect: {error: {kind: status, status: 422}}
+
+  - name: undeclared_error_status
+    operation: get_warehouse
+    input:
+      params: {warehouse_id: missing}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /warehouses/missing
+    response:
+      status: 404
+      body: {json: {error: not found}}
+    expect: {error: {kind: status, status: 404, body: {json: {error: not found}}}}
+
+  - name: anonymous_tracking
+    description: "`security: [{}]`: no credentials are sent."
+    operation: track_shipment
+    input:
+      params: {code: ZX81}
+    request:
+      method: GET
+      path: /track/ZX81
+    response:
+      status: 200
+      body:
+        json: &tracking {code: ZX81, eta: "2024-01-05", status: in_transit}
+    expect: {ok: {json: *tracking}}
+
+  - name: patch_explicit_null_clears_a_field
+    description: "UpdateWarehousePayload fields are optional and nullable: `description: null` is sent, unset fields are not."
+    operation: update_warehouse
+    input:
+      params: {warehouse_id: w1}
+      body: {json: {name: North hub 2, description: null}}
+      auth: {session_cookie: sess}
+    request:
+      method: PATCH
+      path: /warehouses/w1
+      headers: {Content-Type: application/json}
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {name: North hub 2, description: null}}
+    response:
+      status: 200
+      body: {json: *warehouse}
+    expect: {ok: {json: *warehouse}}
+
+  - name: put_json_body
+    operation: assign_operator
+    input:
+      params: {warehouse_id: w1}
+      body: {json: {operator_id: o1, role: picker}}
+      auth: {session_cookie: sess}
+    request:
+      method: PUT
+      path: /warehouses/w1/operators
+      headers: {Content-Type: application/json}
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {operator_id: o1, role: picker}}
+    response:
+      status: 200
+      body:
+        json: &assignment
+          assigned_at: "2024-01-02T03:04:05Z"
+          assigned_by: o0
+          operator_id: o1
+          role: picker
+          warehouse_id: w1
+    expect: {ok: {json: *assignment}}
+
+  - name: integer_path_param
+    operation: get_zone
+    input:
+      params: {zone_id: 42}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /zones/42
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      body:
+        json: &zone {color: "#FF5733", id: 42, name: Centre}
+    expect: {ok: {json: *zone}}
+
+  - name: boolean_string_enum_and_date_query
+    operation: list_shipments
+    input:
+      params: {delivered: false, warehouse_id: w1, status: in_transit, since: "2024-01-01"}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /shipments
+      query: [[delivered, "false"], [warehouse_id, w1], [status, in_transit], [since, "2024-01-01"]]
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      body:
+        json: &shipments
+          items:
+            - contents:
+                - {quantity: 2, sku: A-1, type: item}
+                - {quantity: 1, sku: B-7, type: hazardous, un_number: UN1263}
+              created_at: "2024-01-02T03:04:05Z"
+              id: 6f1c1a5e-3f1b-4a5e-9a0b-1c2d3e4f5a6b
+              package: {depth_cm: 20, height_cm: 30, type: box, width_cm: 40}
+              ship_date: "2024-01-03"
+              status: in_transit
+              tracking_code: ZX81
+              warehouse_id: w1
+              weight_grams: 1500
+          pagination: {page: 1, per_page: 20, total_items: 1}
+    expect: {ok: {json: *shipments}}
+
+  - name: number_query
+    operation: find_nearby_warehouses
+    input:
+      params: {lat: 48.5, lon: 2.25, radius_km: 12.5, limit: 5}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /warehouses/nearby
+      query: [[lat, "48.5"], [lon, "2.25"], [radius_km, "12.5"], [limit, "5"]]
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      body:
+        json: &nearby
+          warehouses:
+            - {distance_km: 1.5, hours: null, name: North hub, warehouse_id: w1}
+    expect: {ok: {json: *nearby}}
+
+  - name: required_enum_and_string_query
+    operation: remove_operator
+    input:
+      params: {warehouse_id: w1, role: driver, operator_id: o2}
+      auth: {session_cookie: sess}
+    request:
+      method: DELETE
+      path: /warehouses/w1/operators
+      query: [[role, driver], [operator_id, o2]]
+      cookies: {__Secure-acme.session_token: sess}
+    response: {status: 204}
+    expect: {ok: null}
+
+  - name: declared_error_without_body_403
+    operation: remove_operator
+    input:
+      params: {warehouse_id: w1, role: picker, operator_id: o1}
+      auth: {session_cookie: sess}
+    request:
+      method: DELETE
+      path: /warehouses/w1/operators
+      query: [[role, picker], [operator_id, o1]]
+    response: {status: 403}
+    expect: {error: {kind: status, status: 403}}
+
+  - name: declared_json_error_body
+    description: ShipmentError is an externally tagged union with string payloads.
+    operation: cancel_shipment
+    input:
+      params: {shipment_id: s9}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/s9/cancel
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 404
+      body: {json: {NotFound: "id = s9"}}
+    expect: {error: {kind: status, status: 404, body: {json: {NotFound: "id = s9"}}}}
+
+  - name: confirm_delivery_200
+    operation: confirm_delivery
+    input:
+      params: {shipment_id: s1}
+      body: {json: {outcome: delivered}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/s1/delivery
+      headers: {Content-Type: application/json}
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {outcome: delivered}}
+    response:
+      status: 200
+      body:
+        json: &confirmation {on_time_score: 0.75, outcome: delivered}
+    expect: {ok: {json: *confirmation}}
+
+  - name: confirm_delivery_400
+    operation: confirm_delivery
+    input:
+      params: {shipment_id: s1}
+      body: {json: {outcome: refused}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/s1/delivery
+      body: {json: {outcome: refused}}
+    response:
+      status: 400
+      body: {json: {Conflict: "already delivered"}}
+    expect: {error: {kind: status, status: 400, body: {json: {Conflict: "already delivered"}}}}
+
+  - name: confirm_delivery_404
+    operation: confirm_delivery
+    input:
+      params: {shipment_id: s9}
+      body: {json: {outcome: delivered}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/s9/delivery
+      body: {json: {outcome: delivered}}
+    response:
+      status: 404
+      body: {json: {NotFound: "id = s9"}}
+    expect: {error: {kind: status, status: 404, body: {json: {NotFound: "id = s9"}}}}
+
+  - name: first_of_two_success_statuses
+    description: "import_shipments answers 200 for a dry run and 201 once written; both carry ImportReport."
+    operation: import_shipments
+    input:
+      body: {json: {content: "id,sku\n", dry_run: true, format: csv}}
+      auth: {session_cookie: sess}
+    request:
+      method: POST
+      path: /shipments/import
+      headers: {Content-Type: application/json}
+      cookies: {__Secure-acme.session_token: sess}
+      body: {json: {content: "id,sku\n", dry_run: true, format: csv}}
+    response:
+      status: 200
+      body:
+        json: &dry_run {id: null, name: manifest, shipments: 1, source: csv, warnings: [{code: w1, count: 2, detail: {line: 4}}]}
+    expect: {ok: {json: *dry_run}}
+
+  - name: markdown_text_response
+    operation: get_warehouse_handbook
+    input:
+      params: {warehouse_id: w1}
+      auth: {session_cookie: sess}
+    request:
+      method: GET
+      path: /warehouses/w1/handbook
+      cookies: {__Secure-acme.session_token: sess}
+    response:
+      status: 200
+      headers: {Content-Type: text/markdown}
+      body: {text: "# North hub\n"}
+    expect: {ok: {text: "# North hub\n"}}

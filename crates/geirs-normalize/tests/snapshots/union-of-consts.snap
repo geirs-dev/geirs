@@ -1,0 +1,88 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "union-of-consts",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Level": {
+        "name": {
+          "original": "Level",
+          "words": [
+            "level"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Level",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "low",
+            "name": {
+              "original": "low",
+              "words": [
+                "low"
+              ]
+            },
+            "doc": {
+              "description": "Low priority."
+            }
+          },
+          {
+            "value": "high",
+            "name": {
+              "original": "high",
+              "words": [
+                "high"
+              ]
+            },
+            "doc": {
+              "description": "High priority."
+            }
+          },
+          {
+            "value": "urgent",
+            "name": {
+              "original": "urgent",
+              "words": [
+                "urgent"
+              ]
+            }
+          }
+        ],
+        "open": false
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Level"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Level"
+      ]
+    }
+  ]
+}

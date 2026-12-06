@@ -1,0 +1,38 @@
+{# geirs:template dataclasses/models.py.jinja v4 min v4 #}
+{#- View of one module of `models/` (a unit of the split plan): pragmas (comment lines before the docstring), doc (docstring lines), imports (import
+    lines, grouped as written), checking (import lines of the `if typing.TYPE_CHECKING:` block),
+    package (the package's name), runtime_deprecated (bool: the block's `else:` imports `deprecated` from `_model_runtime`),
+    alias_scope (imported names that aliases written as strings mention), items
+    (each type's rendered code, in emission order). -#}
+{% for p in pragmas %}
+{{ p }}
+{% endfor %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+
+from __future__ import annotations
+{% for i in imports %}
+{{ i }}
+{% endfor %}
+{% if checking %}
+
+if typing.TYPE_CHECKING:
+{% for i in checking %}
+    {{ i }}
+{% endfor %}
+{% if runtime_deprecated %}
+else:
+    from {{ package }}._model_runtime import deprecated
+{% endif %}
+{% endif %}
+{% if alias_scope %}
+
+# Keeps these imports at run time, for code that evaluates the aliases below that are strings.
+_ALIAS_SCOPE = ({{ alias_scope | join(", ") }}{% if alias_scope | length == 1 %},{% endif %})
+{% endif %}
+{% for item in items %}
+
+
+{{ item }}
+{% endfor %}

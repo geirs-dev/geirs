@@ -1,0 +1,12 @@
+# OpenAPI 3.0 boolean exclusiveMinimum/exclusiveMaximum become numbers.
+openapi: 3.0.3
+info: {title: constraints (3.0), version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Ratio:
+      type: number
+      minimum: 0
+      exclusiveMinimum: true
+      maximum: 1
+      exclusiveMaximum: false

@@ -1,0 +1,31 @@
+[
+  {"type": "Result", "cases": [
+    {"name": "fit:shared_keys_keep_the_shorter_variant", "json": {"total": 1}, "expect": "roundtrip"},
+    {"name": "fit:a_partial_longer_variant_keeps_the_shorter", "json": {"total": 1, "email": 2}, "expect": "roundtrip", "encoded": {"total": 1}},
+    {"name": "fit:an_unknown_key_keeps_the_longer_variant", "json": {"total": 1, "email": 2, "mobile": 3, "extra": true}, "expect": "roundtrip", "encoded": {"total": 1, "email": 2, "mobile": 3}},
+    {"name": "fit:no_variant_has_its_required_keys", "json": {"email": 2}, "expect": "decode_error"}
+  ]},
+  {"type": "Reversed", "cases": [
+    {"name": "fit:shared_keys_skip_the_longer_first_variant", "json": {"total": 1}, "expect": "roundtrip"},
+    {"name": "fit:a_partial_longer_variant_keeps_the_shorter", "json": {"total": 1, "email": 2}, "expect": "roundtrip", "encoded": {"total": 1}},
+    {"name": "fit:an_unknown_key_keeps_the_longer_variant", "json": {"total": 1, "email": 2, "mobile": 3, "extra": true}, "expect": "roundtrip", "encoded": {"total": 1, "email": 2, "mobile": 3}}
+  ]},
+  {"type": "Aliased", "cases": [
+    {"name": "fit:an_alias_scores_the_keys_of_its_target", "json": {"total": 1, "email": 2, "mobile": 3}, "expect": "roundtrip"},
+    {"name": "fit:shared_keys_keep_the_shorter_variant", "json": {"total": 1, "email": 2}, "expect": "roundtrip", "encoded": {"total": 1}}
+  ]},
+  {"type": "SummaryOrMap", "cases": [
+    {"name": "fit:a_map_keeps_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"},
+    {"name": "fit:the_best_variant_fails_so_the_next_decodes", "json": {"total": 1, "other": "x"}, "expect": "roundtrip", "encoded": {"total": 1}}
+  ]},
+  {"type": "Nested", "cases": [
+    {"name": "fit:a_nested_variant_that_cannot_match_does_not_score", "json": {"total": 1, "email": 2, "mobile": 3}, "expect": "roundtrip"},
+    {"name": "fit:a_nested_variant_that_can_match_scores", "json": {"total": 1, "zed": 2, "email": 3, "mobile": 4}, "expect": "roundtrip"}
+  ]},
+  {"type": "SummaryOrZed", "cases": [
+    {"name": "fit:keys_without_the_required_one_keep_the_shorter", "json": {"total": 1, "email": 2}, "expect": "roundtrip", "encoded": {"total": 1}}
+  ]},
+  {"type": "Tree", "cases": [
+    {"name": "fit:a_deep_value_keeps_the_longer_variant_at_every_level", "json": {"v": 1, "w": 2, "next": {"v": 3, "next": {"v": 4, "w": 5}}}, "expect": "roundtrip"}
+  ]}
+]

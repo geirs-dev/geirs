@@ -1,0 +1,33 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-IGNORE-INVALID",
+      "severity": "error",
+      "message": "required property `must` cannot be ignored",
+      "location": "#/components/schemas/Uses/properties/must"
+    },
+    {
+      "code": "I-IGNORE-APPLIED",
+      "severity": "info",
+      "message": "component schema `Hidden` is ignored (`x-geirs-ignore`)",
+      "location": "#/components/schemas/Hidden"
+    },
+    {
+      "code": "E-IGNORE-INVALID",
+      "severity": "error",
+      "message": "required parameter `id` cannot be ignored",
+      "location": "#/paths/~1a~1{id}/get/parameters/0"
+    },
+    {
+      "code": "E-IGNORE-INVALID",
+      "severity": "error",
+      "message": "`Hidden` is marked `x-geirs-ignore` but is still referenced here",
+      "location": "#/components/schemas/Uses"
+    }
+  ],
+  "ir": null
+}

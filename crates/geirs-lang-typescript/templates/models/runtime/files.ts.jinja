@@ -1,0 +1,15 @@
+{#- View: (none) -#}
+// Files in form-only models (multipart bodies).
+
+/** A file with an explicit name and content type. */
+export interface NamedFile {
+  readonly data: Blob | Uint8Array;
+  readonly fileName?: string | undefined;
+  readonly contentType?: string | undefined;
+}
+
+/**
+ * A file part: a `Blob` (a `File` keeps its name), raw bytes, or a
+ * {@link NamedFile} with a name and a content type.
+ */
+export type FileUpload = Blob | Uint8Array | NamedFile;

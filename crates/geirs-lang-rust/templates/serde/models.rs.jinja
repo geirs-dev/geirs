@@ -1,0 +1,23 @@
+{# geirs:template serde/models.rs.jinja v2 min v2 #}
+{#- View: doc (comment lines), units (module: the `mod` identifier,
+    exports: the type names the unit declares, in IR order;
+    deprecated_exports: the ones the spec deprecates). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% if units %}
+
+{% for u in units %}
+mod {{ u.module }};
+{% endfor %}
+
+{% for u in units %}
+{% if u.exports %}
+pub use self::{{ u.module }}::{ {{- u.exports | join(", ") -}} };
+{% endif %}
+{% if u.deprecated_exports %}
+#[allow(deprecated)]
+pub use self::{{ u.module }}::{ {{- u.deprecated_exports | join(", ") -}} };
+{% endif %}
+{% endfor %}
+{% endif %}

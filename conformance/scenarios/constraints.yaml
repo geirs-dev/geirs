@@ -1,0 +1,41 @@
+spec: constraints
+scenarios:
+  - name: query_params
+    operation: search
+    input:
+      params: {q: "red shoes", limit: 10}
+    request:
+      method: GET
+      path: /search
+      query: [[q, red shoes], [limit, "10"]]
+    response:
+      status: 200
+      body: {json: {items: [a, b], score: 0.5, slug: red-shoes, tags: {k: v}}}
+    expect: {ok: {json: {items: [a, b], score: 0.5, slug: red-shoes, tags: {k: v}}}}
+
+  - name: optional_param_absent
+    operation: search
+    input:
+      params: {q: x}
+    request:
+      method: GET
+      path: /search
+      query: [[q, x]]
+    response:
+      status: 200
+      body: {json: {items: []}}
+    expect: {ok: {json: {items: []}}}
+
+  - name: decode_error
+    description: A 200 whose body does not match the declared type.
+    operation: search
+    input:
+      params: {q: x}
+    request:
+      method: GET
+      path: /search
+      query: [[q, x]]
+    response:
+      status: 200
+      body: {json: {items: "not an array"}}
+    expect: {error: {kind: decode}}

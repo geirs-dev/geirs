@@ -1,0 +1,18 @@
+[package]
+name = "geirs-openapi"
+description = "OpenAPI 3.0/3.1 loader: JSON/YAML into a typed model with JSON pointers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+geirs-core.workspace = true
+indexmap.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,84 @@
+{# geirs:template serde/tagged_union.rs.jinja v2 min v2 #}
+{#- View: name, doc, attrs, style ("internal" | "external" | "adjacent"),
+    tag, content (Rust string literals), open, unknown, expected,
+    has_payload (bool), variants: [{name, tag (literal), unit (bool),
+    ty (payload type, may be Box<…>), time (bool: payload needs
+    model_runtime::timefmt), doc}], validate. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+pub enum {{ name }} {
+{% for v in variants %}
+{% for line in v.doc %}
+    {{ line }}
+{% endfor %}
+{% if v.unit %}
+    {{ v.name }},
+{% else %}
+    {{ v.name }}({{ v.ty }}),
+{% endif %}
+{% endfor %}
+{% if open %}
+    /// A variant this client does not know: the raw JSON, re-encoded as
+    /// received.
+    {{ unknown }}(serde_json::Value),
+{% endif %}
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl serde::Serialize for {{ name }} {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+{% for v in variants %}
+{% if v.unit %}
+            Self::{{ v.name }} => {% if style == "internal" %}crate::model_runtime::encode_internal(serializer, {{ tag }}, {{ v.tag }}, None){% elif style == "external" %}crate::model_runtime::encode_external(serializer, {{ v.tag }}, None){% else %}crate::model_runtime::encode_adjacent(serializer, {{ tag }}, {{ content }}, {{ v.tag }}, None){% endif %},
+{% else %}
+            Self::{{ v.name }}(payload) => {
+                let payload = crate::model_runtime::to_json::<S::Error, _>({% if v.time %}&crate::model_runtime::timefmt::Ser(payload){% else %}payload{% endif %})?;
+                {% if style == "internal" %}crate::model_runtime::encode_internal(serializer, {{ tag }}, {{ v.tag }}, Some(payload)){% elif style == "external" %}crate::model_runtime::encode_external(serializer, {{ v.tag }}, Some(payload)){% else %}crate::model_runtime::encode_adjacent(serializer, {{ tag }}, {{ content }}, {{ v.tag }}, Some(payload)){% endif %}
+
+            }
+{% endif %}
+{% endfor %}
+{% if open %}
+            Self::{{ unknown }}(value) => serde::Serialize::serialize(value, serializer),
+{% endif %}
+        }
+    }
+}
+
+{% if allow_deprecated %}
+#[allow(deprecated)]
+{% endif %}
+impl<'de> serde::Deserialize<'de> for {{ name }} {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <serde_json::Value as serde::Deserialize>::deserialize(deserializer)?;
+{% if style == "internal" %}
+        let (tag, {% if has_payload %}payload{% else %}_{% endif %}) = crate::model_runtime::decode_internal::<D::Error>(&value, {{ tag }})?;
+{% elif style == "external" %}
+        let (tag, {% if has_payload %}payload{% else %}_{% endif %}) = crate::model_runtime::decode_external::<D::Error>(&value)?;
+{% else %}
+        let (tag, {% if has_payload %}payload{% else %}_{% endif %}) = crate::model_runtime::decode_adjacent::<D::Error>(&value, {{ tag }}, {{ content }})?;
+{% endif %}
+        match tag.as_str() {
+{% for v in variants %}
+{% if v.unit %}
+            {{ v.tag }} => Ok(Self::{{ v.name }}),
+{% else %}
+            {{ v.tag }} => crate::model_runtime::from_json::<D::Error, {% if v.time %}crate::model_runtime::timefmt::De<{{ v.ty }}>{% else %}{{ v.ty }}{% endif %}>({% if style == "internal" %}payload{% else %}payload.unwrap_or_default(){% endif %}).map({% if v.time %}|p| Self::{{ v.name }}(p.0){% else %}Self::{{ v.name }}{% endif %}),
+{% endif %}
+{% endfor %}
+{% if open %}
+            _ => Ok(Self::{{ unknown }}(value)),
+{% else %}
+            other => Err(serde::de::Error::unknown_variant(other, {{ expected }})),
+{% endif %}
+        }
+    }
+}
+{{ validate }}

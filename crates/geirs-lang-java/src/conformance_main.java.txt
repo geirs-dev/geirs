@@ -1,0 +1,482 @@
+// Conformance runner (generated for tests): runs the scenarios of one spec
+// against geirs-mock with the generated client.
+//
+//   java __PACKAGE__.GeirsConformance <scenarios.json> <mock base URL>
+package __PACKAGE__;
+
+@SuppressWarnings("deprecation")
+public final class GeirsConformance {
+    private GeirsConformance() {}
+
+    private static final java.net.http.HttpClient HTTP = java.net.http.HttpClient.newBuilder()
+            .version(java.net.http.HttpClient.Version.HTTP_1_1)
+            .build();
+
+    /** A response lost by the JDK client would otherwise block the run forever. */
+    private static final java.time.Duration CALL_TIMEOUT = java.time.Duration.ofSeconds(60);
+
+    /**
+     * What a call did: "ok", "status", "decode" or "transport"; a value of kind "json", "text", "bytes" or "raw".
+     * {@code meta} is what a stream reported (status, headers, last_event_id, retry).
+     */
+    record GeirsOutcome(String kind, int status, String valueKind, byte[] data, com.fasterxml.jackson.databind.JsonNode meta) {
+        GeirsOutcome(String kind, int status, String valueKind, byte[] data) {
+            this(kind, status, valueKind, data, null);
+        }
+    }
+
+    static final class GeirsFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        GeirsFailure(String message) {
+            super(message);
+        }
+    }
+
+__SAME__
+    // -- inputs ---------------------------------------------------------------
+
+    static com.fasterxml.jackson.databind.JsonNode param(com.fasterxml.jackson.databind.JsonNode input, String name) {
+        com.fasterxml.jackson.databind.JsonNode v = input.path("params").get(name);
+        return v == null || v.isNull() ? null : v;
+    }
+
+    static boolean has(com.fasterxml.jackson.databind.JsonNode input, String name) {
+        return param(input, name) != null;
+    }
+
+    static <T> T req(com.fasterxml.jackson.databind.JsonNode input, String name, GeirsJson.Decoder<T> decoder) {
+        com.fasterxml.jackson.databind.JsonNode v = param(input, name);
+        if (v == null) {
+            throw new GeirsFailure("missing input param " + name);
+        }
+        return decoder.decode(v, "$." + name);
+    }
+
+    static <T> T opt(com.fasterxml.jackson.databind.JsonNode input, String name, GeirsJson.Decoder<T> decoder) {
+        com.fasterxml.jackson.databind.JsonNode v = param(input, name);
+        return v == null ? null : decoder.decode(v, "$." + name);
+    }
+
+    static <T> T bodyJson(com.fasterxml.jackson.databind.JsonNode input, GeirsJson.Decoder<T> decoder) {
+        com.fasterxml.jackson.databind.JsonNode v = input.path("body").get("json");
+        if (v == null) {
+            throw new GeirsFailure("missing json input body");
+        }
+        return decoder.decode(v, "$");
+    }
+
+    static <T> T bodyJsonOpt(com.fasterxml.jackson.databind.JsonNode input, GeirsJson.Decoder<T> decoder) {
+        return input.path("body").has("json") ? bodyJson(input, decoder) : null;
+    }
+
+    static String bodyTextOpt(com.fasterxml.jackson.databind.JsonNode input) {
+        com.fasterxml.jackson.databind.JsonNode v = input.path("body").get("text");
+        return v == null ? null : GeirsJson.stringValue(v);
+    }
+
+    static String bodyText(com.fasterxml.jackson.databind.JsonNode input) {
+        String text = bodyTextOpt(input);
+        if (text == null) {
+            throw new GeirsFailure("missing text input body");
+        }
+        return text;
+    }
+
+    static byte[] bodyBytesOpt(com.fasterxml.jackson.databind.JsonNode input) {
+        com.fasterxml.jackson.databind.JsonNode v = input.path("body").get("bytes_base64");
+        return v == null ? null : java.util.Base64.getDecoder().decode(GeirsJson.stringValue(v));
+    }
+
+    static byte[] bodyBytes(com.fasterxml.jackson.databind.JsonNode input) {
+        byte[] data = bodyBytesOpt(input);
+        if (data == null) {
+            throw new GeirsFailure("missing bytes input body");
+        }
+        return data;
+    }
+
+    /** The multipart parts, or the urlencoded pairs as text parts, of the input body. */
+    static java.util.List<com.fasterxml.jackson.databind.JsonNode> bodyParts(com.fasterxml.jackson.databind.JsonNode input) {
+        java.util.List<com.fasterxml.jackson.databind.JsonNode> parts = new java.util.ArrayList<>();
+        com.fasterxml.jackson.databind.JsonNode body = input.path("body");
+        if (body.has("multipart")) {
+            for (com.fasterxml.jackson.databind.JsonNode p : body.get("multipart")) {
+                parts.add(p);
+            }
+        }
+        if (body.has("form")) {
+            for (com.fasterxml.jackson.databind.JsonNode pair : body.get("form")) {
+                com.fasterxml.jackson.databind.node.ObjectNode p = GeirsJson.object();
+                p.put("name", GeirsJson.stringValue(pair.get(0)));
+                p.put("text", GeirsJson.stringValue(pair.get(1)));
+                parts.add(p);
+            }
+        }
+        return parts;
+    }
+
+    /** A part as a value: JSON as is, bytes as base64 text, text as JSON when it decodes ("3", "true"), else as a string. */
+    static <T> T decodePart(com.fasterxml.jackson.databind.JsonNode part, GeirsJson.Decoder<T> decoder) {
+        if (part.has("json")) {
+            return decoder.decode(part.get("json"), "$");
+        }
+        if (part.has("bytes_base64")) {
+            return decoder.decode(part.get("bytes_base64"), "$");
+        }
+        if (part.has("text")) {
+            String text = GeirsJson.stringValue(part.get("text"));
+            com.fasterxml.jackson.databind.JsonNode parsed = GeirsJson.parse(text);
+            if (parsed != null) {
+                try {
+                    return decoder.decode(parsed, "$");
+                } catch (RuntimeException e) {
+                    // not this reading: the text as a string
+                }
+            }
+            return decoder.decode(GeirsJson.encodeString(text), "$");
+        }
+        throw new GeirsFailure("part " + part.path("name").asText() + " has no value");
+    }
+
+//__UPLOAD__
+    static java.util.List<com.fasterxml.jackson.databind.JsonNode> named(java.util.List<com.fasterxml.jackson.databind.JsonNode> parts, String name) {
+        java.util.List<com.fasterxml.jackson.databind.JsonNode> out = new java.util.ArrayList<>();
+        for (com.fasterxml.jackson.databind.JsonNode p : parts) {
+            if (p.path("name").asText().equals(name)) {
+                out.add(p);
+            }
+        }
+        return out;
+    }
+
+    static <T> T partOne(java.util.List<com.fasterxml.jackson.databind.JsonNode> parts, String name, java.util.function.Function<com.fasterxml.jackson.databind.JsonNode, T> read) {
+        java.util.List<com.fasterxml.jackson.databind.JsonNode> all = named(parts, name);
+        if (all.isEmpty()) {
+            throw new GeirsFailure("missing part " + name);
+        }
+        return read.apply(all.get(0));
+    }
+
+    static <T> T partMaybe(java.util.List<com.fasterxml.jackson.databind.JsonNode> parts, String name, java.util.function.Function<com.fasterxml.jackson.databind.JsonNode, T> read) {
+        java.util.List<com.fasterxml.jackson.databind.JsonNode> all = named(parts, name);
+        return all.isEmpty() ? null : read.apply(all.get(0));
+    }
+
+    static <T> java.util.List<T> partAll(java.util.List<com.fasterxml.jackson.databind.JsonNode> parts, String name, java.util.function.Function<com.fasterxml.jackson.databind.JsonNode, T> read) {
+        java.util.List<T> out = new java.util.ArrayList<>();
+        for (com.fasterxml.jackson.databind.JsonNode p : named(parts, name)) {
+            out.add(read.apply(p));
+        }
+        return out;
+    }
+
+    static <T> java.util.List<T> partAllMaybe(java.util.List<com.fasterxml.jackson.databind.JsonNode> parts, String name, java.util.function.Function<com.fasterxml.jackson.databind.JsonNode, T> read) {
+        java.util.List<T> all = partAll(parts, name, read);
+        return all.isEmpty() ? null : all;
+    }
+//__NULLABLE__
+
+    /** The value of a future; its failure rethrown as it is (an {@code ApiException}). */
+    static <T> T await(java.util.concurrent.CompletableFuture<T> future) {
+        try {
+            return future.get(CALL_TIMEOUT.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.ExecutionException e) {
+            if (e.getCause() instanceof RuntimeException r) {
+                throw r;
+            }
+            throw new java.util.concurrent.CompletionException(e.getCause());
+        } catch (java.util.concurrent.TimeoutException e) {
+            future.cancel(true);
+            throw new GeirsFailure("no response within " + CALL_TIMEOUT.toSeconds() + "s");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new GeirsFailure("interrupted while waiting for a response");
+        }
+    }
+
+    // -- results --------------------------------------------------------------
+
+    static GeirsOutcome failed(ApiException error) {
+        if (error instanceof ApiStatusException e) {
+            Object parsed = e.parsed();
+            if (parsed == null) {
+                return new GeirsOutcome("status", e.statusCode(), "raw", e.body());
+            }
+            if (parsed instanceof String text) {
+                return new GeirsOutcome("status", e.statusCode(), "text", text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            return new GeirsOutcome("status", e.statusCode(), "json", GeirsJson.toBytes(GeirsJson.MAPPER.valueToTree(parsed)));
+        }
+        if (error instanceof UnexpectedStatusException e) {
+            return new GeirsOutcome("status", e.statusCode(), "raw", e.body());
+        }
+        if (error instanceof ResponseDecodeException) {
+            return new GeirsOutcome("decode", 0, null, null);
+        }
+        throw error;
+    }
+
+    static GeirsOutcome okNone() {
+        return new GeirsOutcome("ok", 0, null, null);
+    }
+
+    static GeirsOutcome okJson(com.fasterxml.jackson.databind.JsonNode value) {
+        return new GeirsOutcome("ok", 0, "json", GeirsJson.toBytes(value));
+    }
+
+    static GeirsOutcome okText(String text) {
+        return new GeirsOutcome("ok", 0, "text", text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    static GeirsOutcome okStream(com.fasterxml.jackson.databind.JsonNode items, com.fasterxml.jackson.databind.JsonNode meta) {
+        return new GeirsOutcome("ok", 0, "json", GeirsJson.toBytes(items), meta);
+    }
+
+    static GeirsOutcome transport(com.fasterxml.jackson.databind.JsonNode meta) {
+        return new GeirsOutcome("transport", 0, null, null, meta);
+    }
+
+    /** The status and the headers (lowercased names) of a stream. */
+    static void streamMeta(com.fasterxml.jackson.databind.node.ObjectNode meta, int status, java.net.http.HttpHeaders headers) {
+        com.fasterxml.jackson.databind.node.ObjectNode all = GeirsJson.object();
+        for (java.util.Map.Entry<String, java.util.List<String>> e : headers.map().entrySet()) {
+            all.put(e.getKey().toLowerCase(java.util.Locale.ROOT), String.join(", ", e.getValue()));
+        }
+        meta.put("status", status);
+        meta.set("headers", all);
+    }
+
+    static GeirsOutcome okBytes(byte[] data) {
+        return new GeirsOutcome("ok", 0, "bytes", data);
+    }
+
+    // -- the client -----------------------------------------------------------
+
+    static ApiClient newClient(String base, com.fasterxml.jackson.databind.JsonNode auth) {
+        ApiClient.Builder b = ApiClient.builder(base).httpClient(HTTP).timeout(CALL_TIMEOUT);
+        for (java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> e : auth.properties()) {
+            String value = GeirsJson.stringValue(e.getValue());
+            switch (e.getKey()) {
+//__AUTH__
+                default:
+                    throw new GeirsFailure("unknown security scheme " + e.getKey() + " (" + value.length() + ")");
+            }
+        }
+        return b.build();
+    }
+
+    static RequestOptions requestOptions(com.fasterxml.jackson.databind.JsonNode input) {
+        RequestOptions options = RequestOptions.none();
+        for (java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> e : input.path("headers").properties()) {
+            options = options.header(e.getKey(), GeirsJson.stringValue(e.getValue()));
+        }
+        return options;
+    }
+
+    static GeirsOutcome call(ApiClient client, com.fasterxml.jackson.databind.JsonNode sc) {
+        com.fasterxml.jackson.databind.JsonNode input = sc.path("input");
+        RequestOptions ropts = requestOptions(input);
+        String key = sc.path("operation").asText() + "|" + input.path("content_type").asText("")
+                + (input.path("stream").asBoolean(false) ? "|stream" : "");
+        switch (key) {
+//__ARMS__
+            default:
+                throw new GeirsFailure("no client method for " + key);
+        }
+    }
+
+    // -- comparing ------------------------------------------------------------
+
+    static String describe(byte[] data) {
+        return data == null ? "nothing" : new String(data, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    static GeirsOutcome expected(com.fasterxml.jackson.databind.JsonNode body) {
+        if (body.has("events") || body.has("lines")) {
+            return new GeirsOutcome("", 0, "json", GeirsJson.toBytes(body));
+        }
+        if (body.has("json")) {
+            return new GeirsOutcome("", 0, "json", GeirsJson.toBytes(body.get("json")));
+        }
+        if (body.has("text")) {
+            return new GeirsOutcome("", 0, "text", GeirsJson.stringValue(body.get("text")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+        if (body.has("bytes_base64")) {
+            return new GeirsOutcome("", 0, "bytes", java.util.Base64.getDecoder().decode(GeirsJson.stringValue(body.get("bytes_base64"))));
+        }
+        throw new GeirsFailure("unsupported expected body " + body);
+    }
+
+    static com.fasterxml.jackson.databind.JsonNode tree(byte[] data) {
+        return GeirsJson.parse(data);
+    }
+
+    /** Compares what the client returned with the expected body. */
+    static boolean sameValue(GeirsOutcome got, GeirsOutcome want) {
+        if (want.valueKind().equals("json")) {
+            com.fasterxml.jackson.databind.JsonNode b = tree(want.data());
+            if (got.valueKind().equals("json") || got.valueKind().equals("raw")) {
+                com.fasterxml.jackson.databind.JsonNode a = tree(got.data());
+                return a != null && b != null && same(a, b);
+            }
+            // A text value compared with a JSON string.
+            return b != null && same(GeirsJson.encodeString(describe(got.data())), b);
+        }
+        return java.util.Arrays.equals(got.data(), want.data());
+    }
+
+    /** Checks the status and the stream expectation of the scenario against what the stream reported. */
+    static void checkStreamMeta(com.fasterxml.jackson.databind.JsonNode sc, GeirsOutcome outcome, boolean items) {
+        com.fasterxml.jackson.databind.JsonNode meta = outcome.meta();
+        if (meta == null) {
+            throw new GeirsFailure("the stream reported no metadata");
+        }
+        if (items && meta.path("status").asInt() != sc.path("response").path("status").asInt()) {
+            throw new GeirsFailure("stream status " + meta.path("status") + ", expected " + sc.path("response").path("status"));
+        }
+        com.fasterxml.jackson.databind.JsonNode want = sc.path("stream");
+        for (java.util.Map.Entry<String, com.fasterxml.jackson.databind.JsonNode> e : want.path("headers").properties()) {
+            String have = meta.path("headers").path(e.getKey().toLowerCase(java.util.Locale.ROOT)).asText(null);
+            if (!e.getValue().asText().equals(have)) {
+                throw new GeirsFailure("header " + e.getKey() + " is " + have + ", expected " + e.getValue().asText());
+            }
+        }
+        if (want.has("last_event_id") && !want.get("last_event_id").asText().equals(meta.path("last_event_id").asText(null))) {
+            throw new GeirsFailure("last_event_id is " + meta.path("last_event_id").asText(null) + ", expected " + want.get("last_event_id").asText());
+        }
+        if (want.has("retry") && want.get("retry").asLong() != meta.path("retry").asLong(-1)) {
+            throw new GeirsFailure("retry is " + meta.path("retry").asText(null) + ", expected " + want.get("retry").asLong());
+        }
+    }
+
+    static void check(com.fasterxml.jackson.databind.JsonNode sc, GeirsOutcome outcome) {
+        com.fasterxml.jackson.databind.JsonNode expect = sc.path("expect");
+        if (expect.has("ok")) {
+            if (!outcome.kind().equals("ok")) {
+                throw new GeirsFailure("expected success, got " + outcome.kind() + " (status " + outcome.status() + ")");
+            }
+            com.fasterxml.jackson.databind.JsonNode ok = expect.get("ok");
+            if (ok.isNull()) {
+                if (outcome.valueKind() != null) {
+                    throw new GeirsFailure("expected no value, got " + describe(outcome.data()));
+                }
+                return;
+            }
+            if (outcome.valueKind() == null) {
+                throw new GeirsFailure("expected a value, got none");
+            }
+            GeirsOutcome want = expected(ok);
+            if (!sameValue(outcome, want)) {
+                throw new GeirsFailure("returned " + outcome.valueKind() + " " + describe(outcome.data()) + ", expected " + want.valueKind() + " " + describe(want.data()));
+            }
+            if (outcome.meta() != null) {
+                checkStreamMeta(sc, outcome, true);
+            }
+            return;
+        }
+        com.fasterxml.jackson.databind.JsonNode error = expect.path("error");
+        String kind = error.path("kind").asText();
+        if (kind.equals("decode")) {
+            if (!outcome.kind().equals("decode")) {
+                throw new GeirsFailure("expected a decode error, got " + outcome.kind());
+            }
+            return;
+        }
+        if (kind.equals("transport")) {
+            if (!outcome.kind().equals("transport")) {
+                throw new GeirsFailure("expected a transport error, got " + outcome.kind());
+            }
+            checkStreamMeta(sc, outcome, false);
+            return;
+        }
+        if (!kind.equals("status")) {
+            throw new GeirsFailure("unknown error kind " + kind);
+        }
+        if (!outcome.kind().equals("status")) {
+            throw new GeirsFailure("expected a status error, got " + outcome.kind());
+        }
+        if (error.has("status") && error.get("status").asInt() != outcome.status()) {
+            throw new GeirsFailure("status " + outcome.status() + ", expected " + error.get("status").asInt());
+        }
+        if (!error.has("body") || error.get("body").isNull()) {
+            return;
+        }
+        GeirsOutcome want = expected(error.get("body"));
+        if (outcome.valueKind() == null || !sameValue(outcome, want)) {
+            throw new GeirsFailure("the error body " + describe(outcome.data()) + " differs from " + describe(want.data()));
+        }
+    }
+
+    static String exchange(java.net.http.HttpRequest request) throws java.io.IOException, InterruptedException {
+        java.net.http.HttpResponse<String> r;
+        try {
+            r = HTTP.sendAsync(request, java.net.http.HttpResponse.BodyHandlers.ofString())
+                    .get(CALL_TIMEOUT.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS);
+        } catch (java.util.concurrent.ExecutionException e) {
+            throw e.getCause() instanceof java.io.IOException io ? io : new java.io.IOException(e.getCause());
+        } catch (java.util.concurrent.TimeoutException e) {
+            throw new GeirsFailure("geirs-mock did not answer " + request.uri() + " within " + CALL_TIMEOUT.toSeconds() + "s");
+        }
+        return r.statusCode() + " " + r.body();
+    }
+
+    static void run(String mock, String spec, com.fasterxml.jackson.databind.JsonNode sc) throws Exception {
+        String id = spec + "/" + sc.path("name").asText();
+        com.fasterxml.jackson.databind.node.ObjectNode arm = GeirsJson.object();
+        arm.put("scenario", id);
+        String armed = exchange(java.net.http.HttpRequest.newBuilder(java.net.URI.create(mock + "/__geirs/arm"))
+                .header("Content-Type", "application/json")
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofByteArray(GeirsJson.toBytes(arm)))
+                .build());
+        if (!armed.startsWith("204")) {
+            throw new GeirsFailure("arming failed: " + armed);
+        }
+        GeirsOutcome outcome = null;
+        RuntimeException callError = null;
+        try {
+            outcome = call(newClient(mock, sc.path("input").path("auth")), sc);
+        } catch (RuntimeException e) {
+            callError = e;
+        }
+        String report = exchange(java.net.http.HttpRequest.newBuilder(java.net.URI.create(mock + "/__geirs/report")).GET().build());
+        com.fasterxml.jackson.databind.JsonNode r = GeirsJson.MAPPER.readTree(report.substring(report.indexOf(' ') + 1));
+        if (r.path("mismatches").size() > 0) {
+            throw new GeirsFailure("the mock saw a different request: " + r.path("mismatches"));
+        }
+        if (callError != null) {
+            throw callError;
+        }
+        if (r.path("requests").asInt() != 1) {
+            throw new GeirsFailure(r.path("requests").asInt() + " requests, expected 1");
+        }
+        check(sc, outcome);
+    }
+
+    /** Runs every scenario of {@code scenarios} against {@code mock}, prints the summary line, and returns the number of failures. */
+    public static int runAll(String scenarios, String mock) throws Exception {
+        com.fasterxml.jackson.databind.JsonNode file = GeirsJson.MAPPER.readTree(java.nio.file.Files.readAllBytes(java.nio.file.Path.of(scenarios)));
+        String spec = file.path("spec").asText();
+        int passed = 0;
+        int failures = 0;
+        for (com.fasterxml.jackson.databind.JsonNode sc : file.path("scenarios")) {
+            try {
+                run(mock, spec, sc);
+                passed++;
+            } catch (Exception e) {
+                failures++;
+                System.out.println("FAIL " + spec + "/" + sc.path("name").asText() + ": " + e);
+            }
+        }
+        System.out.println(spec + ": " + passed + " passed, " + failures + " failed");
+        return failures;
+    }
+
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) {
+            System.err.println("usage: GeirsConformance <scenarios.json> <mock base URL>");
+            System.exit(2);
+        }
+        System.exit(runAll(args[0], args[1]) > 0 ? 1 : 0);
+    }
+}

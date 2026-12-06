@@ -1,0 +1,190 @@
+# Shapes of a generated client that the other fixtures do not reach: more
+# arguments than a function should take, path/query/header/cookie styles for
+# arrays and objects (exploded form objects and maps in the query included),
+# an optional body, a required nullable parameter,
+# several success responses with headers, documented error bodies (one
+# large, one text), a urlencoded body with an array, HTTP basic auth.
+openapi: 3.1.0
+info: {title: client-shapes, version: "1.0.0"}
+paths:
+  /many/{a}/{b}:
+    get:
+      operationId: many_inputs
+      description: Seven required inputs and an optional one.
+      security:
+        - basic: []
+      parameters:
+        - {name: a, in: path, required: true, schema: {type: string}}
+        - {name: b, in: path, required: true, schema: {type: integer, format: int32}}
+        - {name: q1, in: query, required: true, schema: {type: string}}
+        - {name: q2, in: query, required: true, schema: {type: string}}
+        - {name: q3, in: query, required: true, schema: {type: string}}
+        - {name: q4, in: query, required: true, schema: {type: string}}
+        - {name: X-Trace, in: header, required: true, schema: {type: string}}
+        - {name: opt, in: query, schema: {type: string}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Small"}
+  /styles/{simple}/{label}/{matrix}:
+    get:
+      operationId: path_styles
+      parameters:
+        - {name: simple, in: path, required: true, schema: {type: array, items: {type: integer}}}
+        - name: label
+          in: path
+          required: true
+          style: label
+          schema: {type: array, items: {type: string}}
+        - name: matrix
+          in: path
+          required: true
+          style: matrix
+          explode: true
+          schema:
+            type: object
+            properties:
+              x: {type: integer}
+              y: {type: integer}
+      responses:
+        "204": {description: ok}
+  /q:
+    get:
+      operationId: query_styles
+      parameters:
+        - {name: words, in: query, style: spaceDelimited, explode: false, schema: {type: array, items: {type: string}}}
+        - name: pt
+          in: query
+          explode: false
+          schema:
+            type: object
+            properties:
+              x: {type: integer}
+              y: {type: integer}
+        - {name: maybe, in: query, required: true, schema: {type: [string, "null"]}}
+        - {name: when, in: query, schema: {type: string, format: date-time}}
+        - name: flat
+          in: query
+          description: An exploded form object (the default style); `m=3&n=z`.
+          schema:
+            type: object
+            properties:
+              m: {type: integer}
+              n: {type: string}
+        - name: extra
+          in: query
+          description: An exploded form map; one pair per entry.
+          schema:
+            type: object
+            additionalProperties: {type: string}
+      responses:
+        "204": {description: ok}
+  /h:
+    get:
+      operationId: header_and_cookie_shapes
+      security:
+        - basic: []
+      parameters:
+        - {name: X-Ids, in: header, schema: {type: array, items: {type: integer}}}
+        - name: X-Obj
+          in: header
+          explode: true
+          schema:
+            type: object
+            properties:
+              a: {type: integer}
+              b: {type: integer}
+        - {name: ids, in: cookie, explode: false, schema: {type: array, items: {type: integer}}}
+        - {name: flag, in: cookie, schema: {type: boolean}}
+      responses:
+        "204": {description: ok}
+  /multi:
+    post:
+      operationId: multi_success
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Small"}
+      responses:
+        "200":
+          description: done
+          headers:
+            X-Mode: {schema: {type: string}}
+            # A nullable header with a constraint: the IR keeps both.
+            X-Request-Id: {schema: {type: [string, "null"], maxLength: 64}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Small"}
+        "202":
+          description: accepted
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Job"}
+        "204": {description: nothing to do}
+        4XX:
+          description: client error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Big"}
+        "503":
+          description: busy
+          content:
+            text/plain:
+              schema: {type: string}
+        default:
+          description: anything else
+  /form:
+    post:
+      operationId: submit_form
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string}
+                tags: {type: array, items: {type: string}}
+                count: {type: integer}
+                active: {type: boolean}
+      responses:
+        "204": {description: ok}
+  /opt:
+    put:
+      operationId: put_optional
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: integer}}
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Small"}
+      responses:
+        "204": {description: ok}
+components:
+  securitySchemes:
+    basic: {type: http, scheme: basic}
+  schemas:
+    Small:
+      type: object
+      properties:
+        name: {type: string}
+    Job:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Big:
+      description: Large enough that an enum holding it boxes the payload.
+      type: object
+      properties:
+        f1: {type: string}
+        f2: {type: string}
+        f3: {type: string}
+        f4: {type: string}
+        f5: {type: string}
+        f6: {type: string}
+        f7: {type: string}
+        f8: {type: string}

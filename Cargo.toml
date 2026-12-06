@@ -1,0 +1,71 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/geirs-dev/geirs"
+
+[workspace.dependencies]
+geirs-config = { path = "crates/geirs-config", version = "0.1.0" }
+geirs-core = { path = "crates/geirs-core", version = "0.1.0" }
+geirs-normalize = { path = "crates/geirs-normalize", version = "0.1.0" }
+geirs-openapi = { path = "crates/geirs-openapi", version = "0.1.0" }
+geirs-plugin = { path = "crates/geirs-plugin", version = "0.1.0" }
+geirs-lang-go = { path = "crates/geirs-lang-go", version = "0.1.0" }
+geirs-lang-java = { path = "crates/geirs-lang-java", version = "0.1.0" }
+geirs-lang-kotlin = { path = "crates/geirs-lang-kotlin", version = "0.1.0" }
+geirs-lang-python = { path = "crates/geirs-lang-python", version = "0.1.0" }
+geirs-lang-rust = { path = "crates/geirs-lang-rust", version = "0.1.0" }
+geirs-lang-swift = { path = "crates/geirs-lang-swift", version = "0.1.0" }
+geirs-lang-typescript = { path = "crates/geirs-lang-typescript", version = "0.1.0" }
+geirs-registry = { path = "crates/geirs-registry", version = "0.1.0" }
+geirs-testkit = { path = "crates/geirs-testkit" }
+
+anstream = "1"
+anstyle = "1"
+anyhow = "1"
+axum = "0.8"
+base64 = "0.23"
+form_urlencoded = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+multer = "3"
+percent-encoding = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+clap = { version = "4", features = ["derive"] }
+cliclack = "0.5"
+console = "0.16"
+indexmap = { version = "2", features = ["serde"] }
+insta = { version = "1", features = ["glob"] }
+is_ci = "1"
+jsonschema = { version = "0.61", default-features = false }
+minijinja = { version = "2", features = ["loader"] }
+regex-syntax = "0.8"
+schemars = { version = "1", features = ["indexmap2"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml_ng = "0.10"
+thiserror = "2"
+toml = "1.2"
+ureq = "3"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+# The profile that 'dist' will build with
+[profile.dist]
+inherits = "release"
+lto = "thin"

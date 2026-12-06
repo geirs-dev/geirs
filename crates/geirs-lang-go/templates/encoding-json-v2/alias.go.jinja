@@ -1,0 +1,6 @@
+{# geirs:template encoding-json-v2/alias.go.jinja v1 #}
+{#- View: name, doc, eq (a Go alias `=` or a defined type), target. -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+type {{ name }} {% if eq %}= {% endif %}{{ target }}

@@ -1,0 +1,527 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SCHEMA-NULL-ONLY",
+      "severity": "warning",
+      "message": "this schema only allows `null`; it is mapped to a nullable `any`",
+      "location": "#/components/schemas/Matrix/properties/always_null"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/Matrix/properties/union_or_null",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "nullable-matrix (3.1)",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Matrix": {
+        "name": {
+          "original": "Matrix",
+          "words": [
+            "matrix"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Matrix",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "req",
+            "name": {
+              "original": "req",
+              "words": [
+                "req"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Matrix/properties/req"
+          },
+          {
+            "wire_name": "req_null",
+            "name": {
+              "original": "req_null",
+              "words": [
+                "req",
+                "null"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/req_null"
+          },
+          {
+            "wire_name": "opt",
+            "name": {
+              "original": "opt",
+              "words": [
+                "opt"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Matrix/properties/opt"
+          },
+          {
+            "wire_name": "opt_null",
+            "name": {
+              "original": "opt_null",
+              "words": [
+                "opt",
+                "null"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/opt_null"
+          },
+          {
+            "wire_name": "req_null_ref",
+            "name": {
+              "original": "req_null_ref",
+              "words": [
+                "req",
+                "null",
+                "ref"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            },
+            "presence": "required",
+            "nullable": true,
+            "doc": {
+              "description": "oneOf null wrapper around a $ref"
+            },
+            "source": "#/components/schemas/Matrix/properties/req_null_ref"
+          },
+          {
+            "wire_name": "opt_null_ref_anyof",
+            "name": {
+              "original": "opt_null_ref_anyof",
+              "words": [
+                "opt",
+                "null",
+                "ref",
+                "anyof"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/opt_null_ref_anyof"
+          },
+          {
+            "wire_name": "opt_null_allof",
+            "name": {
+              "original": "opt_null_allof",
+              "words": [
+                "opt",
+                "null",
+                "allof"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "doc": {
+              "description": "allOf [$ref] + nullable (via a null type)"
+            },
+            "source": "#/components/schemas/Matrix/properties/opt_null_allof"
+          },
+          {
+            "wire_name": "opt_null_enum",
+            "name": {
+              "original": "opt_null_enum",
+              "words": [
+                "opt",
+                "null",
+                "enum"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "MatrixOptNullEnum"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/opt_null_enum"
+          },
+          {
+            "wire_name": "ref_to_nullable",
+            "name": {
+              "original": "ref_to_nullable",
+              "words": [
+                "ref",
+                "to",
+                "nullable"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "MaybeString"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "doc": {
+              "description": "A $ref to a component that is itself nullable"
+            },
+            "source": "#/components/schemas/Matrix/properties/ref_to_nullable"
+          },
+          {
+            "wire_name": "nested",
+            "name": {
+              "original": "nested",
+              "words": [
+                "nested"
+              ]
+            },
+            "ty": {
+              "kind": "array",
+              "items": {
+                "kind": "nullable",
+                "inner": {
+                  "kind": "primitive",
+                  "type": "integer",
+                  "bits": 64,
+                  "signed": true
+                }
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "doc": {
+              "description": "Array of nullable items, map of nullable values"
+            },
+            "source": "#/components/schemas/Matrix/properties/nested"
+          },
+          {
+            "wire_name": "nested_map",
+            "name": {
+              "original": "nested_map",
+              "words": [
+                "nested",
+                "map"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "nullable",
+                "inner": {
+                  "kind": "primitive",
+                  "type": "string"
+                }
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Matrix/properties/nested_map"
+          },
+          {
+            "wire_name": "always_null",
+            "name": {
+              "original": "always_null",
+              "words": [
+                "always",
+                "null"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "json_value"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/always_null"
+          },
+          {
+            "wire_name": "union_or_null",
+            "name": {
+              "original": "union_or_null",
+              "words": [
+                "union",
+                "or",
+                "null"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "MatrixUnionOrNull"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/Matrix/properties/union_or_null"
+          }
+        ]
+      },
+      "Inner": {
+        "name": {
+          "original": "Inner",
+          "words": [
+            "inner"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Inner",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Inner/properties/x"
+          }
+        ]
+      },
+      "MaybeString": {
+        "name": {
+          "original": "MaybeString",
+          "words": [
+            "maybe",
+            "string"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/MaybeString",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "string"
+        }
+      },
+      "MatrixOptNullEnum": {
+        "name": {
+          "original": "MatrixOptNullEnum",
+          "words": [
+            "matrix",
+            "opt",
+            "null",
+            "enum"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Matrix/properties/opt_null_enum",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "a",
+            "name": {
+              "original": "a",
+              "words": [
+                "a"
+              ]
+            }
+          },
+          {
+            "value": "b",
+            "name": {
+              "original": "b",
+              "words": [
+                "b"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "MatrixUnionOrNull": {
+        "name": {
+          "original": "MatrixUnionOrNull",
+          "words": [
+            "matrix",
+            "union",
+            "or",
+            "null"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Matrix/properties/union_or_null",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "untagged_union",
+        "variants": [
+          {
+            "name": {
+              "original": "Inner",
+              "words": [
+                "inner"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Inner"
+            }
+          },
+          {
+            "name": {
+              "original": "string",
+              "words": [
+                "string"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Matrix",
+      "Inner",
+      "MaybeString"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Matrix/properties/opt_null_enum"
+      ]
+    },
+    {
+      "feature": "untagged_union",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Matrix/properties/union_or_null"
+      ]
+    },
+    {
+      "feature": "maps",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Matrix/properties/nested_map"
+      ]
+    },
+    {
+      "feature": "required_nullable",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Matrix/properties/req_null",
+        "#/components/schemas/Matrix/properties/req_null_ref"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 7,
+      "sources": [
+        "#/components/schemas/Matrix/properties/always_null",
+        "#/components/schemas/Matrix/properties/opt_null",
+        "#/components/schemas/Matrix/properties/opt_null_allof",
+        "#/components/schemas/Matrix/properties/opt_null_enum",
+        "#/components/schemas/Matrix/properties/opt_null_ref_anyof"
+      ]
+    },
+    {
+      "feature": "nested_nullable",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Matrix/properties/nested",
+        "#/components/schemas/Matrix/properties/nested_map"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Inner/properties/x",
+        "#/components/schemas/Matrix/properties/nested"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Matrix/properties/always_null"
+      ]
+    }
+  ]
+}

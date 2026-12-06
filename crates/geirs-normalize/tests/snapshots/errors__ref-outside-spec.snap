@@ -1,0 +1,23 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-REF-OUTSIDE-SPEC",
+      "severity": "error",
+      "message": "`$ref` `https://example.com/schemas.yaml#/components/schemas/B` points to a URL; URLs are not fetched",
+      "location": "#/components/schemas/A/properties/url",
+      "hint": "geirs does not fetch URLs; download the file next to the spec, or bundle the spec first (e.g. `redocly bundle`)"
+    },
+    {
+      "code": "E-REF-OUTSIDE-SPEC",
+      "severity": "error",
+      "message": "`$ref` `../../outside.yaml#/components/schemas/C` is outside the spec's directory",
+      "location": "#/components/schemas/A/properties/outside",
+      "hint": "only local files under the directory of the spec file are read; move the file there, or bundle the spec first (e.g. `redocly bundle`)"
+    }
+  ],
+  "ir": null
+}

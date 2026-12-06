@@ -1,0 +1,82 @@
+{# geirs:template aiohttp/class.py.jinja v2 #}
+{#- View: name, doc (docstring lines, not indented), credentials (bool: `**credentials:
+    Unpack[Credentials]`), schemes: [{id (string literal), key (string literal: the `Credentials`
+    key)}], streaming (bool: a streaming method exists, so `_open` is written), operations (the
+    methods, each rendered, indented by 4 spaces). -#}
+class {{ name }}:
+{% for line in doc %}
+    {{ line }}
+{% endfor %}
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        http_client: aiohttp.ClientSession | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | aiohttp.ClientTimeout | None = None,
+{% if credentials %}
+        **credentials: typing.Unpack[Credentials],
+{% endif %}
+    ) -> None:
+        """A client for `base_url` (the server URL, with any path prefix of the API).
+
+        `http_client` is used instead of a new `aiohttp.ClientSession` (proxies, TLS client
+        certificates, connector limits, trace hooks); it is not closed by `aclose`. An owned
+        session is created on the first request, inside the running event loop. `headers` are
+        sent with every request; `timeout` (seconds, or an `aiohttp.ClientTimeout`) replaces
+        the session's for every request.
+{% if credentials %}
+        The keyword arguments of `Credentials` authenticate the operations that need them.
+{% endif %}
+        """
+        self._base_url = base_url.rstrip("/")
+        self._owned = http_client is None
+        self._session = http_client
+        self._headers = list((headers or {}).items())
+        self._timeout = timeout
+{% if credentials %}
+        given = {
+{% for s in schemes %}
+            {{ s.id }}: credentials.get({{ s.key }}),
+{% endfor %}
+        }
+        self._credentials = {k: v for k, v in given.items() if v is not None}
+{% else %}
+        self._credentials: dict[str, str | tuple[str, str]] = {}
+{% endif %}
+
+    async def aclose(self) -> None:
+        """Closes the HTTP session, unless it was given to the constructor."""
+        if self._owned and self._session is not None:
+            await self._session.close()
+            self._session = None
+
+    async def __aenter__(self) -> typing.Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def _send(self, request: _Request, options: RequestOptions | None) -> _Response:
+        if self._session is None:
+            self._session = aiohttp.ClientSession()
+        return await request.send(self._session, self._base_url, self._headers, self._timeout, options)
+{% if streaming %}
+
+    async def _open(
+        self, request: _Request, options: RequestOptions | None
+    ) -> aiohttp.ClientResponse:
+        if self._session is None:
+            self._session = aiohttp.ClientSession()
+        return await request.open(self._session, self._base_url, self._headers, self._timeout, options)
+{% endif %}
+{% for op in operations %}
+
+{{ op }}
+{% endfor %}

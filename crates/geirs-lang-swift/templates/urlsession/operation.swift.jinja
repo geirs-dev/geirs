@@ -1,0 +1,15 @@
+{# geirs:template urlsession/operation.swift.jinja v1 #}
+{#- View: doc (doc comment lines, indented), attrs (attribute lines,
+    indented), signature (the header up to and including `{`, indented),
+    body (statement lines, already indented). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for line in attrs %}
+{{ line }}
+{% endfor %}
+{{ signature }}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+    }

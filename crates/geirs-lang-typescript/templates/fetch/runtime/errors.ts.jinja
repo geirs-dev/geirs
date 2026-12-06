@@ -1,0 +1,55 @@
+{# geirs:template fetch/runtime/errors.ts.jinja v1 #}
+{#- View: (none) -#}
+// The errors operations throw (besides `DecodeError` for a success body that
+// does not decode, and `fetch`'s own network and abort errors).
+
+import type { RawResponse } from "./http.js";
+
+/**
+ * A response whose status the operation does not treat as a success: a
+ * documented error status, or any undocumented status.
+ */
+export class ApiError<B = unknown> extends Error {
+  override readonly name = "ApiError";
+  /** The `operationId` of the call. */
+  readonly operationId: string;
+  readonly status: number;
+  readonly headers: Headers;
+  /**
+   * The body decoded as the API description documents it for this status
+   * (a model, or a string for text), or `undefined` when nothing is
+   * documented or it does not decode.
+   */
+  readonly body: B;
+  /** The body as received. */
+  readonly rawBody: Uint8Array;
+
+  constructor(operationId: string, response: RawResponse, body: B) {
+    super(`${operationId}: unexpected status ${String(response.status)}`);
+    this.operationId = operationId;
+    this.status = response.status;
+    this.headers = response.headers;
+    this.body = body;
+    this.rawBody = response.body;
+  }
+
+  /** The raw body as UTF-8 text. */
+  text(): string {
+    return new TextDecoder().decode(this.rawBody);
+  }
+}
+
+/**
+ * A request that is not sent: no credentials for any security requirement
+ * of the operation, or an input that cannot be sent.
+ */
+export class RequestError extends Error {
+  override readonly name = "RequestError";
+  /** The `operationId` of the call. */
+  readonly operationId: string;
+
+  constructor(operationId: string, message: string) {
+    super(`${operationId}: ${message}`);
+    this.operationId = operationId;
+  }
+}

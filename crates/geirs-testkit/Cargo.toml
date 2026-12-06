@@ -1,0 +1,29 @@
+[package]
+name = "geirs-testkit"
+description = "Test helpers: fixtures, IR and output snapshots, compile checks, round-trip cases, conformance scenarios"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+geirs-config.workspace = true
+geirs-core.workspace = true
+geirs-normalize.workspace = true
+geirs-openapi.workspace = true
+geirs-plugin.workspace = true
+indexmap.workspace = true
+insta.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+toml.workspace = true
+
+[dev-dependencies]
+# Path-only: the registry depends on every language crate, which dev-depend on this one.
+geirs-registry = { path = "../geirs-registry" }
+
+[lints]
+workspace = true

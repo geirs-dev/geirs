@@ -1,0 +1,57 @@
+# An internally tagged union whose variants
+# are `allOf: [$ref → another internally tagged union, {category tag}]`.
+openapi: 3.1.0
+info: {title: tagged-union-nested-allof, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    EditorOperation:
+      x-geirs-open: true
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/TextOperation"
+            - type: object
+              required: [category]
+              properties:
+                category: {type: string, enum: [text]}
+        - allOf:
+            - $ref: "#/components/schemas/BlockOperation"
+            - type: object
+              required: [category]
+              properties:
+                category: {type: string, enum: [block]}
+        - allOf:
+            - $ref: "#/components/schemas/Cursor"
+            - type: object
+              required: [category]
+              properties:
+                category: {type: string, enum: [cursor]}
+    TextOperation:
+      x-geirs-open: true
+      oneOf:
+        - type: object
+          required: [type, pos, value]
+          properties:
+            type: {type: string, enum: [text_insert]}
+            pos: {type: integer, format: int32, minimum: 0}
+            value: {type: string}
+        - type: object
+          required: [type, pos, length]
+          properties:
+            type: {type: string, enum: [text_delete]}
+            pos: {type: integer, format: int32, minimum: 0}
+            length: {type: integer, format: int32, minimum: 0}
+    BlockOperation:
+      description: A single-member oneOf is its member (a struct here).
+      oneOf:
+        - type: object
+          required: [type, block_id]
+          properties:
+            type: {type: string, enum: [block_delete]}
+            block_id: {type: string}
+    Cursor:
+      description: A struct variant through allOf (payload is the struct itself).
+      type: object
+      required: [pos]
+      properties:
+        pos: {type: integer, format: int64}

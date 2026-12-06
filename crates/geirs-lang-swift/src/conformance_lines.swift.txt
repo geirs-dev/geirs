@@ -1,0 +1,17 @@
+/// Collects a JSON-lines stream into `{"lines": [...]}` with the stream's
+/// metadata.
+func okLines<T>(_ stream: JsonLines<T>, _ json: (T) throws -> GeirsJSON) async throws -> GROutcome {
+    var lines: [GeirsJSON] = []
+    do {
+        for try await item in stream {
+            lines.append(try json(item))
+        }
+    } catch is DecodeError {
+        return GROutcome(kind: "decode")
+    } catch is URLError {
+        return GROutcome(kind: "transport", meta: GRMeta())
+    }
+    let value = GRValue(kind: "json", data: try JSONEncoder().encode(GeirsJSON.object(["lines": .array(lines)])))
+    return GROutcome(kind: "ok", value: value, meta: GRMeta(status: stream.statusCode, headers: grHeaders(stream.headers)))
+}
+

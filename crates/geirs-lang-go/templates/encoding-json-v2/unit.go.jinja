@@ -1,0 +1,16 @@
+{# geirs:template encoding-json-v2/unit.go.jinja v1 #}
+{#- View: package, imports (import specs, a blank string separates groups),
+    items (each type's rendered code, in IR order). -#}
+package {{ package }}
+{% if imports %}
+
+import (
+{% for i in imports %}
+	{{ i }}
+{% endfor %}
+)
+{% endif %}
+{% for item in items %}
+
+{{ item }}
+{% endfor %}

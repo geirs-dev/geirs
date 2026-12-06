@@ -1,0 +1,55 @@
+{# geirs:template serde/struct.rs.jinja v3 min v2 #}
+{#- View: name, doc, attrs (outer attributes incl. derive), newtype (inner type
+    or ""), fields: [{name, ty, doc, rename, flatten, default, skip_none,
+    skip_serializing, with, with_decode_only, deprecated}] (see `_macros.rs.jinja`), fixed: [{wire, value}]
+    (string literals of the fixed fields, ADR `normalize-fixed-tag-fields`; attrs then hold `serde(remote = "Self")`), validate (code or ""). -#}
+{% import "serde/_macros.rs.jinja" as m %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for a in attrs %}
+{{ a }}
+{% endfor %}
+{% if newtype %}
+pub struct {{ name }}(pub {{ newtype }});
+{% elif fields %}
+pub struct {{ name }} {
+{% for f in fields %}
+    {{ m.field(f) | indent(4) }}
+{% endfor %}
+}
+{% else %}
+pub struct {{ name }} {}
+{% endif %}
+{{ validate }}
+{% if fixed %}
+
+impl serde::Serialize for {{ name }} {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(serde::Serialize)]
+        struct Fixed<'a> {
+{% for x in fixed %}
+            #[serde(rename = {{ x.wire }})]
+            fixed_{{ loop.index }}: &'static str,
+{% endfor %}
+            #[serde(flatten, serialize_with = "{{ name }}::serialize")]
+            fields: &'a {{ name }},
+        }
+        serde::Serialize::serialize(
+            &Fixed {
+{% for x in fixed %}
+                fixed_{{ loop.index }}: {{ x.value }},
+{% endfor %}
+                fields: self,
+            },
+            serializer,
+        )
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for {{ name }} {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Self::deserialize(deserializer)
+    }
+}
+{% endif %}

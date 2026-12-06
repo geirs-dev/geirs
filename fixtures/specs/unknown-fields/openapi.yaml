@@ -1,0 +1,37 @@
+# Things a client cannot use are reported, not silently dropped: unknown
+# fields and keywords (warnings), callbacks/webhooks/links (W-SPEC-IGNORED).
+# `x-` extensions and validation-only keywords are accepted quietly.
+openapi: 3.1.0
+info: {title: unknown-fields, version: "1.0.0"}
+x-logo: {url: "https://example.com/logo.png"}
+webhooks:
+  newThing:
+    post:
+      responses: {"200": {description: ok}}
+paths:
+  /things:
+    get:
+      operationId: list_things
+      x-internal-note: kept quietly
+      frobnicate: true
+      callbacks:
+        onDone:
+          "{$request.body#/url}":
+            post:
+              responses: {"200": {description: ok}}
+      responses:
+        "200":
+          description: ok
+          links:
+            next: {operationId: list_things}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Thing"}
+components:
+  schemas:
+    Thing:
+      type: object
+      maxProperties: 10
+      x-vendor: ignored quietly
+      properties:
+        name: {type: string, minLength: 1, pattern: "^[a-z]+$", sortOrder: 3}

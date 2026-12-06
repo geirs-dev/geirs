@@ -1,0 +1,55 @@
+# The four presence × nullability states in OpenAPI 3.1 syntax, plus every
+# folding rule of pass 2. See nullable-matrix/openapi-3.0.yaml for 3.0.
+openapi: 3.1.0
+info: {title: nullable-matrix (3.1), version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Matrix:
+      type: object
+      required: [req, req_null, req_null_ref]
+      properties:
+        req: {type: string}
+        req_null: {type: [string, "null"]}
+        opt: {type: string}
+        opt_null: {type: [string, "null"]}
+        req_null_ref:
+          description: "oneOf null wrapper around a $ref"
+          oneOf:
+            - {type: "null"}
+            - {$ref: "#/components/schemas/Inner"}
+        opt_null_ref_anyof:
+          anyOf:
+            - {$ref: "#/components/schemas/Inner"}
+            - {type: "null"}
+        opt_null_allof:
+          description: allOf [$ref] + nullable (via a null type)
+          allOf:
+            - {$ref: "#/components/schemas/Inner"}
+          type: ["object", "null"]
+        opt_null_enum:
+          type: [string, "null"]
+          enum: [a, b, null]
+        ref_to_nullable:
+          description: A $ref to a component that is itself nullable
+          $ref: "#/components/schemas/MaybeString"
+        nested:
+          description: Array of nullable items, map of nullable values
+          type: array
+          items: {type: [integer, "null"]}
+        nested_map:
+          type: object
+          additionalProperties: {type: [string, "null"]}
+        always_null:
+          type: "null"
+        union_or_null:
+          oneOf:
+            - {$ref: "#/components/schemas/Inner"}
+            - {type: string}
+            - {type: "null"}
+    Inner:
+      type: object
+      properties:
+        x: {type: integer}
+    MaybeString:
+      type: [string, "null"]

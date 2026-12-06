@@ -1,0 +1,21 @@
+{# geirs:template kotlinx-serialization/models.kt.jinja v2 min v2 #}
+{#- View: file_annotations (`@file:…` lines), package (Kotlin code),
+    imports (sorted), items (the rendered code of each type of the unit, in
+    IR order). One file per unit of the split plan. -#}
+{% for line in file_annotations %}
+{{ line }}
+{% endfor %}
+{% if file_annotations %}
+
+{% endif %}
+package {{ package }}
+{% if imports %}
+
+{% for import in imports %}
+import {{ import }}
+{% endfor %}
+{% endif %}
+{% for item in items %}
+
+{{ item }}
+{% endfor %}

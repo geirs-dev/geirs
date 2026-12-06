@@ -1,0 +1,48 @@
+# Inferred internal tagging (serde `#[serde(tag = "type")]`): every variant
+# has a required property with a single-value enum or const. No discriminator.
+openapi: 3.1.0
+info: {title: tagged-union-internal-inferred, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Shape:
+      x-geirs-open: true
+      oneOf:
+        - type: object
+          description: A circle.
+          required: [type, radius]
+          properties:
+            type: {type: string, enum: [circle]}
+            radius: {type: number, format: double}
+        - type: object
+          required: [kind, type, width, height]
+          properties:
+            kind: {type: string, enum: [box]}
+            type: {type: string, const: rectangle}
+            width: {type: number}
+            height: {type: number}
+        - description: A unit variant (only the tag).
+          type: object
+          required: [type]
+          properties:
+            type: {type: string, enum: [point]}
+    TagByRef:
+      description: The tag property is a $ref to a single-value enum component.
+      oneOf:
+        - type: object
+          required: [op, a, b]
+          properties:
+            op: {$ref: "#/components/schemas/OpAdd"}
+            a: {type: integer, format: int32}
+            b: {type: integer, format: int32}
+        - type: object
+          required: [op]
+          properties:
+            op: {$ref: "#/components/schemas/OpClear"}
+    OpAdd: {type: string, enum: [add]}
+    OpClear: {type: string, enum: [clear]}
+    Closed:
+      x-geirs-open: false
+      oneOf:
+        - {type: object, required: [t], properties: {t: {type: string, enum: [a]}}}
+        - {type: object, required: [t], properties: {t: {type: string, enum: [b]}}}

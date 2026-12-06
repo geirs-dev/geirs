@@ -1,0 +1,46 @@
+# Component schemas no operation reaches are kept and listed in
+# `standalone` (WebSocket messages in Acme). Types only reachable through a
+# standalone schema are standalone too; inline types are not listed.
+openapi: 3.1.0
+info: {title: standalone-schemas, version: "1.0.0"}
+paths:
+  /docs:
+    get:
+      operationId: list_docs
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Doc"}
+components:
+  schemas:
+    Doc:
+      type: object
+      properties:
+        id: {type: string}
+        author: {$ref: "#/components/schemas/User"}
+    User:
+      type: object
+      properties:
+        name: {type: string}
+    ServerEvent:
+      oneOf:
+        - type: object
+          required: [op, data]
+          properties:
+            op: {type: string, enum: ["doc:update"]}
+            data: {$ref: "#/components/schemas/Doc"}
+        - type: object
+          required: [op, data]
+          properties:
+            op: {type: string, enum: ["presence"]}
+            data: {$ref: "#/components/schemas/Presence"}
+    Presence:
+      type: object
+      properties:
+        users:
+          type: array
+          items: {$ref: "#/components/schemas/User"}

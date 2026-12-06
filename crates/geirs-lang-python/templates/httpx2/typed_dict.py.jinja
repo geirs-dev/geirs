@@ -1,0 +1,23 @@
+{# geirs:template httpx2/typed_dict.py.jinja v1 #}
+{#- View: name, total (bool: keys without `NotRequired` are required), doc (docstring lines,
+    not indented), fields: [{name, ty (annotation, `typing.NotRequired[...]` included), doc
+    (docstring lines, not indented)}]. -#}
+class {{ name }}(typing.TypedDict{% if not total %}, total=False{% endif %}):
+{% for line in doc %}
+{% if line %}
+    {{ line }}
+{% else %}
+
+{% endif %}
+{% endfor %}
+
+{% for f in fields %}
+    {{ f.name }}: {{ f.ty }}
+{% for line in f.doc %}
+{% if line %}
+    {{ line }}
+{% else %}
+
+{% endif %}
+{% endfor %}
+{% endfor %}

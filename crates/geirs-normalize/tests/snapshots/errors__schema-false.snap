@@ -1,0 +1,27 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-SCHEMA-FALSE",
+      "severity": "error",
+      "message": "the `false` schema matches no value",
+      "location": "#/components/schemas/Never"
+    },
+    {
+      "code": "E-SCHEMA-FALSE",
+      "severity": "error",
+      "message": "`not: {}` rejects every value, so the schema matches no value",
+      "location": "#/components/schemas/NotEverything/not"
+    },
+    {
+      "code": "E-SCHEMA-FALSE",
+      "severity": "error",
+      "message": "the `false` schema matches no value",
+      "location": "#/components/schemas/NeverMember/allOf/1"
+    }
+  ],
+  "ir": null
+}

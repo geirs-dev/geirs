@@ -1,0 +1,46 @@
+{# geirs:template dataclasses/codec.py.jinja v2 min v2 #}
+{#- View: file (bool: `FileUpload` exists: a form model has a file), validation (bool:
+    `validation = "on"`: `ValidationError` and `validate`). -#}
+"""The public names of the models' codec (generated: do not edit).
+
+`UNSET` marks an optional nullable field that is left out (`None` sends
+`null`); decoding raises `DecodeError` (a `ValueError`) naming the path of the
+value that does not fit. `decode_json(data, Model.from_json_value)` and
+`encode_json(value)` work on JSON documents (bytes).
+"""
+
+from __future__ import annotations
+
+from ._model_runtime import (
+    UNSET,
+    DecodeError,
+{% if file %}
+    FileUpload,
+{% endif %}
+    Unset,
+{% if validation %}
+    ValidationError,
+{% endif %}
+    decode_json,
+    encode_json,
+{% if validation %}
+    validate,
+{% endif %}
+)
+
+__all__ = [
+    "UNSET",
+    "DecodeError",
+{% if file %}
+    "FileUpload",
+{% endif %}
+    "Unset",
+{% if validation %}
+    "ValidationError",
+{% endif %}
+    "decode_json",
+    "encode_json",
+{% if validation %}
+    "validate",
+{% endif %}
+]

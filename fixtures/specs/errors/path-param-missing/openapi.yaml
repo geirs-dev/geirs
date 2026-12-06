@@ -1,0 +1,9 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths:
+  /a/{id}:
+    get:
+      operationId: a
+      parameters:
+        - {name: other, in: path, required: true, schema: {type: string}}
+      responses: {"200": {description: ok}}

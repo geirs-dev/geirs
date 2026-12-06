@@ -1,0 +1,571 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "allof-flatten",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Base": {
+        "name": {
+          "original": "Base",
+          "words": [
+            "base"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Base",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          },
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/kind"
+          }
+        ]
+      },
+      "Loose": {
+        "name": {
+          "original": "Loose",
+          "words": [
+            "loose"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Loose",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Loose/properties/id"
+          },
+          {
+            "wire_name": "label",
+            "name": {
+              "original": "label",
+              "words": [
+                "label"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Loose/properties/label"
+          }
+        ]
+      },
+      "Tightened": {
+        "name": {
+          "original": "Tightened",
+          "words": [
+            "tightened"
+          ]
+        },
+        "doc": {
+          "description": "`required` next to a `$ref` flattens to a struct."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Tightened",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Loose/properties/id"
+          },
+          {
+            "wire_name": "label",
+            "name": {
+              "original": "label",
+              "words": [
+                "label"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Loose/properties/label"
+          }
+        ]
+      },
+      "Server": {
+        "name": {
+          "original": "Server",
+          "words": [
+            "server"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Server",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "doc": {
+              "description": "Assigned by the server."
+            },
+            "read_only": true,
+            "source": "#/components/schemas/Loose/properties/id"
+          },
+          {
+            "wire_name": "label",
+            "name": {
+              "original": "label",
+              "words": [
+                "label"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Loose/properties/label"
+          }
+        ]
+      },
+      "Timestamps": {
+        "name": {
+          "original": "Timestamps",
+          "words": [
+            "timestamps"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Timestamps",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "created_at",
+            "name": {
+              "original": "created_at",
+              "words": [
+                "created",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Timestamps/properties/created_at"
+          }
+        ]
+      },
+      "Wrapper": {
+        "name": {
+          "original": "Wrapper",
+          "words": [
+            "wrapper"
+          ]
+        },
+        "doc": {
+          "description": "utoipa wraps refs to attach a description."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Wrapper",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "named",
+          "id": "Base"
+        }
+      },
+      "Holder": {
+        "name": {
+          "original": "Holder",
+          "words": [
+            "holder"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Holder",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "base",
+            "name": {
+              "original": "base",
+              "words": [
+                "base"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Base"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "doc": {
+              "description": "A described reference."
+            },
+            "source": "#/components/schemas/Holder/properties/base"
+          }
+        ]
+      },
+      "Derived": {
+        "name": {
+          "original": "Derived",
+          "words": [
+            "derived"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Derived",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          },
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "DerivedKind"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Derived/allOf/2/properties/kind"
+          },
+          {
+            "wire_name": "created_at",
+            "name": {
+              "original": "created_at",
+              "words": [
+                "created",
+                "at"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "date-time"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Timestamps/properties/created_at"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Derived/allOf/2/properties/name"
+          }
+        ]
+      },
+      "Siblings": {
+        "name": {
+          "original": "Siblings",
+          "words": [
+            "siblings"
+          ]
+        },
+        "doc": {
+          "description": "3.1: properties next to $ref apply too (same as allOf)."
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Siblings",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "uuid"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/id"
+          },
+          {
+            "wire_name": "kind",
+            "name": {
+              "original": "kind",
+              "words": [
+                "kind"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Base/properties/kind"
+          },
+          {
+            "wire_name": "extra",
+            "name": {
+              "original": "extra",
+              "words": [
+                "extra"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Siblings/properties/extra"
+          }
+        ]
+      },
+      "DerivedKind": {
+        "name": {
+          "original": "DerivedKind",
+          "words": [
+            "derived",
+            "kind"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Derived/allOf/2/properties/kind",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "derived",
+            "name": {
+              "original": "derived",
+              "words": [
+                "derived"
+              ]
+            }
+          }
+        ],
+        "open": false
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Base",
+      "Loose",
+      "Tightened",
+      "Server",
+      "Timestamps",
+      "Wrapper",
+      "Holder",
+      "Derived",
+      "Siblings"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Derived/allOf/2/properties/kind"
+      ]
+    },
+    {
+      "feature": "date_time",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Timestamps/properties/created_at"
+      ]
+    },
+    {
+      "feature": "uuid",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/Base/properties/id"
+      ]
+    },
+    {
+      "feature": "read_only_fields",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Loose/properties/id"
+      ]
+    }
+  ]
+}

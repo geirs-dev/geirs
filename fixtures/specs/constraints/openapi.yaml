@@ -1,0 +1,50 @@
+# Validation keywords are carried as `constraints` (never enforced unless a
+# plugin's validation option is on). Items and map values nest.
+openapi: 3.1.0
+info: {title: constraints, version: "1.0.0"}
+paths:
+  /search:
+    get:
+      operationId: search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: {type: string, minLength: 1, maxLength: 200}
+        - name: limit
+          in: query
+          schema: {type: integer, format: int32, minimum: 1, maximum: 100}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Page"}
+components:
+  schemas:
+    Slug:
+      type: string
+      pattern: "^[a-z0-9-]+$"
+      maxLength: 64
+    Page:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 0
+          maxItems: 100
+          uniqueItems: true
+          items: {type: string, minLength: 1}
+        score:
+          type: number
+          exclusiveMinimum: 0
+          exclusiveMaximum: 1
+        step: {type: number, multipleOf: 0.5}
+        day_of_month: {type: integer, minimum: 1.0, maximum: 31.0}
+        slug: {$ref: "#/components/schemas/Slug"}
+        tags:
+          type: object
+          minProperties: 1
+          maxProperties: 10
+          additionalProperties: {type: string, maxLength: 32}

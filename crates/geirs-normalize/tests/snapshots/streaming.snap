@@ -1,0 +1,999 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-STREAM-ITEM-SCHEMA",
+      "severity": "info",
+      "message": "`application/x-ndjson`: `schema` is read as an array whose items are the stream items; use `itemSchema` to say it explicitly",
+      "location": "#/paths/~1rows/get/responses/200/content/application~1x-ndjson"
+    },
+    {
+      "code": "I-STREAM-ALTERNATIVE",
+      "severity": "info",
+      "message": "this response offers JSON and a stream: the operation returns the JSON, `<operation> stream` the stream (transports that stream)",
+      "location": "#/paths/~1either/get/responses/200"
+    },
+    {
+      "code": "I-STREAM-ALTERNATIVE",
+      "severity": "info",
+      "message": "this response offers JSON and a stream: the operation returns the JSON, `<operation> stream` the stream (transports that stream)",
+      "location": "#/paths/~1complete/post/responses/200"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "streaming",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Message": {
+        "name": {
+          "original": "Message",
+          "words": [
+            "message"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Message",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Message/properties/id"
+          },
+          {
+            "wire_name": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Message/properties/text"
+          }
+        ]
+      },
+      "Delta": {
+        "name": {
+          "original": "Delta",
+          "words": [
+            "delta"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Delta",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Delta/properties/content"
+          }
+        ]
+      },
+      "ChatRequest": {
+        "name": {
+          "original": "ChatRequest",
+          "words": [
+            "chat",
+            "request"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/ChatRequest",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "prompt",
+            "name": {
+              "original": "prompt",
+              "words": [
+                "prompt"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/ChatRequest/properties/prompt"
+          },
+          {
+            "wire_name": "stream",
+            "name": {
+              "original": "stream",
+              "words": [
+                "stream"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/ChatRequest/properties/stream"
+          }
+        ]
+      },
+      "Completion": {
+        "name": {
+          "original": "Completion",
+          "words": [
+            "completion"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Completion",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "text",
+            "name": {
+              "original": "text",
+              "words": [
+                "text"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Completion/properties/text"
+          }
+        ]
+      },
+      "Problem": {
+        "name": {
+          "original": "Problem",
+          "words": [
+            "problem"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Problem",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "title",
+            "name": {
+              "original": "title",
+              "words": [
+                "title"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Problem/properties/title"
+          }
+        ]
+      },
+      "Row": {
+        "name": {
+          "original": "Row",
+          "words": [
+            "row"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Row",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "n",
+            "name": {
+              "original": "n",
+              "words": [
+                "n"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Row/properties/n"
+          }
+        ]
+      },
+      "Item": {
+        "name": {
+          "original": "Item",
+          "words": [
+            "item"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Item",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Item/properties/name"
+          },
+          {
+            "wire_name": "score",
+            "name": {
+              "original": "score",
+              "words": [
+                "score"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Item/properties/score"
+          }
+        ]
+      },
+      "StreamChatEvent": {
+        "name": {
+          "original": "StreamChatEvent",
+          "words": [
+            "stream",
+            "chat",
+            "event"
+          ]
+        },
+        "origin": {
+          "kind": "derived"
+        },
+        "source": "#/paths/~1chat/post/responses/200/content/text~1event-stream/itemSchema",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "adjacent",
+          "tag": "event",
+          "content": "data"
+        },
+        "variants": [
+          {
+            "tag_value": "delta",
+            "name": {
+              "original": "delta",
+              "words": [
+                "delta"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "Delta"
+            }
+          },
+          {
+            "tag_value": "ping",
+            "name": {
+              "original": "ping",
+              "words": [
+                "ping"
+              ]
+            },
+            "payload": {
+              "kind": "value",
+              "ty": {
+                "kind": "primitive",
+                "type": "string"
+              }
+            }
+          },
+          {
+            "tag_value": "done",
+            "name": {
+              "original": "done",
+              "words": [
+                "done"
+              ]
+            },
+            "payload": {
+              "kind": "unit"
+            }
+          }
+        ],
+        "open": true
+      }
+    },
+    "operations": [
+      {
+        "id": "stream_text",
+        "name": {
+          "original": "stream_text",
+          "words": [
+            "stream",
+            "text"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/text",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/text"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "text"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "plain text events"
+            }
+          }
+        ],
+        "source": "#/paths/~1text/get"
+      },
+      {
+        "id": "stream_messages",
+        "name": {
+          "original": "stream_messages",
+          "words": [
+            "stream",
+            "messages"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/messages",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/messages"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "topic",
+            "name": {
+              "original": "topic",
+              "words": [
+                "topic"
+              ]
+            },
+            "location": "query",
+            "presence": "optional",
+            "style": "form",
+            "explode": true,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1messages/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "json",
+                    "ty": {
+                      "kind": "named",
+                      "id": "Message"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "JSON events"
+            }
+          },
+          {
+            "status": {
+              "kind": "code",
+              "code": 404
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "no such topic"
+            }
+          }
+        ],
+        "source": "#/paths/~1messages/get"
+      },
+      {
+        "id": "stream_chat",
+        "name": {
+          "original": "stream_chat",
+          "words": [
+            "stream",
+            "chat"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/chat",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/chat"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "ChatRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "json",
+                    "ty": {
+                      "kind": "named",
+                      "id": "StreamChatEvent"
+                    }
+                  },
+                  "events": [
+                    {
+                      "wire_name": "delta",
+                      "data": "json"
+                    },
+                    {
+                      "wire_name": "ping",
+                      "data": "text"
+                    },
+                    {
+                      "wire_name": "done",
+                      "data": "absent"
+                    }
+                  ]
+                }
+              }
+            ],
+            "doc": {
+              "description": "chat events"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "error"
+            }
+          }
+        ],
+        "source": "#/paths/~1chat/post"
+      },
+      {
+        "id": "stream_rows",
+        "name": {
+          "original": "stream_rows",
+          "words": [
+            "stream",
+            "rows"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/rows",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/rows"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/x-ndjson",
+                "kind": {
+                  "kind": "json_lines",
+                  "item": {
+                    "kind": "named",
+                    "id": "Row"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ndjson, array schema"
+            }
+          }
+        ],
+        "source": "#/paths/~1rows/get"
+      },
+      {
+        "id": "stream_items",
+        "name": {
+          "original": "stream_items",
+          "words": [
+            "stream",
+            "items"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/items",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/items"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/jsonl",
+                "kind": {
+                  "kind": "json_lines",
+                  "item": {
+                    "kind": "named",
+                    "id": "Item"
+                  }
+                }
+              }
+            ],
+            "headers": [
+              {
+                "wire_name": "X-Request-Id",
+                "name": {
+                  "original": "X-Request-Id",
+                  "words": [
+                    "x",
+                    "request",
+                    "id"
+                  ]
+                },
+                "ty": {
+                  "kind": "primitive",
+                  "type": "string"
+                },
+                "presence": "optional",
+                "source": "#/paths/~1items/get/responses/200/headers/X-Request-Id"
+              }
+            ],
+            "doc": {
+              "description": "jsonl with itemSchema and a declared header"
+            }
+          }
+        ],
+        "source": "#/paths/~1items/get"
+      },
+      {
+        "id": "stream_seq",
+        "name": {
+          "original": "stream_seq",
+          "words": [
+            "stream",
+            "seq"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/seq",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/seq"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json-seq",
+                "kind": {
+                  "kind": "json_lines",
+                  "item": {
+                    "kind": "named",
+                    "id": "Item"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "JSON text sequence"
+            }
+          }
+        ],
+        "source": "#/paths/~1seq/get"
+      },
+      {
+        "id": "stream_or_json",
+        "name": {
+          "original": "stream_or_json",
+          "words": [
+            "stream",
+            "or",
+            "json"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/either",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/either"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "array",
+                    "items": {
+                      "kind": "named",
+                      "id": "Item"
+                    }
+                  }
+                }
+              },
+              {
+                "content_type": "application/x-ndjson",
+                "kind": {
+                  "kind": "json_lines",
+                  "item": {
+                    "kind": "named",
+                    "id": "Item"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "JSON or a stream"
+            }
+          }
+        ],
+        "source": "#/paths/~1either/get"
+      },
+      {
+        "id": "complete",
+        "name": {
+          "original": "complete",
+          "words": [
+            "complete"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/complete",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/complete"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "ChatRequest"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Completion"
+                  }
+                }
+              },
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "json",
+                    "ty": {
+                      "kind": "named",
+                      "id": "Delta"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "the whole answer, or its deltas as they are produced"
+            }
+          },
+          {
+            "status": {
+              "kind": "default"
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Problem"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "error"
+            }
+          }
+        ],
+        "source": "#/paths/~1complete/post"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1chat/post",
+        "#/paths/~1complete/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 5,
+      "sources": [
+        "#/paths/~1chat/post",
+        "#/paths/~1complete/post",
+        "#/paths/~1either/get",
+        "#/paths/~1messages/get"
+      ]
+    },
+    {
+      "feature": "response_headers",
+      "count": 1,
+      "sources": [
+        "#/paths/~1items/get"
+      ]
+    },
+    {
+      "feature": "event_stream_response",
+      "count": 3,
+      "sources": [
+        "#/paths/~1chat/post",
+        "#/paths/~1messages/get",
+        "#/paths/~1text/get"
+      ]
+    },
+    {
+      "feature": "json_lines_response",
+      "count": 3,
+      "sources": [
+        "#/paths/~1items/get",
+        "#/paths/~1rows/get",
+        "#/paths/~1seq/get"
+      ]
+    },
+    {
+      "feature": "query_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1messages/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "tagged_union_adjacent",
+      "count": 1,
+      "sources": [
+        "#/paths/~1chat/post/responses/200/content/text~1event-stream/itemSchema"
+      ]
+    }
+  ]
+}

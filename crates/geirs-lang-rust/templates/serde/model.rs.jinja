@@ -1,0 +1,19 @@
+{# geirs:template serde/model.rs.jinja v1 #}
+{#- View: uses (`use` paths from type overrides this file needs),
+    siblings (types of other units this file names; imported from the index),
+    deprecated_siblings (the same, for types the spec deprecates),
+    items (each type's rendered code, in IR order). -#}
+{% for u in uses %}
+use {{ u }};
+{% endfor %}
+{% if siblings %}
+use super::{ {{- siblings | join(", ") -}} };
+{% endif %}
+{% if deprecated_siblings %}
+#[allow(deprecated)]
+use super::{ {{- deprecated_siblings | join(", ") -}} };
+{% endif %}
+{% for item in items %}
+
+{{ item }}
+{% endfor %}

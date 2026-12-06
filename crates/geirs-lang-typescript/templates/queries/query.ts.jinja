@@ -1,0 +1,91 @@
+{#- View: (none) -#}
+// Query keys and the error type shared by the TanStack Query and Pinia
+// Colada helpers.
+
+import type { DecodeError } from "./codec.js";
+import type { ApiError, RequestError } from "./errors.js";
+import type { Client } from "./http.js";
+
+/** What a query call can reject with (`E` is the operation's `ApiError.body`). */
+export type QueryError<E = unknown> = ApiError<E> | DecodeError | RequestError;
+
+/** `A` as `queryKey` writes it: JSON, with dates and big integers as text and no `undefined`. */
+export type KeyArgs<A> = A extends Date | bigint
+  ? string
+  : A extends readonly (infer I)[]
+    ? KeyArgs<I>[]
+    : A extends object
+      ? {
+          [K in keyof A as undefined extends A[K] ? never : K]: KeyArgs<A[K]>;
+        } & {
+          [K in keyof A as undefined extends A[K] ? K : never]?: KeyArgs<Exclude<A[K], undefined>>;
+        }
+      : A;
+
+/** `[operation, baseUrl, args]`. */
+export type QueryKeyOf<A> = readonly [id: string, baseUrl: string, args: A];
+
+function plain(value: unknown): unknown {
+  if (value instanceof Date) {
+    return value.toISOString();
+  }
+  if (typeof value === "bigint") {
+    return value.toString();
+  }
+  if (Array.isArray(value)) {
+    return value.map(plain);
+  }
+  if (typeof value === "object" && value !== null) {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (item !== undefined) {
+        out[key] = plain(item);
+      }
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * The key of operation `id` for `client` and `args`. `args` is copied into
+ * plain JSON, so the key hashes the same however the caller built it, and
+ * a key prefix (`[id]`, `[id, baseUrl]`) matches every call of the operation.
+ */
+export function queryKey<A>(client: Client, id: string, args: A): QueryKeyOf<KeyArgs<A>> {
+  return [id, client.baseUrl, plain(args) as KeyArgs<A>];
+}
+
+/** The key of the infinite query of operation `id`: `args` (without the page parameter), then `"infinite"`. */
+export function infiniteQueryKey<A>(
+  client: Client,
+  id: string,
+  args: A,
+): readonly [string, string, KeyArgs<A>, "infinite"] {
+  return [id, client.baseUrl, plain(args) as KeyArgs<A>, "infinite"];
+}
+
+/** `args` without `key`. */
+export function omit<A extends object, K extends keyof A>(args: A, key: K): Omit<A, K> {
+  return Object.fromEntries(
+    Object.entries(args).filter(([name]) => name !== (key as string)),
+  ) as Omit<A, K>;
+}
+
+/** How to find the next page; `P` is the type of the page parameter. */
+export interface PageOptions<D, P> {
+  /** Replaces the generated rule. Returns `undefined` or `null` after the last page. */
+  getNextPageParam?:
+    | ((lastPage: D, allPages: D[], lastPageParam: P, allPageParams: P[]) => P | undefined | null)
+    | undefined;
+}
+
+/** [`PageOptions`] for an operation whose next page the generator cannot find. */
+export interface RequiredPageOptions<D, P> {
+  getNextPageParam: (
+    lastPage: D,
+    allPages: D[],
+    lastPageParam: P,
+    allPageParams: P[],
+  ) => P | undefined | null;
+}

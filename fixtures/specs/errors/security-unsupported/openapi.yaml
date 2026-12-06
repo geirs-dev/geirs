@@ -1,0 +1,7 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  securitySchemes:
+    digest: {type: http, scheme: digest}
+    weird: {type: carrierPigeon}

@@ -1,0 +1,103 @@
+{# geirs:template httpx2/client.py.jinja v5 min v5 #}
+{#- View: pragmas (comment lines), doc (docstring lines), imports (grouped), decoders and
+    item_decoders ({name, ty, expr}), typed_dicts and classes (rendered declarations);
+    uses_read, uses_result, uses_headers, uses_none, uses_text, uses_bytes, stream_sync,
+    stream_async, sse, lines, text_event, json_event, union_event (bool: which names of
+    `_transport_runtime.py` the client imports and re-exports). -#}
+{% for p in pragmas %}
+{{ p }}
+{% endfor %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+{% for i in imports %}
+{{ i }}
+{% endfor %}
+from . import _transport_runtime
+from ._transport_runtime import Request as _Request
+{% if uses_read %}
+from ._transport_runtime import read_upload as _read
+{% endif %}
+{% if uses_result %}
+from ._transport_runtime import result as _result
+{% endif %}
+{% if uses_headers %}
+from ._transport_runtime import response_with_headers as _response
+{% endif %}
+{% if uses_none %}
+from ._transport_runtime import decode_empty as _none
+{% endif %}
+{% if uses_text %}
+from ._transport_runtime import decode_text as _text
+{% endif %}
+{% if uses_bytes %}
+from ._transport_runtime import decode_bytes as _bytes
+{% endif %}
+{% if stream_sync %}
+from ._transport_runtime import check_stream as _check
+{% endif %}
+{% if stream_async %}
+from ._transport_runtime import check_async_stream as _acheck
+{% endif %}
+{% if lines %}
+from ._transport_runtime import LinesDecoder as _LinesDecoder
+{% endif %}
+{% if sse %}
+from ._transport_runtime import SseDecoder as _SseDecoder
+{% endif %}
+{% if text_event %}
+from ._transport_runtime import text_event as _text_event
+{% endif %}
+{% if json_event %}
+from ._transport_runtime import json_event as _json_event
+{% endif %}
+{% if union_event %}
+from ._transport_runtime import union_event as _union_event
+{% endif %}
+{#- (name, re-exported, a class whose `__module__` becomes this module's) -#}
+{% set public = [
+    ("ApiError", true, true),
+    ("ApiResponse", true, true),
+    ("AsyncEventStream", sse and stream_async, true),
+    ("AsyncJsonLines", lines and stream_async, true),
+    ("ClientError", true, true),
+    ("DecodeError", true, true),
+    ("EventStream", sse and stream_sync, true),
+    ("FilePart", true, false),
+    ("JsonLines", lines and stream_sync, true),
+    ("MissingCredentialsError", true, true),
+    ("RequestOptions", true, false),
+    ("SseEvent", sse, true),
+    ("StreamDecodeError", sse or lines, true),
+    ("Style", true, false),
+    ("UnexpectedStatusError", true, true),
+] %}
+
+{% for name, used, cls in public if used %}
+{{ name }} = _transport_runtime.{{ name }}
+{% endfor %}
+{% for name, used, cls in public if used and cls %}
+{{ name }}.__module__ = __name__
+{% endfor %}
+{% for d in decoders %}
+
+
+def {{ d.name }}(response: httpx2.Response) -> {{ d.ty }}:
+    return {{ d.expr }}
+{% endfor %}
+{% for d in item_decoders %}
+
+
+def {{ d.name }}(data: bytes) -> {{ d.ty }}:
+    return {{ d.expr }}
+{% endfor %}
+{% for t in typed_dicts %}
+
+
+{{ t }}
+{% endfor %}
+{% for c in classes %}
+
+
+{{ c }}
+{% endfor %}

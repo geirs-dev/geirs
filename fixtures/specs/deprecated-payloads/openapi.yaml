@@ -1,0 +1,62 @@
+# A deprecated schema used only as a payload: a property of a form model, a
+# part of an inline form body and the item of an event stream. The methods
+# (and the types) that send or return it are flagged as using a deprecated
+# type.
+openapi: 3.1.0
+info: {title: deprecated-payloads, version: "1.0.0"}
+paths:
+  /submissions:
+    post:
+      operationId: submit
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/SubmitForm"}
+      responses:
+        "204": {description: done}
+  /inline-submissions:
+    post:
+      operationId: submit_inline
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                legacy: {$ref: "#/components/schemas/Old"}
+      responses:
+        "204": {description: done}
+  /events:
+    get:
+      operationId: stream_events
+      responses:
+        "200":
+          description: events carrying the deprecated type
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema: {$ref: "#/components/schemas/Old"}
+components:
+  schemas:
+    Old:
+      deprecated: true
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+    SubmitForm:
+      type: object
+      required: [file]
+      properties:
+        file: {type: string, format: binary}
+        legacy: {$ref: "#/components/schemas/Old"}

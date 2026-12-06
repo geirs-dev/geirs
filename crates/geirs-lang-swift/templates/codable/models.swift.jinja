@@ -1,0 +1,13 @@
+{# geirs:template codable/models.swift.jinja v2 min v2 #}
+{#- View: foundation (bool: the file uses Foundation types), items (each type's rendered
+    code of the unit, in IR order). One file per unit of the split plan. -#}
+{% if foundation %}
+import Foundation
+
+{% endif %}
+{% for item in items %}
+{% if not loop.first %}
+
+{% endif %}
+{{ item }}
+{% endfor %}

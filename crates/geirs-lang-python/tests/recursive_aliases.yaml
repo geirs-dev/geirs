@@ -1,0 +1,68 @@
+# Aliases that refer to themselves, so Python writes them as strings. Each
+# string names an import that nothing else in its module uses.
+#
+# The session's smoke.py makes every third schema nullable: Dates, Colors,
+# Times and Uuids.
+openapi: 3.1.0
+info: {title: recursive-aliases, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: object
+          additionalProperties: {$ref: "#/components/schemas/Tree"}
+        - type: integer
+    # Two aliases of one module that refer to each other.
+    Outline:
+      anyOf:
+        - $ref: "#/components/schemas/Heading"
+        - $ref: "#/components/schemas/Section"
+    Dates:
+      anyOf:
+        - {type: string, format: date}
+        - type: array
+          items: {$ref: "#/components/schemas/Dates"}
+    Summary:
+      type: object
+      required: [total]
+      properties:
+        total: {type: integer}
+    Section:
+      type: array
+      items: {$ref: "#/components/schemas/Outline"}
+    Colors:
+      anyOf:
+        - $ref: "#/components/schemas/Color"
+        - type: array
+          items: {$ref: "#/components/schemas/Colors"}
+    Heading:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+    Scores:
+      anyOf:
+        - $ref: "#/components/schemas/ScoreList"
+        - type: object
+          additionalProperties: {$ref: "#/components/schemas/Scores"}
+    Times:
+      anyOf:
+        - {type: string, format: date-time}
+        - type: array
+          items: {$ref: "#/components/schemas/Times"}
+    ScoreList:
+      type: array
+      items: {type: integer}
+    Color: {type: string, enum: [red, blue]}
+    Uuids:
+      anyOf:
+        - {type: string, format: uuid}
+        - type: array
+          items: {$ref: "#/components/schemas/Uuids"}
+    Bounded:
+      type: array
+      maxItems: 3
+      uniqueItems: true
+      items: {$ref: "#/components/schemas/Bounded"}

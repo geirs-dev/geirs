@@ -1,0 +1,24 @@
+{# geirs:template kotlinx-serialization/block.kt.jinja v2 min v2 #}
+{#- View: head (KDoc and annotation lines), header (the declaration lines,
+    without the body's brace), body (finished, indented lines; "" is a
+    blank line; empty: no braces). Enums, aliases and unions use it; structs use `struct.kt.jinja`. -#}
+{% for line in head %}
+{{ line }}
+{% endfor %}
+{% if body %}
+{% for line in header %}
+{% if loop.last %}
+{{ line }} {
+{% else %}
+{{ line }}
+{% endif %}
+{% endfor %}
+{% for line in body %}
+{{ line }}
+{% endfor %}
+}
+{% else %}
+{% for line in header %}
+{{ line }}
+{% endfor %}
+{% endif %}

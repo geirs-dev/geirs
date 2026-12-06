@@ -1,0 +1,176 @@
+//! Dropped into the `security-schemes` client by `tests/toolchain.rs`: the
+//! client's own headers and timeout, and per-call `RequestOptions`, against
+//! a local server that records the headers of every request.
+
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpListener;
+use std::sync::mpsc;
+use std::time::Duration;
+
+use fx_security_schemes::client::{ApiResult, Client, Error, RequestOptions};
+
+/// The headers of one request (names lowercased), in order.
+type Head = Vec<(String, String)>;
+
+/// A server that answers `200` to every request, `delay` after reading its
+/// head; each head is sent on the returned channel.
+fn server(delay: Duration) -> (String, mpsc::Receiver<Head>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else { continue };
+            let tx = tx.clone();
+            std::thread::spawn(move || {
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut head = Head::new();
+                loop {
+                    let mut line = String::new();
+                    if reader.read_line(&mut line).unwrap_or(0) == 0 {
+                        return;
+                    }
+                    let line = line.trim_end();
+                    if line.is_empty() {
+                        break;
+                    }
+                    if let Some((name, value)) = line.split_once(':') {
+                        head.push((name.to_ascii_lowercase(), value.trim().to_owned()));
+                    }
+                }
+                let _ = tx.send(head);
+                std::thread::sleep(delay);
+                let _ = stream.write_all(
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+                );
+            });
+        }
+    });
+    (base, rx)
+}
+
+fn next(rx: &mpsc::Receiver<Head>) -> Head {
+    rx.recv_timeout(Duration::from_secs(10)).unwrap()
+}
+
+fn values(head: &Head, name: &str) -> Vec<String> {
+    head.iter()
+        .filter(|(n, _)| n == name)
+        .map(|(_, v)| v.clone())
+        .collect()
+}
+
+fn timed_out(result: ApiResult<()>) -> bool {
+    matches!(&result, Err(Error::Transport(e)) if e.is_timeout())
+}
+
+#[tokio::test]
+async fn call_headers_replace_the_clients_the_operations_and_the_credentials() {
+    let (base, rx) = server(Duration::ZERO);
+    let client = Client::builder(base)
+        .default_header("X-Trace", "t1")
+        .default_header("X-Keep", "k")
+        .auth_bearer("b1")
+        .auth_session_cookie("s1")
+        .build()
+        .unwrap();
+
+    // The client's own headers.
+    client.no_auth().await.unwrap();
+    let head = next(&rx);
+    assert_eq!(values(&head, "x-trace"), ["t1"]);
+    assert_eq!(values(&head, "x-keep"), ["k"]);
+
+    // The call's headers replace those of the same name, whatever the case.
+    let options = RequestOptions::new()
+        .header("x-TRACE", "t2")
+        .header("X-New", "n");
+    client.with_options(options).no_auth().await.unwrap();
+    let head = next(&rx);
+    assert_eq!(values(&head, "x-trace"), ["t2"]);
+    assert_eq!(values(&head, "x-keep"), ["k"]);
+    assert_eq!(values(&head, "x-new"), ["n"]);
+
+    // Several values for one name are all sent.
+    let options = RequestOptions::new()
+        .header("X-Trace", "a")
+        .header("X-Trace", "b");
+    client.with_options(options).no_auth().await.unwrap();
+    assert_eq!(values(&next(&rx), "x-trace"), ["a", "b"]);
+
+    // Even the credentials' `Authorization` and `Cookie`.
+    client.bearer_or_key().await.unwrap();
+    assert_eq!(values(&next(&rx), "authorization"), ["Bearer b1"]);
+    let other = client.with_options(RequestOptions::new().header("authorization", "Bearer other"));
+    other.bearer_or_key().await.unwrap();
+    assert_eq!(values(&next(&rx), "authorization"), ["Bearer other"]);
+    client.uses_default().await.unwrap();
+    assert_eq!(values(&next(&rx), "cookie"), ["session_token=s1"]);
+    client
+        .with_options(RequestOptions::new().header("Cookie", "session_token=s2"))
+        .uses_default()
+        .await
+        .unwrap();
+    assert_eq!(values(&next(&rx), "cookie"), ["session_token=s2"]);
+
+    // A later `with_options` wins; the original client is unchanged.
+    other
+        .with_options(RequestOptions::new().header("Authorization", "Bearer third"))
+        .bearer_or_key()
+        .await
+        .unwrap();
+    assert_eq!(values(&next(&rx), "authorization"), ["Bearer third"]);
+    client.bearer_or_key().await.unwrap();
+    assert_eq!(values(&next(&rx), "authorization"), ["Bearer b1"]);
+
+    // Header values of the options never show in `Debug`.
+    let debug = format!("{other:?}");
+    assert!(debug.contains("authorization"), "{debug}");
+    assert!(!debug.contains("Bearer other"), "{debug}");
+}
+
+#[tokio::test]
+async fn an_invalid_call_header_fails_before_sending() {
+    let (base, rx) = server(Duration::ZERO);
+    let client = Client::new(base).unwrap();
+    let result = client
+        .with_options(RequestOptions::new().header("bad name", "x"))
+        .no_auth()
+        .await;
+    assert!(matches!(result, Err(Error::Request(_))), "{result:?}");
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+}
+
+#[tokio::test]
+async fn the_call_timeout_replaces_or_disables_the_clients() {
+    // Every answer comes after a second.
+    let (base, _rx) = server(Duration::from_secs(1));
+    let short = Duration::from_millis(200);
+    let client = Client::builder(base.clone())
+        .timeout(short)
+        .build()
+        .unwrap();
+
+    // The client's timeout applies; options without a timeout keep it.
+    assert!(timed_out(client.no_auth().await));
+    let headers_only = RequestOptions::new().header("X-A", "1");
+    assert!(timed_out(client.with_options(headers_only).no_auth().await));
+
+    // A longer timeout for the call, or none at all.
+    let longer = RequestOptions::new().timeout(Duration::from_secs(30));
+    client.with_options(longer).no_auth().await.unwrap();
+    let none = client.with_options(RequestOptions::new().no_timeout());
+    none.no_auth().await.unwrap();
+    // A later `with_options` without a timeout keeps the earlier one.
+    let more = RequestOptions::new().header("X-B", "2");
+    none.with_options(more).no_auth().await.unwrap();
+
+    // A client without a timeout: the call's applies.
+    let open = Client::new(base).unwrap();
+    assert!(timed_out(
+        open.with_options(RequestOptions::new().timeout(short))
+            .no_auth()
+            .await
+    ));
+    open.no_auth().await.unwrap();
+}

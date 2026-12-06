@@ -1,0 +1,450 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "security-schemes",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {},
+    "operations": [
+      {
+        "id": "uses_default",
+        "name": {
+          "original": "uses_default",
+          "words": [
+            "uses",
+            "default"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/default",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/default"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "session_cookie"
+              }
+            ]
+          }
+        ],
+        "source": "#/paths/~1default/get"
+      },
+      {
+        "id": "bearer_or_key",
+        "name": {
+          "original": "bearer_or_key",
+          "words": [
+            "bearer",
+            "or",
+            "key"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/bearer-or-key",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/bearer-or-key"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "bearer"
+              }
+            ]
+          },
+          {
+            "schemes": [
+              {
+                "scheme": "api_key_header"
+              },
+              {
+                "scheme": "api_key_query"
+              }
+            ]
+          }
+        ],
+        "source": "#/paths/~1bearer-or-key/get"
+      },
+      {
+        "id": "optional_auth",
+        "name": {
+          "original": "optional_auth",
+          "words": [
+            "optional",
+            "auth"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/optional",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/optional"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": []
+          },
+          {
+            "schemes": [
+              {
+                "scheme": "bearer"
+              }
+            ]
+          }
+        ],
+        "source": "#/paths/~1optional/get"
+      },
+      {
+        "id": "anonymous_only",
+        "name": {
+          "original": "anonymous_only",
+          "words": [
+            "anonymous",
+            "only"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/anonymous",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/anonymous"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": []
+          }
+        ],
+        "source": "#/paths/~1anonymous/get"
+      },
+      {
+        "id": "no_auth",
+        "name": {
+          "original": "no_auth",
+          "words": [
+            "no",
+            "auth"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/public",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/public"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1public/get"
+      },
+      {
+        "id": "scoped",
+        "name": {
+          "original": "scoped",
+          "words": [
+            "scoped"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/scoped",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/scoped"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "security": [
+          {
+            "schemes": [
+              {
+                "scheme": "oauth",
+                "scopes": [
+                  "read",
+                  "write"
+                ]
+              }
+            ]
+          }
+        ],
+        "source": "#/paths/~1scoped/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": [
+      {
+        "id": "session_cookie",
+        "name": {
+          "original": "session_cookie",
+          "words": [
+            "session",
+            "cookie"
+          ]
+        },
+        "kind": {
+          "type": "api_key",
+          "wire_name": "session_token",
+          "location": "cookie"
+        },
+        "doc": {
+          "description": "Session cookie."
+        },
+        "source": "#/components/securitySchemes/session_cookie"
+      },
+      {
+        "id": "api_key_header",
+        "name": {
+          "original": "api_key_header",
+          "words": [
+            "api",
+            "key",
+            "header"
+          ]
+        },
+        "kind": {
+          "type": "api_key",
+          "wire_name": "X-API-Key",
+          "location": "header"
+        },
+        "source": "#/components/securitySchemes/api_key_header"
+      },
+      {
+        "id": "api_key_query",
+        "name": {
+          "original": "api_key_query",
+          "words": [
+            "api",
+            "key",
+            "query"
+          ]
+        },
+        "kind": {
+          "type": "api_key",
+          "wire_name": "api_key",
+          "location": "query"
+        },
+        "source": "#/components/securitySchemes/api_key_query"
+      },
+      {
+        "id": "bearer",
+        "name": {
+          "original": "bearer",
+          "words": [
+            "bearer"
+          ]
+        },
+        "kind": {
+          "type": "http_bearer",
+          "bearer_format": "JWT"
+        },
+        "source": "#/components/securitySchemes/bearer"
+      },
+      {
+        "id": "basic",
+        "name": {
+          "original": "basic",
+          "words": [
+            "basic"
+          ]
+        },
+        "kind": {
+          "type": "http_basic"
+        },
+        "source": "#/components/securitySchemes/basic"
+      },
+      {
+        "id": "oauth",
+        "name": {
+          "original": "oauth",
+          "words": [
+            "oauth"
+          ]
+        },
+        "kind": {
+          "type": "oauth2",
+          "flows": [
+            {
+              "flow": "authorizationCode",
+              "authorization_url": "https://example.com/auth",
+              "token_url": "https://example.com/token",
+              "scopes": {
+                "read": "Read access",
+                "write": "Write access"
+              }
+            },
+            {
+              "flow": "clientCredentials",
+              "token_url": "https://example.com/token"
+            }
+          ]
+        },
+        "source": "#/components/securitySchemes/oauth"
+      },
+      {
+        "id": "oidc",
+        "name": {
+          "original": "oidc",
+          "words": [
+            "oidc"
+          ]
+        },
+        "kind": {
+          "type": "open_id_connect",
+          "url": "https://example.com/.well-known/openid-configuration"
+        },
+        "source": "#/components/securitySchemes/oidc"
+      },
+      {
+        "id": "mtls",
+        "name": {
+          "original": "mtls",
+          "words": [
+            "mtls"
+          ]
+        },
+        "kind": {
+          "type": "mutual_tls"
+        },
+        "source": "#/components/securitySchemes/mtls"
+      }
+    ]
+  },
+  "features": [
+    {
+      "feature": "api_key_header",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/api_key_header"
+      ]
+    },
+    {
+      "feature": "api_key_query",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/api_key_query"
+      ]
+    },
+    {
+      "feature": "api_key_cookie",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/session_cookie"
+      ]
+    },
+    {
+      "feature": "http_bearer",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/bearer"
+      ]
+    },
+    {
+      "feature": "oauth2",
+      "count": 1,
+      "sources": [
+        "#/components/securitySchemes/oauth"
+      ]
+    },
+    {
+      "feature": "optional_auth",
+      "count": 1,
+      "sources": [
+        "#/paths/~1optional/get"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Streaming responses in a 3.0 document: no `itemSchema`, the media type
+# `schema` is read as the item (I-STREAM-ITEM-SCHEMA).
+openapi: 3.0.3
+info: {title: streaming-3.0, version: "1.0.0"}
+paths:
+  /events:
+    get:
+      operationId: stream_event_objects
+      responses:
+        "200":
+          description: SSE, schema is an event object with a JSON data string
+          content:
+            text/event-stream:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  event: {type: string}
+                  id: {type: string}
+                  retry: {type: integer}
+                  data:
+                    type: string
+                    contentMediaType: application/json
+  /named:
+    get:
+      operationId: stream_named
+      responses:
+        "200":
+          description: SSE, named events through oneOf
+          content:
+            text/event-stream:
+              schema:
+                oneOf:
+                  - type: object
+                    required: [event, data]
+                    properties:
+                      event: {type: string, enum: [created]}
+                      data: {type: string}
+                  - type: object
+                    required: [event]
+                    properties:
+                      event: {type: string, enum: [closed]}
+  /ticks:
+    get:
+      operationId: stream_ticks
+      responses:
+        "200":
+          description: SSE, schema is the data schema
+          content:
+            text/event-stream:
+              schema: {$ref: "#/components/schemas/Tick"}
+  /ticks.ndjson:
+    get:
+      operationId: stream_tick_lines
+      responses:
+        "200":
+          description: ndjson, schema is one item
+          content:
+            application/x-ndjson:
+              schema: {$ref: "#/components/schemas/Tick"}
+  /tick-lists:
+    get:
+      operationId: stream_tick_arrays
+      responses:
+        "200":
+          description: SSE with an array schema
+          content:
+            text/event-stream:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Tick"}
+        "404":
+          description: not streamed
+          content:
+            text/event-stream:
+              schema: {type: string}
+components:
+  schemas:
+    Tick:
+      type: object
+      required: [at]
+      properties:
+        at: {type: integer, format: int64}

@@ -1,0 +1,49 @@
+openapi: 3.1.0
+info: {title: patternProperties, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Labels:
+      type: object
+      patternProperties:
+        "^label-": {type: string}
+    SameValueType:
+      type: object
+      patternProperties:
+        "^a-": {type: integer}
+        "^b-": {type: integer}
+    MixedValueTypes:
+      type: object
+      patternProperties:
+        "^s-": {type: string}
+        "^n-": {type: integer}
+    Metrics:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+      patternProperties:
+        "^metric_": {type: number}
+    ClosedMetrics:
+      type: object
+      properties:
+        name: {type: string}
+      patternProperties:
+        "^metric_": {type: number}
+      additionalProperties: false
+    Agreeing:
+      type: object
+      patternProperties:
+        "^x-": {type: string}
+      additionalProperties: {type: string}
+    Base:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Tagged:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          patternProperties:
+            "^tag-": {type: string}

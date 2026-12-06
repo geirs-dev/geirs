@@ -1,0 +1,22 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-REQUEST-CONTENT-UNSUPPORTED",
+      "severity": "error",
+      "message": "a `application/xml` request body with a non-string schema cannot be encoded",
+      "location": "#/paths/~1xml/post/requestBody/content/application~1xml",
+      "hint": "use application/json for structured bodies"
+    },
+    {
+      "code": "E-REQUEST-CONTENT-UNSUPPORTED",
+      "severity": "error",
+      "message": "a multipart or form body schema must be an object with properties",
+      "location": "#/paths/~1form/post/requestBody/content/multipart~1form-data"
+    }
+  ],
+  "ir": null
+}

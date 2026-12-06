@@ -1,0 +1,122 @@
+# The API of tests/node/behaviour.test.ts: per-call options, client
+# defaults, auth, error types, decoding rules of the fetch client.
+openapi: 3.1.0
+info: {title: behaviour, version: "1.0.0"}
+security:
+  - bearer: []
+paths:
+  /things/{id}:
+    get:
+      operationId: get_thing
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: X-Trace, in: header, schema: {type: string}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Thing"}
+        "404":
+          description: not found
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+        "500":
+          description: busy
+          content:
+            text/plain:
+              schema: {type: string}
+  /things:
+    post:
+      operationId: create_thing
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Thing"}
+      responses:
+        "200":
+          description: done
+          headers:
+            X-Id: {schema: {type: string}}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Thing"}
+        "202":
+          description: accepted
+  /public:
+    get:
+      operationId: get_public
+      security: []
+      responses:
+        "204": {description: nothing}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer}
+    session: {type: apiKey, in: cookie, name: sid}
+  schemas:
+    Thing:
+      type: object
+      required: [id, count]
+      properties:
+        id: {type: string}
+        count: {type: integer, format: int64}
+        color: {$ref: "#/components/schemas/Color"}
+        shape: {$ref: "#/components/schemas/Shape"}
+        created_at: {type: string, format: date-time, readOnly: true}
+    Problem:
+      type: object
+      properties:
+        title: {type: string}
+    Color:
+      x-geirs-open: true
+      type: string
+      enum: [red, green]
+    Shape:
+      x-geirs-open: true
+      oneOf:
+        - type: object
+          required: [kind, radius]
+          properties:
+            kind: {const: circle}
+            radius: {type: number}
+        - type: object
+          required: [kind]
+          properties:
+            kind: {const: point}
+    Report:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Detailed"
+    Summary:
+      type: object
+      required: [total_count]
+      properties:
+        total_count: {type: integer}
+    Detailed:
+      type: object
+      required: [total_count, email_count]
+      properties:
+        total_count: {type: integer}
+        email_count: {type: integer}
+        sms_count: {type: integer}
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/SmallTree"
+        - $ref: "#/components/schemas/BigTree"
+    SmallTree:
+      type: object
+      required: [v]
+      properties:
+        v: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    BigTree:
+      type: object
+      required: [v, w]
+      properties:
+        v: {type: integer}
+        w: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}

@@ -1,0 +1,32 @@
+{# geirs:template codable/_macros.swift.jinja v2 min v2 #}
+{#- Macros of the struct template. `member(f, vis)` writes the stored property of one field with
+    its doc comment (and, for a deprecated field, the private storage and the deprecated
+    accessor), unindented, without the trailing newline: the caller indents. View of `f`: name
+    (the Swift property name), storage (the stored property: `_name` for a deprecated field),
+    ty (the declared type, nullability applied), doc (finished `///` lines), deprecated,
+    indirect (`@Indirect` wrapper), fixed (the finished literal of a fixed field, which is a
+    computed constant, else ""). `vis` is "public " or "". -#}
+{% macro member(f, vis) %}
+{% if f.fixed %}
+{% if f.doc %}
+{{ f.doc | join("\n") }}
+{% endif %}
+{{ vis }}var {{ f.name }}: {{ f.ty }} { {{ f.fixed }} }
+{%- elif f.deprecated %}
+{% if f.indirect %}@Indirect {% endif %}private var {{ f.storage }}: {{ f.ty }}
+
+{% if f.doc %}
+{{ f.doc | join("\n") }}
+{% endif %}
+@available(*, deprecated)
+{{ vis }}var {{ f.name }}: {{ f.ty }} {
+    get { self.{{ f.storage }} }
+    set { self.{{ f.storage }} = newValue }
+}
+{%- else %}
+{% if f.doc %}
+{{ f.doc | join("\n") }}
+{% endif %}
+{% if f.indirect %}@Indirect {% endif %}{{ vis }}var {{ f.name }}: {{ f.ty }}
+{%- endif %}
+{%- endmacro %}

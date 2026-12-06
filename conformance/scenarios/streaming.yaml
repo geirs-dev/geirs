@@ -1,0 +1,435 @@
+# Streaming responses (docs/conformance.md §4.1): Server-Sent Events (text,
+# JSON and named events) and newline-delimited JSON. The mock serves the
+# wire text; a runner collects the stream into `events` / `lines`.
+spec: streaming
+scenarios:
+  - name: text_events
+    description: Dispatch rules - comments, multi-line data, CRLF, no dispatch without data, empty data, the default event name.
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body:
+        text: "data: hello\n\ndata: wor\ndata: ld\n\n: a comment\n\nevent: custom\ndata: x\n\nevent: ping\n\ndata:\n\ndata: crlf\r\n\r\ndata:  two spaces\n\nunknown: field\ndata: tail\n\n"
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: hello}}
+          - {event: message, data: {text: "wor\nld"}}
+          - {event: custom, data: {text: x}}
+          - {event: message, data: {text: ""}}
+          - {event: message, data: {text: crlf}}
+          - {event: message, data: {text: " two spaces"}}
+          - {event: message, data: {text: tail}}
+
+  - name: id_and_retry
+    description: The last event ID persists across events; retry belongs to its own block and must be digits.
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body:
+        text: "id: 1\ndata: a\n\nretry: 3000\ndata: b\n\nid: 2\ndata: c\n\nretry: soon\ndata: d\n\n"
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: a}, id: "1"}
+          - {event: message, data: {text: b}, id: "1", retry: 3000}
+          - {event: message, data: {text: c}, id: "2"}
+          - {event: message, data: {text: d}, id: "2"}
+
+  - name: split_across_reads
+    description: Three-byte pieces split lines, CRLF pairs and multi-byte characters; the result is the same as unsplit.
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      chunk_size: 3
+      body:
+        text: "id: 7\r\ndata: héllo ☃\r\n\r\ndata: one\ndata: two\n\n"
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: "héllo ☃"}, id: "7"}
+          - {event: message, data: {text: "one\ntwo"}, id: "7"}
+
+  - name: incomplete_last_event_is_dropped
+    description: A block not ended by a blank line before the stream closes is not dispatched.
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: done\n\ndata: cut"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: done}}
+
+  - name: empty_stream
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+    expect: {ok: {events: []}}
+
+  - name: json_events
+    description: JSON data, including a value spread over several data lines.
+    operation: stream_messages
+    input:
+      params: {topic: news}
+    request:
+      method: GET
+      path: /messages
+      query: [[topic, news]]
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      chunk_size: 5
+      body:
+        text: "event: message\ndata: {\"id\": \"1\", \"text\": \"hi\"}\n\ndata: {\"id\": \"2\",\ndata:  \"text\": \"there\"}\n\n"
+    expect:
+      ok:
+        events:
+          - {event: message, data: {json: {id: "1", text: hi}}}
+          - {event: message, data: {json: {id: "2", text: there}}}
+
+  - name: error_before_the_stream
+    description: A 4xx is a status error carrying the decoded body; no stream is returned.
+    operation: stream_messages
+    input:
+      params: {topic: none}
+    request:
+      method: GET
+      path: /messages
+      query: [[topic, none]]
+      headers: {Accept: text/event-stream}
+    response:
+      status: 404
+      headers: {Content-Type: application/json}
+      body: {json: {title: no such topic}}
+    expect: {error: {kind: status, status: 404, body: {json: {title: no such topic}}}}
+
+  - name: undecodable_event
+    description: An event whose data is not the declared JSON fails the call with a decode error.
+    operation: stream_messages
+    request:
+      method: GET
+      path: /messages
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "data: {\"id\": \"1\", \"text\": \"ok\"}\n\ndata: {not json\n\n"}
+    expect: {error: {kind: decode}}
+
+  - name: named_events
+    description: A union of named events - JSON, text, no data (a `data:` line is still needed to dispatch), an event the spec does not name and a nameless one (both unknown).
+    operation: stream_chat
+    input:
+      body: {json: {prompt: hi}}
+    request:
+      method: POST
+      path: /chat
+      headers: {Accept: text/event-stream, Content-Type: application/json}
+      body: {json: {prompt: hi}}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      chunk_size: 4
+      body:
+        text: "event: delta\nid: a1\ndata: {\"content\": \"Hel\"}\n\n: keep-alive\n\nevent: ping\ndata: pong\n\nevent: done\ndata:\n\nevent: mystery\ndata: raw\n\ndata: bare\n\n"
+    expect:
+      ok:
+        events:
+          - {event: delta, data: {json: {event: delta, data: {content: Hel}}}, id: a1}
+          - {event: ping, data: {json: {event: ping, data: pong}}, id: a1}
+          - {event: done, data: {json: {event: done}}, id: a1}
+          - {event: mystery, data: {json: {event: mystery, data: raw}}, id: a1}
+          - {event: message, data: {json: {event: message, data: bare}}, id: a1}
+
+  - name: named_event_error
+    operation: stream_chat
+    input:
+      body: {json: {prompt: boom}}
+    request:
+      method: POST
+      path: /chat
+      headers: {Accept: text/event-stream, Content-Type: application/json}
+      body: {json: {prompt: boom}}
+    response:
+      status: 500
+      headers: {Content-Type: application/json}
+      body: {json: {title: boom}}
+    expect: {error: {kind: status, status: 500, body: {json: {title: boom}}}}
+
+  - name: named_event_bad_payload
+    description: A known event whose JSON data does not match its payload fails the call with a decode error.
+    operation: stream_chat
+    input:
+      body: {json: {prompt: hi}}
+    request:
+      method: POST
+      path: /chat
+      headers: {Accept: text/event-stream}
+      body: {json: {prompt: hi}}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "event: delta\ndata: {\"content\": 1}\n\n"}
+    expect: {error: {kind: decode}}
+
+  - name: ndjson_lines
+    description: Blank lines are skipped, CRLF is trimmed, the last line needs no newline; three-byte pieces.
+    operation: stream_rows
+    request:
+      method: GET
+      path: /rows
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      chunk_size: 3
+      body: {text: "{\"n\": 1}\n\n{\"n\": 2}\r\n{\"n\": 3}"}
+    expect: {ok: {lines: [{n: 1}, {n: 2}, {n: 3}]}}
+
+  - name: ndjson_empty
+    operation: stream_rows
+    request:
+      method: GET
+      path: /rows
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+    expect: {ok: {lines: []}}
+
+  - name: ndjson_bad_item
+    description: A line that is not an item fails the call with a decode error.
+    operation: stream_rows
+    request:
+      method: GET
+      path: /rows
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      body: {text: "{\"n\": 1}\n{\"n\": \"two\"}\n"}
+    expect: {error: {kind: decode}}
+
+  - name: ndjson_bad_json
+    operation: stream_rows
+    request:
+      method: GET
+      path: /rows
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      body: {text: "{\"n\": 1}\nnot json\n"}
+    expect: {error: {kind: decode}}
+
+  - name: jsonl_response_headers
+    description: The stream exposes the response status and raw headers (names case-insensitive; the declared header is not typed).
+    operation: stream_items
+    request:
+      method: GET
+      path: /items
+      headers: {Accept: application/jsonl}
+    response:
+      status: 200
+      headers: {Content-Type: application/jsonl, X-Request-Id: abc}
+      body: {text: "{\"name\": \"a\", \"score\": 1.5}\n{\"name\": \"b\"}\n"}
+    expect: {ok: {lines: [{name: a, score: 1.5}, {name: b}]}}
+    stream:
+      headers: {x-request-id: abc, content-type: application/jsonl}
+
+  - name: json_text_sequence
+    description: RS (0x1E) record separators are trimmed.
+    operation: stream_seq
+    request:
+      method: GET
+      path: /seq
+      headers: {Accept: application/json-seq}
+    response:
+      status: 200
+      headers: {Content-Type: application/json-seq}
+      chunk_size: 2
+      body: {text: "\x1E{\"name\": \"a\"}\n\x1E{\"name\": \"b\"}\n"}
+    expect: {ok: {lines: [{name: a}, {name: b}]}}
+
+  - name: stream_or_json_json
+    description: A response that offers JSON and a stream - the operation returns the JSON (I-STREAM-ALTERNATIVE); no Accept override.
+    operation: stream_or_json
+    request:
+      method: GET
+      path: /either
+    response:
+      status: 200
+      headers: {Content-Type: application/json}
+      body: {json: [{name: a}, {name: b}]}
+    expect: {ok: {json: [{name: a}, {name: b}]}}
+
+  - name: stream_or_json_lines
+    description: The same operation, called as `stream_or_json stream`, sends the stream's Accept and returns the lines.
+    operation: stream_or_json
+    input:
+      stream: true
+    request:
+      method: GET
+      path: /either
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      body: {text: "{\"name\": \"a\"}\n{\"name\": \"b\"}\n"}
+    expect: {ok: {lines: [{name: a}, {name: b}]}}
+
+  - name: complete_json
+    description: A POST that offers JSON and a stream returns the JSON; the client does not set the body's `stream` field.
+    operation: complete
+    input:
+      body: {json: {prompt: hi}}
+    request:
+      method: POST
+      path: /complete
+      headers: {Content-Type: application/json}
+      body: {json: {prompt: hi}}
+    response:
+      status: 200
+      headers: {Content-Type: application/json}
+      body: {json: {text: hello}}
+    expect: {ok: {json: {text: hello}}}
+
+  - name: complete_streamed
+    description: "`complete stream` sends the same body with `Accept: text/event-stream` and returns the events."
+    operation: complete
+    input:
+      stream: true
+      body: {json: {prompt: hi, stream: true}}
+    request:
+      method: POST
+      path: /complete
+      headers: {Accept: text/event-stream, Content-Type: application/json}
+      body: {json: {prompt: hi, stream: true}}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      chunk_size: 7
+      body:
+        text: "data: {\"content\": \"Hel\"}\n\ndata: {\"content\": \"lo\"}\n\n"
+    expect:
+      ok:
+        events:
+          - {event: message, data: {json: {content: Hel}}}
+          - {event: message, data: {json: {content: lo}}}
+    stream:
+      headers: {content-type: text/event-stream}
+
+  - name: complete_streamed_error
+    description: An error status before the stream is a status error for the stream call too.
+    operation: complete
+    input:
+      stream: true
+      body: {json: {prompt: boom}}
+    request:
+      method: POST
+      path: /complete
+      headers: {Accept: text/event-stream, Content-Type: application/json}
+      body: {json: {prompt: boom}}
+    response:
+      status: 500
+      headers: {Content-Type: application/json}
+      body: {json: {title: boom}}
+    expect: {error: {kind: status, status: 500, body: {json: {title: boom}}}}
+
+  - name: sse_last_event_id_trailing
+    description: The last event ID is updated at each blank line from the id buffer even when the block has no data; the latest valid retry is kept. Neither dispatches an event.
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "id: 1\ndata: a\n\nid: 7\n\nretry: 3000\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: a}, id: "1"}
+    stream:
+      last_event_id: "7"
+      retry: 3000
+
+  - name: sse_connection_dropped
+    description: The connection breaks without the final chunk; the stream fails with a transport error, keeping the last event ID of the blocks it completed (an incomplete block does not count).
+    operation: stream_text
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      chunk_size: 5
+      abort: true
+      body: {text: "id: 1\ndata: a\n\nid: 2\ndata: b"}
+    expect: {error: {kind: transport}}
+    stream:
+      last_event_id: "1"
+
+  - name: jsonl_connection_dropped
+    description: The same for JSON lines; the call reports the transport error, not the lines before it.
+    operation: stream_rows
+    request:
+      method: GET
+      path: /rows
+      headers: {Accept: application/x-ndjson}
+    response:
+      status: 200
+      headers: {Content-Type: application/x-ndjson}
+      chunk_size: 4
+      abort: true
+      body: {text: "{\"n\": 1}\n{\"n\": 2}\n{\"n"}
+    expect: {error: {kind: transport}}
+
+  - name: sse_resume_header
+    description: A per-request header option reaches the wire; this is how a caller resumes a stream with Last-Event-ID.
+    operation: stream_text
+    input:
+      headers: {Last-Event-ID: "7"}
+    request:
+      method: GET
+      path: /text
+      headers: {Accept: text/event-stream, Last-Event-ID: "7"}
+    response:
+      status: 200
+      headers: {Content-Type: text/event-stream}
+      body: {text: "id: 8\ndata: next\n\n"}
+    expect:
+      ok:
+        events:
+          - {event: message, data: {text: next}, id: "8"}
+    stream:
+      last_event_id: "8"

@@ -1,0 +1,226 @@
+{# geirs:template fetch/runtime/http.ts.jinja v1 #}
+{#- View: stream (bool: some operation streams its response; adds `RequestSpec.accept`,
+    `streaming` and `RawResponse.stream`). -#}
+// The client configuration and the one function every operation sends
+// through (standard `fetch`, `Headers` and `AbortSignal`; browsers and
+// Node >= 18).
+
+import type { Credentials } from "../security.js";
+import { applyAuth } from "./auth.js";
+import type { Scheme } from "./auth.js";
+
+/** How to reach the API. A plain object: operations take it as an argument. */
+export interface ClientConfig {
+  /** The API's base URL, with any path prefix (`https://api.example.com/v1`). */
+  readonly baseUrl: string;
+  /** Headers sent with every request (a call's `headers` replace them by name). */
+  readonly headers?: HeadersInit | undefined;
+  /** Timeout of every request in milliseconds (none by default). */
+  readonly timeout?: number | undefined;
+  /** The `fetch` to use (tests, proxies, a custom agent); the global one by default. */
+  readonly fetch?: typeof fetch | undefined;
+  /**
+   * `fetch`'s `credentials` mode. In a browser, `"include"` sends the
+   * browser's own cookies, which also satisfies cookie API keys (a browser
+   * cannot set the `Cookie` header).
+   */
+  readonly credentials?: RequestCredentials | undefined;
+  /** One credential per security scheme (values or provider functions). */
+  readonly auth?: Credentials | undefined;
+}
+
+/** A client: the configuration, normalized and frozen. */
+export type Client = Readonly<ClientConfig>;
+
+/** Settings of one call; they win over the client's. */
+export interface RequestOptions {
+  /**
+   * Headers of this call. Each replaces the header of the same name
+   * (case-insensitive) set by the client, the parameters or the
+   * credentials, `Authorization` and `Cookie` included.
+   */
+  readonly headers?: HeadersInit | undefined;
+  /** Timeout in milliseconds; `null` turns the client's timeout off for this call. */
+  readonly timeout?: number | null | undefined;
+  /** Aborts the call (combined with the timeout). */
+  readonly signal?: AbortSignal | undefined;
+}
+
+/** A response, read to the end. */
+export interface RawResponse {
+  readonly status: number;
+  readonly headers: Headers;
+  readonly body: Uint8Array;
+{% if stream %}
+  /**
+   * The unread body of a streaming response (`body` is empty then); absent
+   * for every other response.
+   */
+  readonly stream?: ReadableStream<Uint8Array> | undefined;
+  /** Frees what the request holds (its timeout); call it when the stream is done. */
+  readonly release?: (() => void) | undefined;
+{% endif %}
+}
+
+/** What an operation sends (built by the generated operation functions). */
+export interface RequestSpec {
+  readonly operationId: string;
+  readonly method: string;
+  /** The path with its parameters, already encoded. */
+  readonly path: string;
+  /** Encoded `name=value` pairs. */
+  readonly query?: readonly string[] | undefined;
+  readonly headers?: readonly (readonly [string, string])[] | undefined;
+  readonly cookies?: readonly (readonly [string, string])[] | undefined;
+  /** Alternatives; every scheme of one alternative is applied. */
+  readonly security?: readonly (readonly Scheme[])[] | undefined;
+  readonly contentType?: string | undefined;
+  readonly body?: BodyInit | undefined;
+{% if stream %}
+  /** The `Accept` header (the media type of a streaming response). */
+  readonly accept?: string | undefined;
+  /** Which statuses are a stream: their body is left unread (`RawResponse.stream`). */
+  readonly streaming?: ((status: number) => boolean) | undefined;
+{% endif %}
+}
+
+/** A client for `config` (a plain, frozen object; no request is made). */
+export function createClient(config: ClientConfig): Client {
+  return Object.freeze({ ...config, baseUrl: config.baseUrl.replace(/\/+$/, "") });
+}
+
+/** The timeout signal combined with the caller's; `done` drops the listeners. */
+function signalOf(
+  signal: AbortSignal | undefined,
+  timeout: number | null | undefined,
+): { signal: AbortSignal | undefined; done: () => void } {
+  const timer = typeof timeout === "number" ? AbortSignal.timeout(timeout) : undefined;
+  if (signal === undefined || timer === undefined) {
+    return { signal: signal ?? timer, done: () => undefined };
+  }
+  const controller = new AbortController();
+  const sources = [signal, timer];
+  const onAbort = (event: Event): void => {
+    const source = event.target as AbortSignal;
+    controller.abort(source.reason);
+  };
+  for (const s of sources) {
+    if (s.aborted) {
+      controller.abort(s.reason);
+      break;
+    }
+    s.addEventListener("abort", onAbort, { once: true });
+  }
+  return {
+    signal: controller.signal,
+    done: () => {
+      for (const s of sources) {
+        s.removeEventListener("abort", onAbort);
+      }
+    },
+  };
+}
+
+{% if stream %}
+/**
+ * Sends one request and reads the whole response, except that a response
+ * whose status `spec.streaming` accepts is returned with its body unread
+ * (`RawResponse.stream`).
+ */
+{% else %}
+/** Sends one request and reads the whole response. */
+{% endif %}
+export async function sendRequest(
+  client: Client,
+  options: RequestOptions | undefined,
+  spec: RequestSpec,
+): Promise<RawResponse> {
+  const query = [...(spec.query ?? [])];
+  const headers = new Headers(client.headers);
+  if (spec.body !== undefined && spec.contentType !== undefined) {
+    headers.set("Content-Type", spec.contentType);
+  }
+{% if stream %}
+  if (spec.accept !== undefined) {
+    headers.set("Accept", spec.accept);
+  }
+{% endif %}
+  for (const [name, value] of spec.headers ?? []) {
+    headers.set(name, value);
+  }
+  const cookies = (spec.cookies ?? []).map(([name, value]) => `${name}=${value}`);
+  if (spec.security !== undefined && spec.security.length > 0) {
+    await applyAuth(client, spec.operationId, spec.security, headers, query, cookies);
+  }
+  if (cookies.length > 0) {
+    headers.set("Cookie", cookies.join("; "));
+  }
+  new Headers(options?.headers).forEach((value, name) => {
+    headers.set(name, value);
+  });
+  const url = client.baseUrl + spec.path + (query.length > 0 ? `?${query.join("&")}` : "");
+  const timeout = options?.timeout === undefined ? client.timeout : options.timeout;
+  const { signal, done } = signalOf(options?.signal, timeout);
+  const init: RequestInit = { method: spec.method, headers };
+  if (spec.body !== undefined) {
+    init.body = spec.body;
+  }
+  if (signal !== undefined) {
+    init.signal = signal;
+  }
+  if (client.credentials !== undefined) {
+    init.credentials = client.credentials;
+  }
+  const send = client.fetch ?? fetch;
+{% if stream %}
+  let streamed = false;
+{% endif %}
+  try {
+    signal?.throwIfAborted();
+    const response = await send(url, init);
+{% if stream %}
+    if (spec.streaming?.(response.status) === true) {
+      streamed = true;
+      return {
+        status: response.status,
+        headers: response.headers,
+        body: new Uint8Array(),
+        stream: response.body ?? undefined,
+        release: done,
+      };
+    }
+{% endif %}
+    const body = new Uint8Array(await response.arrayBuffer());
+    return { status: response.status, headers: response.headers, body };
+  } finally {
+{% if stream %}
+    if (!streamed) {
+      done();
+    }
+{% else %}
+    done();
+{% endif %}
+  }
+}
+
+/** Bytes as a request body. */
+export function bytesBody(data: Uint8Array | Blob): BodyInit {
+  return data instanceof Blob ? data : new Uint8Array(data);
+}
+
+/** The response body as UTF-8 text. */
+export function responseText(response: RawResponse): string {
+  return new TextDecoder().decode(response.body);
+}
+
+/** The error body `decode` reads, or `undefined` when it throws. */
+export function errorBody<T>(
+  response: RawResponse,
+  decode: (response: RawResponse) => T,
+): T | undefined {
+  try {
+    return decode(response);
+  } catch {
+    return undefined;
+  }
+}

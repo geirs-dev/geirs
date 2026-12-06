@@ -1,0 +1,335 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "deprecated-payloads",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Old": {
+        "name": {
+          "original": "Old",
+          "words": [
+            "old"
+          ]
+        },
+        "deprecated": true,
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Old",
+        "usage": {
+          "json": true,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Old/properties/name"
+          }
+        ]
+      },
+      "SubmitForm": {
+        "name": {
+          "original": "SubmitForm",
+          "words": [
+            "submit",
+            "form"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/SubmitForm",
+        "usage": {
+          "json": false,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "file",
+            "name": {
+              "original": "file",
+              "words": [
+                "file"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "binary"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/SubmitForm/properties/file"
+          },
+          {
+            "wire_name": "legacy",
+            "name": {
+              "original": "legacy",
+              "words": [
+                "legacy"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Old"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/SubmitForm/properties/legacy"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "submit",
+        "name": {
+          "original": "submit",
+          "words": [
+            "submit"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/submissions",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/submissions"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "id": "SubmitForm",
+                "parts": [
+                  {
+                    "wire_name": "file",
+                    "name": {
+                      "original": "file",
+                      "words": [
+                        "file"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "binary"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "legacy",
+                    "name": {
+                      "original": "legacy",
+                      "words": [
+                        "legacy"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "named",
+                      "id": "Old"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1submissions/post"
+      },
+      {
+        "id": "submit_inline",
+        "name": {
+          "original": "submit_inline",
+          "words": [
+            "submit",
+            "inline"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/inline-submissions",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/inline-submissions"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "parts": [
+                  {
+                    "wire_name": "file",
+                    "name": {
+                      "original": "file",
+                      "words": [
+                        "file"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "binary"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "legacy",
+                    "name": {
+                      "original": "legacy",
+                      "words": [
+                        "legacy"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "named",
+                      "id": "Old"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1inline-submissions/post"
+      },
+      {
+        "id": "stream_events",
+        "name": {
+          "original": "stream_events",
+          "words": [
+            "stream",
+            "events"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/events",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/events"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "text/event-stream",
+                "kind": {
+                  "kind": "event_stream",
+                  "data": {
+                    "kind": "json",
+                    "ty": {
+                      "kind": "named",
+                      "id": "Old"
+                    }
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "events carrying the deprecated type"
+            }
+          }
+        ],
+        "source": "#/paths/~1events/get"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "multipart_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1inline-submissions/post",
+        "#/paths/~1submissions/post"
+      ]
+    },
+    {
+      "feature": "event_stream_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1events/get"
+      ]
+    },
+    {
+      "feature": "binary_in_models",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/SubmitForm/properties/file"
+      ]
+    },
+    {
+      "feature": "form_only_types",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/SubmitForm"
+      ]
+    }
+  ]
+}

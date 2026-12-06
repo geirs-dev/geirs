@@ -1,0 +1,80 @@
+# Untagged unions whose object variants overlap (I-UNION-VARIANT-OVERLAP):
+# the decoder keeps the variant that knows the most of a payload's keys.
+openapi: 3.1.0
+info: {title: untagged-union-overlap, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    # The first variant's required properties are a subset of the second's.
+    Result:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Detailed"
+    # The same variants, the specific one first: `{"total": 1}` is a Summary.
+    Reversed:
+      anyOf:
+        - $ref: "#/components/schemas/Detailed"
+        - $ref: "#/components/schemas/Summary"
+    # Through an alias, beside a variant that is not an object.
+    Aliased:
+      anyOf:
+        - type: string
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/DetailedAlias"
+    # A map keeps every key.
+    SummaryOrMap:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - type: object
+          additionalProperties: {type: integer}
+      example: {total: 1, other: 2}
+    # A nested union only counts the keys of the variants that can match: the
+    # required `zed` is missing from a Detailed.
+    Nested:
+      anyOf:
+        - $ref: "#/components/schemas/SummaryOrZed"
+        - $ref: "#/components/schemas/Detailed"
+    SummaryOrZed:
+      anyOf:
+        - $ref: "#/components/schemas/Summary"
+        - $ref: "#/components/schemas/Zed"
+    Zed:
+      type: object
+      required: [total, zed]
+      properties:
+        total: {type: integer}
+        zed: {type: integer}
+        email: {type: integer}
+        mobile: {type: integer}
+    # Comparing decoded variants takes exponential time on a deep value.
+    Tree:
+      anyOf:
+        - $ref: "#/components/schemas/SmallTree"
+        - $ref: "#/components/schemas/BigTree"
+    SmallTree:
+      type: object
+      required: [v]
+      properties:
+        v: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    BigTree:
+      type: object
+      required: [v, w]
+      properties:
+        v: {type: integer}
+        w: {type: integer}
+        next: {$ref: "#/components/schemas/Tree"}
+    DetailedAlias:
+      $ref: "#/components/schemas/Detailed"
+    Summary:
+      type: object
+      required: [total]
+      properties:
+        total: {type: integer}
+    Detailed:
+      type: object
+      required: [total, email, mobile]
+      properties:
+        total: {type: integer}
+        email: {type: integer}
+        mobile: {type: integer}

@@ -1,0 +1,498 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "name `A1B` is already taken by `a_1_b`; using `A1B2`",
+      "location": "#/components/schemas/A1B"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "field name `a1_b` collides with another in the same scope; using `a1_b_2`",
+      "location": "#/components/schemas/Casing/properties/a1B"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "enum variant name `a1_b` collides with another in the same scope; using `a1_b_2`",
+      "location": "#/components/schemas/Mode"
+    },
+    {
+      "code": "I-NAME-COLLISION",
+      "severity": "info",
+      "message": "variant name `a1_b` collides with another in the same scope; using `a1_b_2`",
+      "location": "#/components/schemas/Shape/oneOf/1"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "name-casing",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "a_1_b": {
+        "name": {
+          "original": "a_1_b",
+          "words": [
+            "a",
+            "1",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/a_1_b",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/a_1_b/properties/x"
+          }
+        ]
+      },
+      "A1B": {
+        "name": {
+          "original": "A1B",
+          "words": [
+            "a1",
+            "b",
+            "2"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/A1B",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "y",
+            "name": {
+              "original": "y",
+              "words": [
+                "y"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 32,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/A1B/properties/y"
+          }
+        ]
+      },
+      "Casing": {
+        "name": {
+          "original": "Casing",
+          "words": [
+            "casing"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Casing",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "a_1_b",
+            "name": {
+              "original": "a_1_b",
+              "words": [
+                "a",
+                "1",
+                "b"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/a_1_b"
+          },
+          {
+            "wire_name": "a1B",
+            "name": {
+              "original": "a1B",
+              "words": [
+                "a1",
+                "b",
+                "2"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/a1B"
+          },
+          {
+            "wire_name": "ab",
+            "name": {
+              "original": "ab",
+              "words": [
+                "ab"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/ab"
+          },
+          {
+            "wire_name": "a_c",
+            "name": {
+              "original": "a_c",
+              "words": [
+                "a",
+                "c"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/a_c"
+          },
+          {
+            "wire_name": "mode",
+            "name": {
+              "original": "mode",
+              "words": [
+                "mode"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Mode"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/mode"
+          },
+          {
+            "wire_name": "shape",
+            "name": {
+              "original": "shape",
+              "words": [
+                "shape"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Shape"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/shape"
+          },
+          {
+            "wire_name": "one",
+            "name": {
+              "original": "one",
+              "words": [
+                "one"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "a_1_b"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/one"
+          },
+          {
+            "wire_name": "two",
+            "name": {
+              "original": "two",
+              "words": [
+                "two"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "A1B"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Casing/properties/two"
+          }
+        ]
+      },
+      "Mode": {
+        "name": {
+          "original": "Mode",
+          "words": [
+            "mode"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Mode",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "enum",
+        "repr": {
+          "type": "string"
+        },
+        "variants": [
+          {
+            "value": "a-1-b",
+            "name": {
+              "original": "a-1-b",
+              "words": [
+                "a",
+                "1",
+                "b"
+              ]
+            }
+          },
+          {
+            "value": "A1B",
+            "name": {
+              "original": "A1B",
+              "words": [
+                "a1",
+                "b",
+                "2"
+              ]
+            }
+          },
+          {
+            "value": "ab",
+            "name": {
+              "original": "ab",
+              "words": [
+                "ab"
+              ]
+            }
+          },
+          {
+            "value": "a_c",
+            "name": {
+              "original": "a_c",
+              "words": [
+                "a",
+                "c"
+              ]
+            }
+          }
+        ],
+        "open": false
+      },
+      "Shape": {
+        "name": {
+          "original": "Shape",
+          "words": [
+            "shape"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Shape",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "tagged_union",
+        "style": {
+          "style": "internal",
+          "tag": "kind"
+        },
+        "variants": [
+          {
+            "tag_value": "a_1_b",
+            "name": {
+              "original": "a_1_b",
+              "words": [
+                "a",
+                "1",
+                "b"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ShapeA1B"
+            }
+          },
+          {
+            "tag_value": "a1B",
+            "name": {
+              "original": "a1B",
+              "words": [
+                "a1",
+                "b",
+                "2"
+              ]
+            },
+            "payload": {
+              "kind": "struct",
+              "id": "ShapeA1B2"
+            }
+          }
+        ],
+        "open": false
+      },
+      "ShapeA1B": {
+        "name": {
+          "original": "ShapeA1B",
+          "words": [
+            "shape",
+            "a",
+            "1",
+            "b"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/oneOf/0",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "r",
+            "name": {
+              "original": "r",
+              "words": [
+                "r"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/0/properties/r"
+          }
+        ]
+      },
+      "ShapeA1B2": {
+        "name": {
+          "original": "ShapeA1B2",
+          "words": [
+            "shape",
+            "a1",
+            "b",
+            "2"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Shape/oneOf/1",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "s",
+            "name": {
+              "original": "s",
+              "words": [
+                "s"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "float",
+              "bits": 64
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Shape/oneOf/1/properties/s"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "a_1_b",
+      "A1B",
+      "Casing",
+      "Mode",
+      "Shape"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "string_enum",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Mode"
+      ]
+    },
+    {
+      "feature": "tagged_union_internal",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Shape"
+      ]
+    }
+  ]
+}

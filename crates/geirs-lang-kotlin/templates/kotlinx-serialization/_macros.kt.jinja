@@ -1,0 +1,75 @@
+{# geirs:template kotlinx-serialization/_macros.kt.jinja v2 #}
+{#- Macros of the struct template. `field(f, vis, form_only)` writes one constructor parameter
+    (KDoc, annotations, `val`), unindented, without the trailing newline and ending in a comma:
+    the caller indents. View of `f`: name, ty (the finished type, nullability applied), default
+    ("" or the finished expression), doc (KDoc lines), deprecated, deprecated_message (the
+    finished literal), renamed, wire (the finished literal of the wire name). `vis` is "" or
+    "internal ".
+    `serializer(name, name_lit, additional, known, read_only, fixed)` writes the hand-written
+    `Serializer` object (indented one level, ending in a newline): `fixed` is the view's list of
+    {name, ty, value, wire}. -#}
+{% macro field(f, vis, form_only) %}
+{% if f.doc %}
+{{ f.doc | join("\n") }}
+{% endif %}
+{% if f.deprecated %}
+@Deprecated({{ f.deprecated_message }})
+{% endif %}
+{% if f.renamed and not form_only %}
+@SerialName({{ f.wire }})
+{% endif %}
+{% if f.default and not form_only %}
+@EncodeDefault(EncodeDefault.Mode.NEVER)
+{% endif %}
+{{ vis }}val {{ f.name }}: {{ f.ty }}{% if f.default %} = {{ f.default }}{% endif %},
+{%- endmacro %}
+{% macro serializer(name, name_lit, additional, known, read_only, fixed) %}
+    internal object Serializer : KSerializer<{{ name }}> {
+{% if additional %}
+{{ wrap_call(known, "private val known: Set<String> = setOf(", ")", 120, indent="        ") | join("\n") }}
+{% endif %}
+{% if read_only %}
+{{ wrap_call(read_only, "private val readOnly: Set<String> = setOf(", ")", 120, indent="        ") | join("\n") }}
+{% endif %}
+{% if fixed %}
+        private val fixed: Map<String, JsonElement> = mapOf({% for x in fixed %}{{ x.wire }} to JsonPrimitive({{ x.value }}){% if not loop.last %}, {% endif %}{% endfor %})
+{% endif %}
+{% if additional or read_only or fixed %}
+
+{% endif %}
+        override val descriptor: SerialDescriptor = generatedSerializer().descriptor
+
+{% if additional %}
+        override fun deserialize(decoder: Decoder): {{ name }} {
+            val input = jsonDecoder(decoder, {{ name_lit }})
+            val obj = jsonObject(input.decodeJsonElement(), {{ name_lit }})
+            val value = input.json.decodeFromJsonElement(generatedSerializer(), JsonObject(obj.filterKeys { it in known }))
+            val extra = obj.filterKeys { it !in known }.mapValues { input.json.decodeFromJsonElement({{ additional.ser }}, it.value) }
+            return value.copy({{ additional.name }} = extra)
+        }
+
+        override fun serialize(encoder: Encoder, value: {{ name }}) {
+            val output = jsonEncoder(encoder, {{ name_lit }})
+            val obj = jsonObject(output.json.encodeToJsonElement(generatedSerializer(), value), {{ name_lit }})
+            val extra = value.{{ additional.name }}.filterKeys { it !in known }.mapValues { output.json.encodeToJsonElement({{ additional.ser }}, it.value) }
+            output.encodeJsonElement(JsonObject({{ "obj" ~ (" - readOnly" if read_only else "") ~ (" + fixed" if fixed else "") }} + extra))
+        }
+{% else %}
+        override fun deserialize(decoder: Decoder): {{ name }} = generatedSerializer().deserialize(decoder)
+
+        override fun serialize(encoder: Encoder, value: {{ name }}) {
+            val output = jsonEncoder(encoder, {{ name_lit }})
+            val obj = jsonObject(output.json.encodeToJsonElement(generatedSerializer(), value), {{ name_lit }})
+            output.encodeJsonElement(JsonObject({{ "obj" ~ (" - readOnly" if read_only else "") ~ (" + fixed" if fixed else "") }}))
+        }
+{% endif %}
+    }
+{% endmacro %}
+{% macro fixed_props(fixed, vis) %}
+{% for x in fixed %}
+    /** Fixed by the schema: always written, never read. */
+    @Transient
+    {{ vis }}val {{ x.name }}: {{ x.ty }} = {{ x.value }}
+
+{% endfor %}
+{% endmacro %}

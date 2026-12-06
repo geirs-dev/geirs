@@ -1,0 +1,50 @@
+# Adjacent tagging (serde `tag = "t", content = "c"`): detected when every
+# variant is {tag, content} and some content is not an object.
+openapi: 3.1.0
+info: {title: tagged-union-adjacent, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    Message:
+      x-geirs-open: true
+      oneOf:
+        - type: object
+          required: [t, c]
+          properties:
+            t: {type: string, enum: [text]}
+            c: {type: string}
+        - type: object
+          required: [t, c]
+          properties:
+            t: {type: string, enum: [numbers]}
+            c: {type: array, items: {type: integer, format: int64}}
+        - type: object
+          required: [t, c]
+          properties:
+            t: {type: string, enum: [point]}
+            c: {$ref: "#/components/schemas/Point"}
+        - type: object
+          required: [t]
+          properties:
+            t: {type: string, enum: [ping]}
+    Point:
+      type: object
+      required: [x, y]
+      properties:
+        x: {type: number}
+        y: {type: number}
+    Envelope:
+      description: >
+        Every content is an object, so this stays internally tagged (the
+        wire format is identical); the payload is a hoisted wrapper struct.
+      oneOf:
+        - type: object
+          required: [op, data]
+          properties:
+            op: {type: string, enum: [move]}
+            data: {$ref: "#/components/schemas/Point"}
+        - type: object
+          required: [op, data]
+          properties:
+            op: {type: string, enum: [scale]}
+            data: {$ref: "#/components/schemas/Point"}

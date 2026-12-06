@@ -1,0 +1,105 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "`prefixItems` with an `items` schema is a variadic tuple; only fixed-length tuples are supported",
+      "location": "#/components/schemas/Tuple",
+      "hint": "use a fixed-length tuple (`prefixItems` with `minItems` and `maxItems` equal to the number of positions, or `items: false`)"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "a `oneOf`/`anyOf` member that only says what it is not has no type of its own",
+      "location": "#/components/schemas/OnlyNotMember/oneOf/1",
+      "hint": "give the member a type, or drop it"
+    },
+    {
+      "code": "W-UNION-UNTAGGED",
+      "severity": "warning",
+      "message": "no tag could be inferred for this union; it is emitted as an untagged union",
+      "location": "#/components/schemas/OnlyNotMember",
+      "hint": "add a `discriminator`, or give every variant a required property with a distinct single-value `enum`"
+    },
+    {
+      "code": "W-SCHEMA-NARROWING-IGNORED",
+      "severity": "warning",
+      "message": "`not` only narrows the valid values; the client does not check it",
+      "location": "#/components/schemas/OnlyNotMember/oneOf/1/not"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `if`; `then` adds property `b`, which the client would lose",
+      "location": "#/components/schemas/ConditionalAddsProperty",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `dependentSchemas`; `a` adds property `c`, which the client would lose",
+      "location": "#/components/schemas/DependentAddsProperty",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `if`; `then` adds property `e`, which the client would lose",
+      "location": "#/components/schemas/AllOfConditionalMember/allOf/1",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `if`; `then` adds property `d`, which the client would lose",
+      "location": "#/components/schemas/NullableWrapperConditional/oneOf/1",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `if`; `then` uses a `$ref`, whose properties the client would lose",
+      "location": "#/components/schemas/RefBranch",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "W-SCHEMA-PATTERN-KEYS-IGNORED",
+      "severity": "warning",
+      "message": "`patternProperties` key patterns are not checked",
+      "location": "#/components/schemas/PatternAndAdditionalDiffer/patternProperties"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "`patternProperties` and `additionalProperties` have different schemas",
+      "location": "#/components/schemas/PatternAndAdditionalDiffer",
+      "hint": "give them the same schema, or drop one"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "`unevaluatedProperties` and `additionalProperties` differ",
+      "location": "#/components/schemas/UnevaluatedAndAdditionalDiffer",
+      "hint": "keep one of them, or make them equal"
+    },
+    {
+      "code": "E-SCHEMA-UNSUPPORTED",
+      "severity": "error",
+      "message": "unsupported schema keyword(s): `unevaluatedItems`",
+      "location": "#/components/schemas/UnevaluatedItemsSchema",
+      "hint": "the IR cannot express this construct; simplify the schema or mark it `x-geirs-ignore`"
+    },
+    {
+      "code": "W-TUPLE-LENGTH-FIXED",
+      "severity": "warning",
+      "message": "generated as a fixed-length tuple of 1 required items; arrays of other lengths fail to decode",
+      "location": "#/components/schemas/UnevaluatedItemsSchema",
+      "hint": "add `minItems: 1` and `items: false` (or `maxItems: 1`)"
+    }
+  ],
+  "ir": null
+}

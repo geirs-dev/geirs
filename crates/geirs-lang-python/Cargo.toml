@@ -1,0 +1,36 @@
+[package]
+name = "geirs-lang-python"
+description = "Python language plugin: naming, type mapping, pyproject project, pydantic v2 models"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[features]
+# Test-only generators (`conformance`, `roundtrip`): per-language runner and
+# round-trip harnesses. Off in production builds; enabled for this crate's own
+# tests by the self dev-dependency below.
+test-support = []
+
+[dependencies]
+geirs-config.workspace = true
+geirs-core.workspace = true
+geirs-plugin.workspace = true
+schemars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+geirs-lang-python = { path = ".", features = ["test-support"] }
+geirs-config.workspace = true
+geirs-openapi.workspace = true
+geirs-normalize.workspace = true
+geirs-registry = { path = "../geirs-registry" } # path-only: stripped on publish (registry depends on this crate)
+geirs-testkit.workspace = true
+insta.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

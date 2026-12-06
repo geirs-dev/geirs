@@ -1,0 +1,47 @@
+{# geirs:template jackson/JsonDecodeException.java.jinja v1 #}
+{#- View: package. -#}
+package {{ package }};
+
+/**
+ * A JSON value does not decode as the model it is read into: a missing
+ * required property, a value of the wrong type, an unknown value of a
+ * closed enum or union.
+ */
+public final class JsonDecodeException extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    /** Where the value is: {@code $} is the whole document, {@code $.pets[2].id} a part of it. */
+    private final String path;
+
+    /**
+     * Creates the exception.
+     *
+     * @param path where the value is
+     * @param message what is wrong with it
+     */
+    public JsonDecodeException(String path, String message) {
+        super(path + ": " + message);
+        this.path = path;
+    }
+
+    /**
+     * Creates the exception.
+     *
+     * @param path where the value is
+     * @param message what is wrong with it
+     * @param cause the parser's error
+     */
+    public JsonDecodeException(String path, String message, Throwable cause) {
+        super(path + ": " + message, cause);
+        this.path = path;
+    }
+
+    /**
+     * Where the value is.
+     *
+     * @return a JSON path: {@code $} is the whole document
+     */
+    public String path() {
+        return this.path;
+    }
+}

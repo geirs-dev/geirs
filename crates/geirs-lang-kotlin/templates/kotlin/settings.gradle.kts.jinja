@@ -1,0 +1,16 @@
+{# geirs:template kotlin/settings.gradle.kts.jinja v1 #}
+{#- View: project (the root project name). -#}
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = "{{ project }}"

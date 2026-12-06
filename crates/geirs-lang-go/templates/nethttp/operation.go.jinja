@@ -1,0 +1,13 @@
+{# geirs:template nethttp/operation.go.jinja v1 #}
+{#- View: doc (comment lines), client (the client type's name), name,
+    args (the parameter list, joined),
+    ret (the result list: `error` or `(T, error)`), body (statement lines,
+    nested ones already indented with tabs). -#}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+func (c *{{ client }}) {{ name }}({{ args }}) {{ ret }} {
+{% for line in body %}
+	{{ line }}
+{% endfor %}
+}

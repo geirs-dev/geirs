@@ -1,0 +1,33 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-ENUM-INVALID",
+      "severity": "error",
+      "message": "enum values must all be strings or all be integers (booleans, floats, objects and mixes are not supported)",
+      "location": "#/components/schemas/Mixed"
+    },
+    {
+      "code": "E-ENUM-INVALID",
+      "severity": "error",
+      "message": "enum values must all be strings or all be integers (booleans, floats, objects and mixes are not supported)",
+      "location": "#/components/schemas/Bools"
+    },
+    {
+      "code": "E-ENUM-INVALID",
+      "severity": "error",
+      "message": "enum values must all be strings or all be integers (booleans, floats, objects and mixes are not supported)",
+      "location": "#/components/schemas/Floats"
+    },
+    {
+      "code": "E-ENUM-INVALID",
+      "severity": "error",
+      "message": "enum values are strings but `type` is not `string`",
+      "location": "#/components/schemas/Mismatch"
+    }
+  ],
+  "ir": null
+}

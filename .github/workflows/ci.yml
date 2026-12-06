@@ -1,0 +1,262 @@
+# CI: the definition of done, then one job per language that installs the
+# toolchain and runs that language's compile, round-trip, behavior and
+# conformance tests with GEIRS_REQUIRE_TOOLCHAINS=1 (a missing tool fails
+# instead of skipping). Those tests are opt-in locally
+# (GEIRS_TOOLCHAIN_TESTS[_<LANG>]); GEIRS_REQUIRE_TOOLCHAINS=1 opts every
+# language in, so the `rust` job, which does not set it, never runs them.
+#
+# Each language's tests live in its own crate, so `cargo test -p
+# geirs-lang-<lang>` is the per-language entry point; the `rust` job runs
+# every other crate. A broken template therefore turns exactly one `lang`
+# job red. Actions are pinned by commit SHA (the tag is in the comment).
+#
+# Triggering (the org's Actions minutes are limited):
+#   - push runs on `main` only; branches are covered by their pull request,
+#     so a commit is never built twice. workflow_dispatch runs everything.
+#   - Changes that cannot affect the build (root *.md, adr,
+#     site, LICENSE-*, .claude) skip the workflow. docs/*.md is NOT ignored:
+#     tests check the generated docs/config.md, docs/support-matrix.md and
+#     docs/ir.md.
+#   - On a pull request the `changes` job lists the touched files and runs
+#     `lang (x)` only when crates/geirs-lang-x changed or a shared input did
+#     (every other crate, fixtures, conformance, Cargo.*, the toolchain,
+#     rustfmt/clippy config, .cargo, this file). Push to main and workflow_dispatch run every language. The
+#     `rust` job always runs.
+#   - A NEW language crate must be added in three places here: the `all`
+#     list in the `changes` job, the `--exclude` list of the `rust` job's
+#     cargo test, and a toolchain step (with `if: matrix.lang == '<lang>'`)
+#     in the `lang` job.
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "*.md"
+      - "adr/**"
+      - "site/**"
+      - "LICENSE-*"
+      - ".claude/**"
+  pull_request:
+    paths-ignore:
+      - "*.md"
+      - "adr/**"
+      - "site/**"
+      - "LICENSE-*"
+      - ".claude/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  RUST_BACKTRACE: "1"
+  # GitHub sets CI=true, so insta never writes `.snap.new` files: a changed
+  # snapshot fails the test.
+
+jobs:
+  # Which language jobs this change needs, as a JSON list for the matrix.
+  changes:
+    name: changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      langs: ${{ steps.langs.outputs.langs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # On a pull request HEAD is the merge commit; its first parent is
+          # the base tip, so HEAD^1..HEAD is exactly the PR's changes.
+          fetch-depth: 2
+      - id: langs
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          all='rust python go swift typescript kotlin java'
+          files=""
+          selected="$all"
+          if [ "$EVENT" = pull_request ]; then
+            files="$(git diff --name-only HEAD^1 HEAD)"
+            # Shared inputs: any crate that is not a language crate, plus
+            # fixtures, conformance, workspace manifests and this workflow.
+            # (rustfmt.toml, clippy.toml and .cargo/ shape the Rust output
+            # and the generated crates' clippy run; crate READMEs do not.)
+            shared="$(grep -v '^crates/geirs-lang-' <<<"$files" \
+              | grep -v '^crates/[^/]*/README\.md$' \
+              | grep -E '^(crates/|fixtures/|conformance/|\.cargo/|Cargo\.toml$|Cargo\.lock$|rust-toolchain\.toml$|rustfmt\.toml$|clippy\.toml$|\.github/workflows/ci\.yml$)' || true)"
+            if [ -z "$shared" ]; then
+              selected=""
+              for l in $all; do
+                if grep -q "^crates/geirs-lang-$l/" <<<"$files"; then
+                  selected="$selected $l"
+                fi
+              done
+            fi
+          fi
+          json="$(printf '%s\n' $selected | jq -R . | jq -sc 'map(select(length > 0))')"
+          echo "changed files:"; printf '%s\n' "$files"
+          echo "langs=$json"
+          echo "langs=$json" >> "$GITHUB_OUTPUT"
+
+  rust:
+    name: rust (definition of done)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal -c rustfmt -c clippy
+          # Test scratch dirs (`<tmp>/geirs-testkit/…`). $RUNNER_TEMP, not
+          # `runner.temp`: the expression is the host path in a container.
+          mkdir -p "$RUNNER_TEMP/geirs"
+          echo "TMPDIR=$RUNNER_TEMP/geirs" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: workspace
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: cargo test (every crate but the languages)
+        run: >-
+          cargo test --workspace
+          --exclude geirs-lang-rust
+          --exclude geirs-lang-python
+          --exclude geirs-lang-go
+          --exclude geirs-lang-kotlin
+          --exclude geirs-lang-java
+          --exclude geirs-lang-swift
+          --exclude geirs-lang-typescript
+      - name: No pending snapshots committed
+        run: |
+          pending="$(git ls-files '*.snap.new' '*.pending-snap')"
+          if [ -n "$pending" ]; then echo "pending snapshots: $pending"; exit 1; fi
+
+  lang:
+    name: lang (${{ matrix.lang }})
+    needs: changes
+    if: needs.changes.outputs.langs != '[]'
+    runs-on: ubuntu-24.04
+    # The official Swift image (Rust is installed into it below); '' runs on the host.
+    container: ${{ matrix.lang == 'swift' && 'swift:6.0.3-noble' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJSON(needs.changes.outputs.langs) }}
+    env:
+      GEIRS_REQUIRE_TOOLCHAINS: "1"
+    steps:
+      - name: Container packages (swift)
+        if: matrix.lang == 'swift'
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates build-essential git
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the pinned Rust toolchain
+        run: |
+          channel="$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)"
+          rustup toolchain install "$channel" --profile minimal -c rustfmt -c clippy
+          # Test scratch dirs (`<tmp>/geirs-testkit/…`). $RUNNER_TEMP, not
+          # `runner.temp`: the expression is the host path in a container.
+          mkdir -p "$RUNNER_TEMP/geirs"
+          echo "TMPDIR=$RUNNER_TEMP/geirs" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: lang-${{ matrix.lang }}
+          # v1: caches saved before the cleanup step below hold broken
+          # test virtualenvs; never restore them.
+          prefix-key: v1-rust
+
+      # Python: uv provides 3.11/3.12/3.13 and the packages; ruff, ty and
+      # mypy are pinned (ruff formats the output snapshots).
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: matrix.lang == 'python'
+        with:
+          enable-cache: true
+          cache-dependency-glob: crates/geirs-lang-python/**
+      - name: ruff, ty and mypy
+        if: matrix.lang == 'python'
+        run: |
+          uv tool install ruff==0.16.9
+          uv tool install ty==1.2.0
+          uv tool install mypy==2.4.1
+          echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.lang == 'go'
+        with:
+          go-version: "1.27.4"
+          cache: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.lang == 'go'
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: go-${{ hashFiles('crates/geirs-lang-go/**') }}
+          restore-keys: go-
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: matrix.lang == 'typescript'
+        with:
+          node-version: "22"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.lang == 'typescript'
+        with:
+          path: ${{ runner.temp }}/geirs/geirs-testkit/ts-npm-cache
+          key: npm-${{ hashFiles('crates/geirs-lang-typescript/tests/node/package-lock.json') }}
+
+      # Kotlin: a JDK and Gradle; the checks download the Kotlin plugin,
+      # kotlinx.serialization, OkHttp (and MockWebServer) and
+      # kotlinx.coroutines from Maven Central (cached by setup-gradle).
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.lang == 'kotlin'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        if: matrix.lang == 'kotlin'
+        with:
+          gradle-version: "8.14.3"
+
+      # Java: a JDK (javac --release 17) and Maven, which fetches Jackson and
+      # the compiler plugin from Maven Central (cached).
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.lang == 'java'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.lang == 'java'
+        with:
+          path: ~/.m2/repository
+          key: m2-${{ hashFiles('crates/geirs-lang-java/**') }}
+          restore-keys: m2-
+
+      - name: Toolchain versions
+        run: |
+          cargo --version
+          case "${{ matrix.lang }}" in
+            python) uv --version; ruff --version; ty --version; mypy --version ;;
+            go) go version ;;
+            swift) swift --version ;;
+            typescript) node --version; npm --version ;;
+            kotlin) java -version; gradle --version ;;
+            java) java -version; javac -version; mvn -v ;;
+          esac
+      - name: cargo test -p geirs-lang-${{ matrix.lang }}
+        run: cargo test -p geirs-lang-${{ matrix.lang }}
+      # Scratch virtualenvs and the generated crates' builds live in
+      # target/geirs-check; rust-cache would save them half-pruned (a
+      # restored venv then fails `uv pip install`). Runs before its post step.
+      - name: Keep test scratch out of the cargo cache
+        if: always()
+        run: rm -rf target/geirs-check

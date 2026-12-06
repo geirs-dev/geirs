@@ -1,0 +1,25 @@
+openapi: 3.1.0
+info: {title: error fixture, version: "1.0.0"}
+paths: {}
+components:
+  schemas:
+    A:
+      type: object
+      properties:
+        id: {type: string}
+    B:
+      allOf:
+        - $ref: "#/components/schemas/A"
+        - type: object
+          properties:
+            id: {type: integer}
+    PatternA:
+      type: object
+      patternProperties:
+        "^a-": {type: string}
+    PatternB:
+      allOf:
+        - $ref: "#/components/schemas/PatternA"
+        - type: object
+          patternProperties:
+            "^b-": {type: integer}

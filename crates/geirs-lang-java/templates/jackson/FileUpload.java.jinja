@@ -1,0 +1,51 @@
+{# geirs:template jackson/FileUpload.java.jinja v1 #}
+{#- View: package. -#}
+package {{ package }};
+
+/**
+ * A file sent in a multipart or form body.
+ *
+ * @param data the content
+ * @param fileName the file name sent with it, or {@code null}
+ * @param contentType the content type sent with it, or {@code null} for the default
+ */
+public record FileUpload(byte[] data, String fileName, String contentType) {
+    /**
+     * Checks the content.
+     *
+     * @param data the content
+     * @param fileName the file name sent with it, or {@code null}
+     * @param contentType the content type sent with it, or {@code null} for the default
+     */
+    public FileUpload {
+        java.util.Objects.requireNonNull(data, "data");
+    }
+
+    /**
+     * A file without a name or content type.
+     *
+     * @param data the content
+     * @return the file
+     */
+    public static FileUpload of(byte[] data) {
+        return new FileUpload(data, null, null);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof FileUpload f
+                && java.util.Arrays.equals(f.data, this.data)
+                && java.util.Objects.equals(f.fileName, this.fileName)
+                && java.util.Objects.equals(f.contentType, this.contentType);
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * java.util.Arrays.hashCode(this.data) + java.util.Objects.hash(this.fileName, this.contentType);
+    }
+
+    @Override
+    public String toString() {
+        return "FileUpload[" + this.data.length + " bytes, fileName=" + this.fileName + ", contentType=" + this.contentType + "]";
+    }
+}

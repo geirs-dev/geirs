@@ -1,0 +1,475 @@
+{# geirs:template python/stream.py.jinja v3 min v3 #}
+{#- View: pep695 (bool: Python >= 3.12 type parameter syntax), sse (bool: some operation streams
+    Server-Sent Events), lines (bool: some operation streams JSON lines), sync, asynchronous
+    (bool: the blocking / async client is generated), text_event, json_event, union_event (bool:
+    the converter of text / JSON / named events is used), short_generators (bool: Python >= 3.13,
+    `Generator[T]` without the default arguments). Rendered into the
+    transport's `_transport_runtime.py`. -#}
+
+
+class StreamDecodeError(ClientError):
+    """An item or event of a stream that does not decode as documented (the cause is chained).
+
+    Items before it were delivered; `text` is the raw text of the failing one.
+    """
+
+    def __init__(self, text: str) -> None:
+        super().__init__("an item of the stream does not decode")
+        self.text = text
+{% if sse %}
+
+
+@dataclasses.dataclass(frozen=True)
+{% if pep695 %}
+class SseEvent[T]:
+{% else %}
+class SseEvent(typing.Generic[T]):
+{% endif %}
+    """One Server-Sent Event of a `text/event-stream` response."""
+
+    event: str
+    """The event name (`message` when the block had no `event:` line)."""
+
+    data: T
+    """The decoded `data` (several `data:` lines are joined with a line feed)."""
+
+    id: str | None = None
+    """The last event ID in effect when the event was dispatched."""
+
+    retry: int | None = None
+    """The reconnection time in milliseconds, when this event's block set one."""
+
+
+@dataclasses.dataclass(frozen=True)
+class _RawEvent:
+    event: str
+    data: str
+    id: str | None
+    retry: int | None
+{% endif %}
+
+
+_LINE_BREAK = re.compile(r"\r\n|\r|\n")
+_LF = re.compile(r"\n")
+
+
+class _Lines:
+    """Splits the chunks of a UTF-8 body into lines."""
+
+    def __init__(self, *, any_break: bool) -> None:
+        self._decoder = codecs.getincrementaldecoder("utf-8-sig")(errors="replace")
+        self._breaks = _LINE_BREAK if any_break else _LF
+        self._buffer = ""
+
+    def feed(self, chunk: bytes) -> list[str]:
+        self._buffer += self._decoder.decode(chunk)
+        return self._split(final=False)
+
+    def finish(self) -> list[str]:
+        """The lines left at the end of the body (the last one may lack its break)."""
+        self._buffer += self._decoder.decode(b"", final=True)
+        lines = self._split(final=True)
+        if self._buffer:
+            lines.append(self._buffer)
+            self._buffer = ""
+        return lines
+
+    def _split(self, *, final: bool) -> list[str]:
+        lines: list[str] = []
+        start = 0
+        while (found := self._breaks.search(self._buffer, start)) is not None:
+            # A CR at the end of the buffer may be the first half of a CRLF.
+            if found.end() == len(self._buffer) and found.group() == "\r" and not final:
+                break
+            lines.append(self._buffer[start : found.start()])
+            start = found.end()
+        self._buffer = self._buffer[start:]
+        return lines
+
+
+{% if pep695 %}
+class _Decoder[T](abc.ABC):
+{% else %}
+class _Decoder(abc.ABC, typing.Generic[T]):
+{% endif %}
+    """Turns the chunks of a response body into items."""
+
+    @abc.abstractmethod
+    def feed(self, chunk: bytes) -> list[T]: ...
+
+    @abc.abstractmethod
+    def finish(self) -> list[T]: ...
+{% if sse %}
+
+
+{% if pep695 %}
+class SseDecoder[T](_Decoder[SseEvent[T]]):
+{% else %}
+class SseDecoder(_Decoder[SseEvent[T]]):
+{% endif %}
+    """The `text/event-stream` parsing of the WHATWG HTML standard."""
+
+    def __init__(self, convert: Callable[[_RawEvent], SseEvent[T]]) -> None:
+        self._convert = convert
+        self._lines = _Lines(any_break=True)
+        self._event = ""
+        self._data: list[str] = []
+        self._retry: int | None = None
+        self._last_id: str | None = None
+        self.last_event_id: str | None = None
+        """The last event ID after the last blank line (also one that dispatched nothing)."""
+        self.retry: int | None = None
+        """The latest valid `retry:` value in milliseconds."""
+
+    def feed(self, chunk: bytes) -> list[SseEvent[T]]:
+        return self._handle(self._lines.feed(chunk))
+
+    def finish(self) -> list[SseEvent[T]]:
+        # An event not ended by a blank line is dropped.
+        return self._handle(self._lines.finish())
+
+    def _handle(self, lines: list[str]) -> list[SseEvent[T]]:
+        events: list[SseEvent[T]] = []
+        for line in lines:
+            if line:
+                self._field(line)
+                continue
+            self.last_event_id = self._last_id
+            if self._data:
+                raw = _RawEvent(
+                    self._event or "message", "\n".join(self._data), self._last_id, self._retry
+                )
+                try:
+                    events.append(self._convert(raw))
+                except Exception as e:
+                    raise StreamDecodeError(raw.data) from e
+            self._event = ""
+            self._data = []
+            self._retry = None
+        return events
+
+    def _field(self, line: str) -> None:
+        if line.startswith(":"):
+            return
+        name, colon, value = line.partition(":")
+        if colon and value.startswith(" "):
+            value = value[1:]
+        if name == "event":
+            self._event = value
+        elif name == "data":
+            self._data.append(value)
+        elif name == "id":
+            if "\0" not in value:
+                self._last_id = value
+        elif name == "retry" and value.isascii() and value.isdigit():
+            self._retry = int(value)
+            self.retry = self._retry
+{% endif %}
+{% if lines %}
+
+
+{% if pep695 %}
+class LinesDecoder[T](_Decoder[T]):
+{% else %}
+class LinesDecoder(_Decoder[T]):
+{% endif %}
+    """Newline-delimited JSON: one item per line; blank lines and record separators are skipped."""
+
+    def __init__(self, decode: Callable[[bytes], T]) -> None:
+        self._decode = decode
+        self._lines = _Lines(any_break=False)
+
+    def feed(self, chunk: bytes) -> list[T]:
+        return self._items(self._lines.feed(chunk))
+
+    def finish(self) -> list[T]:
+        return self._items(self._lines.finish())
+
+    def _items(self, lines: list[str]) -> list[T]:
+        items: list[T] = []
+        for line in lines:
+            text = line.removesuffix("\r").removeprefix("\x1e")
+            if not text.strip():
+                continue
+            try:
+                items.append(self._decode(text.encode()))
+            except Exception as e:
+                raise StreamDecodeError(text) from e
+        return items
+{% endif %}
+{% if text_event %}
+
+
+def text_event(raw: _RawEvent) -> SseEvent[str]:
+    return SseEvent(raw.event, raw.data, raw.id, raw.retry)
+{% endif %}
+{% if json_event %}
+
+
+{% if pep695 %}
+def json_event[T](decode: Callable[[bytes], T]) -> Callable[[_RawEvent], SseEvent[T]]:
+{% else %}
+def json_event(decode: Callable[[bytes], T]) -> Callable[[_RawEvent], SseEvent[T]]:
+{% endif %}
+    def convert(raw: _RawEvent) -> SseEvent[T]:
+        return SseEvent(raw.event, decode(raw.data.encode()), raw.id, raw.retry)
+
+    return convert
+{% endif %}
+{% if union_event %}
+
+
+{% if pep695 %}
+def union_event[T](
+{% else %}
+def union_event(
+{% endif %}
+    kinds: Mapping[str, str], decode: Callable[[bytes], T]
+) -> Callable[[_RawEvent], SseEvent[T]]:
+    """Builds `{"event": name, "data": ...}` as the event's declaration says, and decodes it."""
+
+    def convert(raw: _RawEvent) -> SseEvent[T]:
+        kind = kinds.get(raw.event)
+        value: dict[str, object] = {"event": raw.event}
+        if kind == "json":
+            value["data"] = json.loads(raw.data)
+        elif kind != "none":
+            value["data"] = raw.data
+        return SseEvent(raw.event, decode(json.dumps(value).encode()), raw.id, raw.retry)
+
+    return convert
+{% endif %}
+{% if sync %}
+
+
+{% if pep695 %}
+def _pump[T](
+{% else %}
+def _pump(
+{% endif %}
+    chunks: Iterator[bytes], decoder: _Decoder[T], close: Callable[[], None]
+) -> Generator[T{% if short_generators %}]{% else %}, None, None]{% endif %}:
+    try:
+        for chunk in chunks:
+            yield from decoder.feed(chunk)
+        yield from decoder.finish()
+    finally:
+        close()
+
+
+{% if pep695 %}
+class _Stream[T]:
+{% else %}
+class _Stream(typing.Generic[T]):
+{% endif %}
+    """A response body decoded as it arrives; close it (or use `with`) to release the connection.
+
+    `status_code` and `headers` (a case-insensitive mapping) are those of the response.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str],
+        chunks: Iterator[bytes],
+        decoder: _Decoder[T],
+        close: Callable[[], None],
+    ) -> None:
+        self.status_code = status_code
+        self.headers = headers
+        self._release = close
+        self._items = _pump(chunks, decoder, close)
+
+    def __iter__(self) -> typing.Self:
+        return self
+
+    def __next__(self) -> T:
+        return next(self._items)
+
+    def __enter__(self) -> typing.Self:
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Stops reading and closes the connection (done at the end of the stream too)."""
+        self._items.close()
+        self._release()
+{% if sse %}
+
+
+{% if pep695 %}
+class EventStream[T](_Stream[SseEvent[T]]):
+{% else %}
+class EventStream(_Stream[SseEvent[T]]):
+{% endif %}
+    """The events of a `text/event-stream` response, as `SseEvent`s, read as they arrive.
+
+    Iterate over it; use it as a context manager (or call `close`) to stop early. A body that
+    does not decode raises `StreamDecodeError` from the iteration.
+
+    `last_event_id` is the last event ID the server sent, as of the last complete block (`None`
+    before any), and `retry` the latest reconnection time in milliseconds. To resume after a
+    failure, call the operation again with `request_options={"headers": {"Last-Event-ID": ...}}`.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str],
+        chunks: Iterator[bytes],
+        decoder: SseDecoder[T],
+        close: Callable[[], None],
+    ) -> None:
+        super().__init__(status_code, headers, chunks, decoder, close)
+        self._sse = decoder
+
+    @property
+    def last_event_id(self) -> str | None:
+        """The last event ID after the last blank line read so far."""
+        return self._sse.last_event_id
+
+    @property
+    def retry(self) -> int | None:
+        """The latest valid `retry:` value read so far, in milliseconds."""
+        return self._sse.retry
+{% endif %}
+{% if lines %}
+
+
+{% if pep695 %}
+class JsonLines[T](_Stream[T]):
+{% else %}
+class JsonLines(_Stream[T]):
+{% endif %}
+    """The items of a newline-delimited JSON response, read as they arrive.
+
+    Iterate over it; use it as a context manager (or call `close`) to stop early. A line that
+    does not decode raises `StreamDecodeError` from the iteration.
+    """
+{% endif %}
+{% endif %}
+{% if asynchronous %}
+
+
+{% if pep695 %}
+async def _apump[T](
+{% else %}
+async def _apump(
+{% endif %}
+    chunks: AsyncIterator[bytes], decoder: _Decoder[T], close: Callable[[], Awaitable[None]]
+) -> AsyncGenerator[T{% if short_generators %}]{% else %}, None]{% endif %}:
+    try:
+        async for chunk in chunks:
+            for item in decoder.feed(chunk):
+                yield item
+        for item in decoder.finish():
+            yield item
+    finally:
+        await close()
+
+
+{% if pep695 %}
+class _AsyncStream[T]:
+{% else %}
+class _AsyncStream(typing.Generic[T]):
+{% endif %}
+    """A response body decoded as it arrives; close it (or use `async with`) to release the connection.
+
+    `status_code` and `headers` (a case-insensitive mapping) are those of the response.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str],
+        chunks: AsyncIterator[bytes],
+        decoder: _Decoder[T],
+        close: Callable[[], Awaitable[None]],
+    ) -> None:
+        self.status_code = status_code
+        self.headers = headers
+        self._release = close
+        self._items = _apump(chunks, decoder, close)
+
+    def __aiter__(self) -> typing.Self:
+        return self
+
+    async def __anext__(self) -> T:
+        return await anext(self._items)
+
+    async def __aenter__(self) -> typing.Self:
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        await self.aclose()
+
+    async def aclose(self) -> None:
+        """Stops reading and closes the connection (done at the end of the stream too)."""
+        await self._items.aclose()
+        await self._release()
+{% if sse %}
+
+
+{% if pep695 %}
+class AsyncEventStream[T](_AsyncStream[SseEvent[T]]):
+{% else %}
+class AsyncEventStream(_AsyncStream[SseEvent[T]]):
+{% endif %}
+    """The events of a `text/event-stream` response, as `SseEvent`s, read as they arrive.
+
+    Iterate over it with `async for`; use it as an async context manager (or call `aclose`) to
+    stop early. A body that does not decode raises `StreamDecodeError` from the iteration.
+
+    `last_event_id` is the last event ID the server sent, as of the last complete block (`None`
+    before any), and `retry` the latest reconnection time in milliseconds. To resume after a
+    failure, call the operation again with `request_options={"headers": {"Last-Event-ID": ...}}`.
+    """
+
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str],
+        chunks: AsyncIterator[bytes],
+        decoder: SseDecoder[T],
+        close: Callable[[], Awaitable[None]],
+    ) -> None:
+        super().__init__(status_code, headers, chunks, decoder, close)
+        self._sse = decoder
+
+    @property
+    def last_event_id(self) -> str | None:
+        """The last event ID after the last blank line read so far."""
+        return self._sse.last_event_id
+
+    @property
+    def retry(self) -> int | None:
+        """The latest valid `retry:` value read so far, in milliseconds."""
+        return self._sse.retry
+{% endif %}
+{% if lines %}
+
+
+{% if pep695 %}
+class AsyncJsonLines[T](_AsyncStream[T]):
+{% else %}
+class AsyncJsonLines(_AsyncStream[T]):
+{% endif %}
+    """The items of a newline-delimited JSON response, read as they arrive.
+
+    Iterate over it with `async for`; use it as an async context manager (or call `aclose`) to
+    stop early. A line that does not decode raises `StreamDecodeError` from the iteration.
+    """
+{% endif %}
+{% endif %}

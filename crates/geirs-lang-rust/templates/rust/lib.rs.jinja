@@ -1,0 +1,12 @@
+{# geirs:template rust/lib.rs.jinja v1 #}
+{#- View: doc (lines), modules: [{name}] (each `src/<name>.rs`, sorted). -#}
+{% for line in doc %}
+//!{% if line %} {{ line }}{% endif %}
+
+{% endfor %}
+
+#![forbid(unsafe_code)]
+
+{% for m in modules %}
+pub mod {{ m.name }};
+{% endfor %}

@@ -1,0 +1,19 @@
+{# geirs:template serde/_macros.rs.jinja v1 #}
+{#- Macros of the struct template. `field(f)` writes one field (doc comment, attributes and
+    declaration), unindented, without the trailing newline: the caller indents. View of `f`:
+    name, ty, doc (finished `///` lines), rename (the finished string literal or ""), flatten,
+    default, skip_none, skip_serializing, with (a module path or ""), with_decode_only
+    (`deserialize_with` instead of `with`), deprecated. -#}
+{% macro field(f) %}
+{% if f.doc %}
+{{ f.doc | join("\n") }}
+{% endif %}
+{% if f.rename or f.flatten or f.default or f.skip_none or f.skip_serializing or f.with %}
+{% set ns = namespace(sep="") %}
+#[serde({% if f.rename %}{{ ns.sep }}rename = {{ f.rename }}{% set ns.sep = ", " %}{% endif %}{% if f.flatten %}{{ ns.sep }}flatten{% set ns.sep = ", " %}{% endif %}{% if f.default %}{{ ns.sep }}default{% set ns.sep = ", " %}{% endif %}{% if f.skip_none %}{{ ns.sep }}skip_serializing_if = "Option::is_none"{% set ns.sep = ", " %}{% endif %}{% if f.skip_serializing %}{{ ns.sep }}skip_serializing{% set ns.sep = ", " %}{% endif %}{% if f.with %}{{ ns.sep }}{% if f.with_decode_only %}deserialize_with = "{{ f.with }}::deserialize"{% else %}with = "{{ f.with }}"{% endif %}{% endif %})]
+{% endif %}
+{% if f.deprecated %}
+#[deprecated]
+{% endif %}
+pub {{ f.name }}: {{ f.ty }},
+{%- endmacro %}

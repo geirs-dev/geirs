@@ -1,0 +1,798 @@
+{# geirs:template urlsession/transport_runtime.swift.jinja v1 #}
+{#- View: n (client names), multipart and form (body helpers),
+    sse, lines and event_union (stream helpers). -#}
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+
+/// The helpers below build the requests of the operations. They are not part
+/// of the module's API.
+enum {{ n.GeirsWire }} {
+    enum Style {
+        case simple, label, matrix, form, spaceDelimited, pipeDelimited, deepObject
+    }
+
+    enum Place {
+        case header, query, cookie
+    }
+
+    struct Pair {
+        var key: String
+        var value: String
+    }
+
+    struct Builder {
+        var method: String
+        var path = ""
+        var query: [String] = []
+        var headers = {{ n.HTTPHeaders }}()
+        var cookies: [String] = []
+        var body: Data?
+        var contentType: String?
+
+        init(method: String) {
+            self.method = method
+        }
+
+        mutating func addPath(_ literal: String) {
+            path += literal
+        }
+
+        mutating func setBody(_ data: Data, contentType: String) {
+            body = data
+            self.contentType = contentType
+        }
+
+        mutating func addQuery(_ name: String, _ value: String, allowReserved: Bool) {
+            query.append({{ n.GeirsWire }}.escapeQuery(name, allowReserved: false) + "=" + {{ n.GeirsWire }}.escapeQuery(value, allowReserved: allowReserved))
+        }
+
+        mutating func queryArray(_ name: String, _ items: [String], style: Style, explode: Bool, allowReserved: Bool) {
+            if items.isEmpty {
+                return
+            }
+            if explode {
+                for item in items {
+                    addQuery(name, item, allowReserved: allowReserved)
+                }
+                return
+            }
+            query.append(
+                {{ n.GeirsWire }}.escapeQuery(name, allowReserved: false) + "="
+                    + {{ n.GeirsWire }}.joinQuery(items, {{ n.GeirsWire }}.queryDelimiter(style), allowReserved: allowReserved))
+        }
+
+        mutating func queryObject(_ name: String, _ pairs: [Pair], style: Style, explode: Bool, allowReserved: Bool) {
+            if pairs.isEmpty {
+                return
+            }
+            if style == .deepObject {
+                for pair in pairs {
+                    addQuery(name + "[" + pair.key + "]", pair.value, allowReserved: allowReserved)
+                }
+            } else if explode {
+                for pair in pairs {
+                    addQuery(pair.key, pair.value, allowReserved: allowReserved)
+                }
+            } else {
+                query.append(
+                    {{ n.GeirsWire }}.escapeQuery(name, allowReserved: false) + "="
+                        + {{ n.GeirsWire }}.joinQuery({{ n.GeirsWire }}.flatten(pairs), {{ n.GeirsWire }}.queryDelimiter(style), allowReserved: allowReserved))
+            }
+        }
+
+        mutating func pathScalar(_ style: Style, _ name: String, _ text: String) {
+            switch style {
+            case .label:
+                path += "." + {{ n.GeirsWire }}.escapePath(text)
+            case .matrix:
+                path += ";" + {{ n.GeirsWire }}.escapePath(name)
+                if !text.isEmpty {
+                    path += "=" + {{ n.GeirsWire }}.escapePath(text)
+                }
+            default:
+                path += {{ n.GeirsWire }}.escapePath(text)
+            }
+        }
+
+        mutating func pathArray(_ style: Style, _ name: String, _ items: [String], explode: Bool) {
+            switch style {
+            case .label:
+                path += "." + {{ n.GeirsWire }}.joinPath(items, explode ? "." : ",")
+            case .matrix where explode:
+                for item in items {
+                    path += ";" + {{ n.GeirsWire }}.escapePath(name) + "=" + {{ n.GeirsWire }}.escapePath(item)
+                }
+            case .matrix:
+                path += ";" + {{ n.GeirsWire }}.escapePath(name) + "=" + {{ n.GeirsWire }}.joinPath(items, ",")
+            default:
+                path += {{ n.GeirsWire }}.joinPath(items, ",")
+            }
+        }
+
+        mutating func pathObject(_ style: Style, _ name: String, _ pairs: [Pair], explode: Bool) {
+            func assigned(_ separator: String) -> String {
+                pairs.map { {{ n.GeirsWire }}.escapePath($0.key) + "=" + {{ n.GeirsWire }}.escapePath($0.value) }.joined(separator: separator)
+            }
+            switch style {
+            case .label where explode:
+                path += "." + assigned(".")
+            case .label:
+                path += "." + {{ n.GeirsWire }}.joinPath({{ n.GeirsWire }}.flatten(pairs), ",")
+            case .matrix where explode:
+                path += ";" + assigned(";")
+            case .matrix:
+                path += ";" + {{ n.GeirsWire }}.escapePath(name) + "=" + {{ n.GeirsWire }}.joinPath({{ n.GeirsWire }}.flatten(pairs), ",")
+            default:
+                if explode {
+                    path += assigned(",")
+                } else {
+                    path += {{ n.GeirsWire }}.joinPath({{ n.GeirsWire }}.flatten(pairs), ",")
+                }
+            }
+        }
+
+        mutating func addCookie(_ name: String, _ value: String) {
+            cookies.append(name + "=" + value)
+        }
+
+        mutating func cookieArray(_ name: String, _ items: [String], explode: Bool) {
+            if explode {
+                for item in items {
+                    addCookie(name, item)
+                }
+            } else if !items.isEmpty {
+                addCookie(name, items.joined(separator: ","))
+            }
+        }
+
+        mutating func cookieObject(_ name: String, _ pairs: [Pair], explode: Bool) {
+            if explode {
+                for pair in pairs {
+                    addCookie(pair.key, pair.value)
+                }
+            } else if !pairs.isEmpty {
+                addCookie(name, {{ n.GeirsWire }}.flatten(pairs).joined(separator: ","))
+            }
+        }
+    }
+
+    static func flatten(_ pairs: [Pair]) -> [String] {
+        pairs.flatMap { [$0.key, $0.value] }
+    }
+
+    static func headerArray(_ items: [String]) -> String {
+        items.joined(separator: ",")
+    }
+
+    static func headerObject(_ pairs: [Pair], explode: Bool) -> String {
+        if !explode {
+            return flatten(pairs).joined(separator: ",")
+        }
+        return pairs.map { $0.key + "=" + $0.value }.joined(separator: ",")
+    }
+
+    static func queryDelimiter(_ style: Style) -> String {
+        switch style {
+        case .spaceDelimited:
+            return "%20"
+        case .pipeDelimited:
+            return "%7C"
+        default:
+            return ","
+        }
+    }
+
+    private static let hexDigits = Array("0123456789ABCDEF".utf8)
+
+    private static func isHex(_ byte: UInt8) -> Bool {
+        (byte >= 0x30 && byte <= 0x39) || (byte >= 0x41 && byte <= 0x46) || (byte >= 0x61 && byte <= 0x66)
+    }
+
+    private static func isUnreserved(_ byte: UInt8) -> Bool {
+        (byte >= 0x41 && byte <= 0x5A) || (byte >= 0x61 && byte <= 0x7A) || (byte >= 0x30 && byte <= 0x39)
+            || byte == 0x2D || byte == 0x2E || byte == 0x5F || byte == 0x7E
+    }
+
+    /// Percent-encodes the UTF-8 bytes of `text` except those `keep` accepts.
+    private static func encode(_ text: String, keep: (_ bytes: [UInt8], _ index: Int) -> Bool) -> String {
+        let bytes = Array(text.utf8)
+        var out: [UInt8] = []
+        out.reserveCapacity(bytes.count)
+        for index in bytes.indices {
+            let byte = bytes[index]
+            if keep(bytes, index) {
+                out.append(byte)
+            } else {
+                out.append(0x25)
+                out.append(hexDigits[Int(byte >> 4)])
+                out.append(hexDigits[Int(byte & 0x0F)])
+            }
+        }
+        return String(decoding: out, as: UTF8.self)
+    }
+
+    /// Percent-encodes `text` for a query string. With `allowReserved`, the
+    /// reserved characters of RFC 3986 and existing `%XX` escapes are kept.
+    static func escapeQuery(_ text: String, allowReserved: Bool) -> String {
+        encode(text) { bytes, index in
+            let byte = bytes[index]
+            if isUnreserved(byte) {
+                return true
+            }
+            guard allowReserved else {
+                return false
+            }
+            if "-._~:/?[]@!$&'()*+,;=".utf8.contains(byte) {
+                return true
+            }
+            return byte == 0x25 && index + 2 < bytes.count && isHex(bytes[index + 1]) && isHex(bytes[index + 2])
+        }
+    }
+
+    /// Percent-encodes `text` for one path segment.
+    static func escapePath(_ text: String) -> String {
+        encode(text) { bytes, index in
+            let byte = bytes[index]
+            return isUnreserved(byte) || "$&+=:@".utf8.contains(byte)
+        }
+    }
+
+    static func joinQuery(_ items: [String], _ separator: String, allowReserved: Bool) -> String {
+        items.map { escapeQuery($0, allowReserved: allowReserved) }.joined(separator: separator)
+    }
+
+    static func joinPath(_ items: [String], _ separator: String) -> String {
+        items.map { escapePath($0) }.joined(separator: separator)
+    }
+
+    static func headers(_ response: HTTPURLResponse) -> {{ n.HTTPHeaders }} {
+        var out = {{ n.HTTPHeaders }}()
+        let fields = response.allHeaderFields.compactMap { key, value -> (String, String)? in
+            guard let key = key as? String, let value = value as? String else {
+                return nil
+            }
+            return (key, value)
+        }
+        for (name, value) in fields.sorted(by: { $0.0 < $1.0 }) {
+            out.append(name, value)
+        }
+        return out
+    }
+
+    /// The string a JSON string literal holds, or `nil` for another value.
+    static func jsonString(_ literal: Data) throws -> String? {
+        try JSONSerialization.jsonObject(with: literal, options: [.fragmentsAllowed]) as? String
+    }
+
+    /// The members of a JSON object as text, sorted by name: strings as they
+    /// are, other values as JSON. `null` members are left out.
+    static func objectPairs(_ data: Data) throws -> [Pair] {
+        var scanner = ObjectScanner(bytes: [UInt8](data))
+        scanner.skipSpace()
+        try scanner.expect(0x7B)
+        var pairs: [Pair] = []
+        scanner.skipSpace()
+        if scanner.peek == 0x7D {
+            return pairs
+        }
+        while true {
+            scanner.skipSpace()
+            let keyRange = try scanner.scanValue()
+            guard let key = try jsonString(Data(scanner.bytes[keyRange])) else {
+                throw scanner.malformed("expected a string key")
+            }
+            scanner.skipSpace()
+            try scanner.expect(0x3A)
+            let valueRange = try scanner.scanValue()
+            let raw = Data(scanner.bytes[valueRange])
+            if let text = try? jsonString(raw) {
+                pairs.append(Pair(key: key, value: text))
+            } else if raw != Data("null".utf8) {
+                pairs.append(Pair(key: key, value: String(decoding: raw, as: UTF8.self)))
+            }
+            scanner.skipSpace()
+            if scanner.peek == 0x2C {
+                scanner.index += 1
+            } else {
+                try scanner.expect(0x7D)
+                break
+            }
+        }
+        return pairs.sorted { $0.key < $1.key }
+    }
+
+    struct ObjectScanner {
+        let bytes: [UInt8]
+        var index = 0
+
+        func malformed(_ message: String) -> any Error {
+            EncodingError.invalidValue(bytes, .init(codingPath: [], debugDescription: message))
+        }
+
+        var peek: UInt8? {
+            index < bytes.count ? bytes[index] : nil
+        }
+
+        mutating func skipSpace() {
+            while let byte = peek, byte == 0x20 || byte == 0x09 || byte == 0x0A || byte == 0x0D {
+                index += 1
+            }
+        }
+
+        mutating func expect(_ byte: UInt8) throws {
+            guard peek == byte else {
+                throw malformed("expected a JSON object at byte \(index)")
+            }
+            index += 1
+        }
+
+        /// Skips one JSON value and returns its bytes.
+        mutating func scanValue() throws -> Range<Int> {
+            skipSpace()
+            let start = index
+            var depth = 0
+            var inString = false
+            while let byte = peek {
+                if inString {
+                    if byte == 0x5C {
+                        index += 1
+                    } else if byte == 0x22 {
+                        inString = false
+                        if depth == 0 {
+                            index += 1
+                            return start..<index
+                        }
+                    }
+                } else {
+                    switch byte {
+                    case 0x22:
+                        inString = true
+                    case 0x7B, 0x5B:
+                        depth += 1
+                    case 0x7D, 0x5D:
+                        if depth == 0 {
+                            return start..<index
+                        }
+                        depth -= 1
+                        if depth == 0 {
+                            index += 1
+                            return start..<index
+                        }
+                    case 0x2C, 0x3A, 0x20, 0x09, 0x0A, 0x0D:
+                        if depth == 0 {
+                            return start..<index
+                        }
+                    default:
+                        break
+                    }
+                }
+                index += 1
+            }
+            if depth == 0 && !inString && index > start {
+                return start..<index
+            }
+            throw malformed("unterminated JSON value at byte \(start)")
+        }
+    }
+{% if multipart %}
+
+    /// A multipart/form-data body.
+    struct Multipart {
+        let boundary = "geirs-" + UUID().uuidString
+        private(set) var data = Data()
+
+        private mutating func write(_ text: String) {
+            data.append(Data(text.utf8))
+        }
+
+        private static func quoted(_ text: String) -> String {
+            text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
+        }
+
+        /// Adds one part; `contentType` falls back to none.
+        mutating func part(name: String, fileName: String? = nil, contentType: String? = nil, _ content: Data) {
+            write("--\(boundary)\r\n")
+            var disposition = "form-data; name=\"\(Self.quoted(name))\""
+            if let fileName, !fileName.isEmpty {
+                disposition += "; filename=\"\(Self.quoted(fileName))\""
+            }
+            write("Content-Disposition: \(disposition)\r\n")
+            if let contentType, !contentType.isEmpty {
+                write("Content-Type: \(contentType)\r\n")
+            }
+            write("\r\n")
+            data.append(content)
+            write("\r\n")
+        }
+
+        /// The body and its Content-Type.
+        mutating func finish() -> (body: Data, contentType: String) {
+            write("--\(boundary)--\r\n")
+            return (data, "multipart/form-data; boundary=\(boundary)")
+        }
+    }
+{% endif %}
+{% if form %}
+
+    /// An application/x-www-form-urlencoded body, in order.
+    static func formEncode(_ pairs: [Pair]) -> Data {
+        let text = pairs.map { pair in
+            encode(pair.key) { bytes, index in isUnreserved(bytes[index]) }.replacingOccurrences(of: "%20", with: "+")
+                + "="
+                + encode(pair.value) { bytes, index in isUnreserved(bytes[index]) }.replacingOccurrences(of: "%20", with: "+")
+        }
+        return Data(text.joined(separator: "&").utf8)
+    }
+{% endif %}
+{% if stream %}
+
+    /// The body of a streaming response as it arrives, from the data delegate
+    /// of its task.
+    final class Live: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+        let chunks: AsyncThrowingStream<Data, any Error>
+        private let sink: AsyncThrowingStream<Data, any Error>.Continuation
+        private let lock = NSLock()
+        private var head: CheckedContinuation<HTTPURLResponse, any Error>?
+        private var task: URLSessionTask?
+        private var canceled = false
+
+        override init() {
+            (chunks, sink) = AsyncThrowingStream.makeStream()
+            super.init()
+            sink.onTermination = { [weak self] termination in
+                if case .cancelled = termination {
+                    self?.cancel()
+                }
+            }
+        }
+
+        /// Starts `task` and waits for the response head.
+        func start(_ task: URLSessionTask) async throws -> HTTPURLResponse {
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    let canceled = begin(task, continuation)
+                    task.resume()
+                    if canceled {
+                        task.cancel()
+                    }
+                }
+            } onCancel: {
+                cancel()
+            }
+        }
+
+        /// Records the task and the waiting call; `true` when the call was
+        /// canceled already.
+        private func begin(_ task: URLSessionTask, _ continuation: CheckedContinuation<HTTPURLResponse, any Error>) -> Bool {
+            lock.lock()
+            defer { lock.unlock() }
+            self.task = task
+            head = continuation
+            return canceled
+        }
+
+        private func takeHead() -> CheckedContinuation<HTTPURLResponse, any Error>? {
+            lock.lock()
+            defer { lock.unlock() }
+            let continuation = head
+            head = nil
+            return continuation
+        }
+
+        func cancel() {
+            lock.lock()
+            canceled = true
+            let task = self.task
+            lock.unlock()
+            task?.cancel()
+        }
+
+        func urlSession(
+            _ session: URLSession,
+            dataTask: URLSessionDataTask,
+            didReceive response: URLResponse,
+            completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+        ) {
+            if let head = takeHead() {
+                resume(head, response, nil)
+            }
+            completionHandler(response is HTTPURLResponse ? .allow : .cancel)
+        }
+
+        /// Ends the wait for the head. The data and completion callbacks end
+        /// it too, in case the response callback is not called.
+        private func resume(_ head: CheckedContinuation<HTTPURLResponse, any Error>, _ response: URLResponse?, _ error: (any Error)?) {
+            if let error {
+                head.resume(throwing: error)
+            } else if let http = response as? HTTPURLResponse {
+                head.resume(returning: http)
+            } else {
+                head.resume(throwing: URLError(.badServerResponse))
+            }
+        }
+
+        func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            if let head = takeHead() {
+                resume(head, dataTask.response, nil)
+            }
+            sink.yield(data)
+        }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+            if let head = takeHead() {
+                resume(head, task.response, error)
+            }
+            sink.finish(throwing: error)
+#if canImport(FoundationNetworking)
+            session.finishTasksAndInvalidate()
+#endif
+        }
+    }
+
+    /// The open body of a response: when the last stream or iterator holding
+    /// it goes away, the request is canceled.
+    final class Body: Sendable {
+        let live: Live
+
+        init(_ live: Live) {
+            self.live = live
+        }
+
+        deinit {
+            live.cancel()
+        }
+
+        /// The rest of the body.
+        func collect() async throws -> Data {
+            var data = Data()
+            for try await chunk in live.chunks {
+                data.append(chunk)
+            }
+            try Task.checkCancellation()
+            return data
+        }
+    }
+
+    /// The lines of a body as they arrive, without their line ends.
+    struct LineReader {
+        private var chunks: AsyncThrowingStream<Data, any Error>.AsyncIterator
+        private var buffer: [UInt8] = []
+        private var start = 0
+        private var afterCR = false
+        /// A lone CR ends a line too (event streams).
+        private let crEnds: Bool
+        /// An unterminated last line counts (JSON lines).
+        private let lastLine: Bool
+
+        init(_ body: Body, crEnds: Bool, lastLine: Bool) {
+            chunks = body.live.chunks.makeAsyncIterator()
+            self.crEnds = crEnds
+            self.lastLine = lastLine
+        }
+
+        /// The next line, `nil` at the end of the body.
+        mutating func next() async throws -> [UInt8]? {
+            while true {
+                if afterCR && start < buffer.count {
+                    if buffer[start] == 0x0A {
+                        start += 1
+                    }
+                    afterCR = false
+                }
+                if !afterCR, let end = buffer[start...].firstIndex(where: { $0 == 0x0A || (crEnds && $0 == 0x0D) }) {
+                    let line = Array(buffer[start..<end])
+                    afterCR = buffer[end] == 0x0D
+                    start = end + 1
+                    return line
+                }
+                guard let chunk = try await chunks.next() else {
+                    // A canceled task ends the chunks without an error.
+                    try Task.checkCancellation()
+                    let rest = Array(buffer[start...])
+                    buffer = []
+                    start = 0
+                    return lastLine && !rest.isEmpty ? rest : nil
+                }
+                buffer.removeFirst(start)
+                start = 0
+                buffer.append(contentsOf: chunk)
+            }
+        }
+    }
+{% if lines %}
+
+    /// The next item of a JSON-lines body: blank lines are skipped, a leading
+    /// record separator and a trailing CR trimmed.
+    static func nextLine(_ reader: inout LineReader) async throws -> Data? {
+        while var line = try await reader.next() {
+            if line.last == 0x0D {
+                line.removeLast()
+            }
+            if line.first == 0x1E {
+                line.removeFirst()
+            }
+            if line.contains(where: { $0 != 0x20 && $0 != 0x09 }) {
+                return Data(line)
+            }
+        }
+        return nil
+    }
+
+    static func lines<T: Sendable>(
+        _ body: Body,
+        _ http: HTTPURLResponse,
+        _ decode: @escaping @Sendable (Data) throws -> T
+    ) -> {{ n.JsonLines }}<T> {
+        {{ n.JsonLines }}(statusCode: http.statusCode, headers: headers(http), body: body, decode: decode)
+    }
+{% endif %}
+{% if sse %}
+
+    /// What an event stream has seen so far: written by its iterator, read
+    /// from any task.
+    final class SseState: @unchecked Sendable {
+        private let lock = NSLock()
+        private var id: String?
+        private var delay: Int?
+
+        var lastEventID: String? {
+            get {
+                lock.lock()
+                defer { lock.unlock() }
+                return id
+            }
+            set {
+                lock.lock()
+                defer { lock.unlock() }
+                id = newValue
+            }
+        }
+
+        var retry: Int? {
+            get {
+                lock.lock()
+                defer { lock.unlock() }
+                return delay
+            }
+            set {
+                lock.lock()
+                defer { lock.unlock() }
+                delay = newValue
+            }
+        }
+    }
+
+    /// One dispatched event, before its data is decoded.
+    struct RawEvent {
+        var event: String
+        var data: String
+        var id: String?
+        var retry: Int?
+    }
+
+    /// Parses a `text/event-stream` body as the WHATWG specification says
+    /// (no reconnection).
+    struct SseReader {
+        private var lines: LineReader
+        private let state: SseState
+        private var idBuffer: String?
+        private var first = true
+
+        init(_ body: Body, _ state: SseState) {
+            lines = LineReader(body, crEnds: true, lastLine: false)
+            self.state = state
+        }
+
+        /// The next event, `nil` at the end of the body (an incomplete last
+        /// event is dropped).
+        mutating func next() async throws -> RawEvent? {
+            var data: [String] = []
+            var event = ""
+            var retry: Int?
+            while var bytes = try await lines.next() {
+                if first {
+                    first = false
+                    if bytes.starts(with: [0xEF, 0xBB, 0xBF]) {
+                        bytes.removeFirst(3)
+                    }
+                }
+                if bytes.isEmpty {
+                    // The last event ID is taken from the buffer at every blank line, even when the block has no data.
+                    if let id = idBuffer {
+                        state.lastEventID = id.isEmpty ? nil : id
+                    }
+                    if data.isEmpty {
+                        event = ""
+                        retry = nil
+                        continue
+                    }
+                    return RawEvent(
+                        event: event.isEmpty ? "message" : event,
+                        data: data.joined(separator: "\n"),
+                        id: state.lastEventID,
+                        retry: retry)
+                }
+                if bytes.first == 0x3A {
+                    continue
+                }
+                let line = String(decoding: bytes, as: UTF8.self)
+                var field = line[...]
+                var value: Substring = ""
+                if let colon = line.firstIndex(of: ":") {
+                    field = line[..<colon]
+                    value = line[line.index(after: colon)...]
+                    if value.first == " " {
+                        value = value.dropFirst()
+                    }
+                }
+                switch field {
+                case "event":
+                    event = String(value)
+                case "data":
+                    data.append(String(value))
+                case "id":
+                    if !value.contains("\u{0}") {
+                        idBuffer = String(value)
+                    }
+                case "retry":
+                    if !value.isEmpty, value.allSatisfy({ ("0"..."9").contains($0) }), let delay = Int(value) {
+                        retry = delay
+                        state.retry = delay
+                    }
+                default:
+                    break
+                }
+            }
+            return nil
+        }
+    }
+
+    static func events<T: Sendable>(
+        _ body: Body,
+        _ http: HTTPURLResponse,
+        _ decode: @escaping @Sendable (_ event: String, _ data: String) throws -> T
+    ) -> {{ n.EventStream }}<T> {
+        {{ n.EventStream }}(statusCode: http.statusCode, headers: headers(http), body: body, state: SseState(), decode: decode)
+    }
+{% if event_union %}
+
+    /// The JSON object of a named event, `{"event": name, "data": ...}`, with
+    /// `data` as the event's declaration says (`json`: the data as it is, so
+    /// it must be one JSON value or the decoder fails; `text`: the raw string;
+    /// `none`: absent); an event the API does not name gets the raw string.
+    static func eventObject(_ name: String, _ data: String, _ kinds: [String: String]) -> Data {
+        let text: String
+        switch kinds[name] {
+        case "json":
+            text = "{\"event\":" + quoted(name) + ",\"data\":" + data + "}"
+        case "none":
+            text = "{\"event\":" + quoted(name) + "}"
+        default:
+            text = "{\"event\":" + quoted(name) + ",\"data\":" + quoted(data) + "}"
+        }
+        return Data(text.utf8)
+    }
+
+    private static func quoted(_ text: String) -> String {
+        var out = "\""
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "\"":
+                out += "\\\""
+            case "\\":
+                out += "\\\\"
+            case _ where scalar.value < 0x20:
+                let hex = String(scalar.value, radix: 16)
+                out += "\\u" + String(repeating: "0", count: 4 - hex.count) + hex
+            default:
+                out.unicodeScalars.append(scalar)
+            }
+        }
+        return out + "\""
+    }
+{% endif %}
+{% endif %}
+{% endif %}
+}

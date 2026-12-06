@@ -1,0 +1,374 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SCHEMA-PROPERTY-NAMES-IGNORED",
+      "severity": "warning",
+      "message": "`propertyNames` constraints are ignored; map keys are plain strings",
+      "location": "#/components/schemas/Nested/properties/constrained_keys/propertyNames"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "additional-properties",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Labels": {
+        "name": {
+          "original": "Labels",
+          "words": [
+            "labels"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Labels",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "string"
+          }
+        }
+      },
+      "Counts": {
+        "name": {
+          "original": "Counts",
+          "words": [
+            "counts"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Counts",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "integer",
+            "bits": 64,
+            "signed": true
+          }
+        }
+      },
+      "Opaque": {
+        "name": {
+          "original": "Opaque",
+          "words": [
+            "opaque"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Opaque",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "map",
+          "values": {
+            "kind": "primitive",
+            "type": "json_value"
+          }
+        }
+      },
+      "AnyValue": {
+        "name": {
+          "original": "AnyValue",
+          "words": [
+            "any",
+            "value"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/AnyValue",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "alias",
+        "target": {
+          "kind": "primitive",
+          "type": "json_value"
+        }
+      },
+      "Closed": {
+        "name": {
+          "original": "Closed",
+          "words": [
+            "closed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Closed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": []
+      },
+      "Extensible": {
+        "name": {
+          "original": "Extensible",
+          "words": [
+            "extensible"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Extensible",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/Extensible/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "primitive",
+          "type": "json_value"
+        }
+      },
+      "Typed": {
+        "name": {
+          "original": "Typed",
+          "words": [
+            "typed"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Typed",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Typed/properties/id"
+          }
+        ],
+        "additional": {
+          "kind": "named",
+          "id": "Labels"
+        }
+      },
+      "Nested": {
+        "name": {
+          "original": "Nested",
+          "words": [
+            "nested"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Nested",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "by_day",
+            "name": {
+              "original": "by_day",
+              "words": [
+                "by",
+                "day"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "named",
+                "id": "NestedByDayValue"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Nested/properties/by_day"
+          },
+          {
+            "wire_name": "constrained_keys",
+            "name": {
+              "original": "constrained_keys",
+              "words": [
+                "constrained",
+                "keys"
+              ]
+            },
+            "ty": {
+              "kind": "map",
+              "values": {
+                "kind": "primitive",
+                "type": "bool"
+              }
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Nested/properties/constrained_keys"
+          }
+        ]
+      },
+      "NestedByDayValue": {
+        "name": {
+          "original": "NestedByDayValue",
+          "words": [
+            "nested",
+            "by",
+            "day",
+            "value"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/components/schemas/Nested/properties/by_day/additionalProperties",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "total",
+            "name": {
+              "original": "total",
+              "words": [
+                "total"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "integer",
+              "bits": 64,
+              "signed": true
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Nested/properties/by_day/additionalProperties/properties/total"
+          }
+        ]
+      }
+    },
+    "operations": [],
+    "unreached_components": [
+      "Labels",
+      "Counts",
+      "Opaque",
+      "AnyValue",
+      "Closed",
+      "Extensible",
+      "Typed",
+      "Nested"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "maps",
+      "count": 5,
+      "sources": [
+        "#/components/schemas/Counts",
+        "#/components/schemas/Labels",
+        "#/components/schemas/Nested/properties/by_day",
+        "#/components/schemas/Nested/properties/constrained_keys",
+        "#/components/schemas/Opaque"
+      ]
+    },
+    {
+      "feature": "additional_properties",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Extensible",
+        "#/components/schemas/Typed"
+      ]
+    },
+    {
+      "feature": "int64",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Counts",
+        "#/components/schemas/Nested/properties/by_day/additionalProperties/properties/total"
+      ]
+    },
+    {
+      "feature": "any_value",
+      "count": 3,
+      "sources": [
+        "#/components/schemas/AnyValue",
+        "#/components/schemas/Extensible",
+        "#/components/schemas/Opaque"
+      ]
+    }
+  ]
+}

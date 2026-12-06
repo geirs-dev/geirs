@@ -1,0 +1,15 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-NAME-COLLISION",
+      "severity": "error",
+      "message": "type name `foo` in the API is also used at #/components/schemas/Foo",
+      "location": "#/components/schemas/Bar"
+    }
+  ],
+  "ir": null
+}

@@ -1,0 +1,52 @@
+[
+  {"type": "SummaryOrMap", "cases": [
+    {"name": "fit:a_map_keeps_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"},
+    {"name": "fit:an_empty_object_is_a_map", "json": {}, "expect": "roundtrip"},
+    {"name": "fit:the_best_variant_fails_so_the_next_decodes", "json": {"total": 1, "other": "x"}, "expect": "roundtrip", "encoded": {"total": 1}},
+    {"name": "fit:no_variant_decodes", "json": {"total": "x", "other": 2}, "expect": "decode_error"}
+  ]},
+  {"type": "MapOrSummary", "cases": [
+    {"name": "fit:a_map_keeps_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"},
+    {"name": "fit:the_best_variant_fails_so_the_next_decodes", "json": {"total": 1, "other": "x"}, "expect": "roundtrip", "encoded": {"total": 1}}
+  ]},
+  {"type": "DeepOrWide", "cases": [
+    {"name": "fit:top_level_keys_decide_not_nested_ones", "json": {"inner": {"a": 1, "b": 2, "c": 3, "d": 4}, "x": 5, "y": 6}, "expect": "roundtrip"}
+  ]},
+  {"type": "WideOrDeep", "cases": [
+    {"name": "fit:top_level_keys_decide_not_nested_ones", "json": {"inner": {"a": 1, "b": 2, "c": 3, "d": 4}, "x": 5, "y": 6}, "expect": "roundtrip"}
+  ]},
+  {"type": "SummaryOrExtras", "cases": [
+    {"name": "fit:extra_properties_know_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"}
+  ]},
+  {"type": "MaybeMap", "cases": [
+    {"name": "fit:a_map_keeps_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"}
+  ]},
+  {"type": "NullableVariant", "cases": [
+    {"name": "fit:a_map_keeps_every_key", "json": {"total": 1, "other": 2}, "expect": "roundtrip"}
+  ]},
+  {"type": "Holder", "cases": [
+    {"name": "fit:unions_in_properties", "json": {"value": {"total": 1}, "maybe": {"total": 1, "other": 2}}, "expect": "roundtrip"},
+    {"name": "fit:a_null_union_property", "json": {"value": {"total": 1}, "maybe": null}, "expect": "roundtrip"}
+  ]},
+  {"type": "Nested", "cases": [
+    {"name": "fit:a_nested_union_scores_its_best_variant", "json": {"total": 1, "other": 2}, "expect": "roundtrip"},
+    {"name": "fit:a_nested_union_that_fails_falls_to_the_next", "json": {"total": "a", "other": "b"}, "expect": "roundtrip"}
+  ]},
+  {"type": "Tie", "cases": [
+    {"name": "fit:a_tie_keeps_the_first_variant", "json": {"id": 1, "left": 2, "right": 3}, "expect": "roundtrip", "encoded": {"id": 1, "left": 2}}
+  ]},
+  {"type": "ReversedTie", "cases": [
+    {"name": "fit:a_tie_keeps_the_first_variant", "json": {"id": 1, "left": 2, "right": 3}, "expect": "roundtrip", "encoded": {"id": 1, "right": 3}}
+  ]},
+  {"type": "NumberOrText", "cases": [
+    {"name": "fit:text_that_looks_like_a_number_stays_text", "json": {"value": "1"}, "expect": "roundtrip"},
+    {"name": "fit:a_number_stays_a_number", "json": {"value": 1}, "expect": "roundtrip"}
+  ]},
+  {"type": "Tree", "cases": [
+    {"name": "fit:a_branch_inside_a_map", "json": {"total": 1, "other": {"total": 2, "deep": {"x": 3}}}, "expect": "roundtrip"},
+    {"name": "fit:a_number", "json": 5, "expect": "roundtrip"}
+  ]},
+  {"type": "BlobOrSummary", "cases": [
+    {"name": "fit:missing_required_keys_rule_a_variant_out", "json": {"total": 1}, "expect": "roundtrip"}
+  ]}
+]

@@ -1,0 +1,211 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-SCHEMA-UNKNOWN-KEYWORD",
+      "severity": "warning",
+      "message": "unknown schema keyword `min`; ignored",
+      "location": "#/components/schemas/Doc/properties/id/min"
+    },
+    {
+      "code": "W-FILTER-UNKNOWN",
+      "severity": "warning",
+      "message": "filter tag `nonexistent-tag` is not used by any operation"
+    },
+    {
+      "code": "W-FILTER-UNKNOWN",
+      "severity": "warning",
+      "message": "filter operation `no_such_operation` does not exist"
+    },
+    {
+      "code": "W-FILTER-UNKNOWN",
+      "severity": "warning",
+      "message": "`standalone` entry `NotStandalone` is not a standalone schema"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "filters",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "Doc": {
+        "name": {
+          "original": "Doc",
+          "words": [
+            "doc"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Doc",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Doc/properties/id"
+          }
+        ]
+      },
+      "PubMessage": {
+        "name": {
+          "original": "PubMessage",
+          "words": [
+            "pub",
+            "message"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/PubMessage",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "doc",
+            "name": {
+              "original": "doc",
+              "words": [
+                "doc"
+              ]
+            },
+            "ty": {
+              "kind": "named",
+              "id": "Doc"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/PubMessage/properties/doc"
+          }
+        ]
+      },
+      "Unused": {
+        "name": {
+          "original": "Unused",
+          "words": [
+            "unused"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Unused",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "x",
+            "name": {
+              "original": "x",
+              "words": [
+                "x"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Unused/properties/x"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "list_docs",
+        "name": {
+          "original": "list_docs",
+          "words": [
+            "list",
+            "docs"
+          ]
+        },
+        "tags": [
+          "public"
+        ],
+        "method": "get",
+        "path": {
+          "template": "/public/docs",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/public/docs"
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Doc"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "ok"
+            }
+          }
+        ],
+        "source": "#/paths/~1public~1docs/get"
+      }
+    ],
+    "unreached_components": [
+      "PubMessage",
+      "Unused"
+    ],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1public~1docs/get"
+      ]
+    }
+  ]
+}

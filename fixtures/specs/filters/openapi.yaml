@@ -1,0 +1,70 @@
+# Filters from geirs.toml: tags, operations, paths, standalone list,
+# keep_types; unknown entries warn. Warnings on what the filter drops
+# (an operation, a pruned schema) are not reported; one on a kept schema is.
+openapi: 3.1.0
+info: {title: filters, version: "1.0.0"}
+paths:
+  /public/docs:
+    get:
+      operationId: list_docs
+      tags: [public]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Doc"}
+  /public/docs/{id}:
+    delete:
+      operationId: delete_doc
+      tags: [public, dangerous]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses: {"204": {description: deleted}}
+  /admin/users:
+    get:
+      operationId: list_users
+      tags: [admin]
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+  /admin/search:
+    parameters:
+      - {name: page, in: query, schema: {type: integer, min: 1}}
+    get:
+      operationId: search_users
+      tags: [admin]
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, min: 1}}
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                anyOf: [{type: integer}, {type: string}]
+components:
+  schemas:
+    Doc:
+      type: object
+      properties:
+        id: {type: string, min: 1}
+    User:
+      type: object
+      properties:
+        name: {type: string, min: 1}
+    PubMessage:
+      type: object
+      properties:
+        doc: {$ref: "#/components/schemas/Doc"}
+    ServerEvent:
+      type: object
+      properties:
+        user: {$ref: "#/components/schemas/User"}
+    Unused:
+      type: object
+      properties:
+        x: {type: string}

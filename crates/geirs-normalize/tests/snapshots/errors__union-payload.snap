@@ -1,0 +1,33 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-DISCRIMINATOR-INVALID",
+      "severity": "error",
+      "message": "cannot determine the `kind` value of this variant (no mapping, no single-value enum, not a component `$ref`)",
+      "location": "#/components/schemas/Tagged/oneOf/1"
+    },
+    {
+      "code": "W-REQUIRED-UNKNOWN",
+      "severity": "warning",
+      "message": "`required` lists `kind`, which is not a defined property; ignored",
+      "location": "#/components/schemas/Opaque"
+    },
+    {
+      "code": "E-UNION-PAYLOAD",
+      "severity": "error",
+      "message": "variant `opaque` refers to `Opaque`, which is not an object with properties",
+      "location": "#/components/schemas/Tagged/oneOf/0"
+    },
+    {
+      "code": "E-UNION-PAYLOAD",
+      "severity": "error",
+      "message": "an internally tagged variant must be an object",
+      "location": "#/components/schemas/Tagged/oneOf/1"
+    }
+  ],
+  "ir": null
+}

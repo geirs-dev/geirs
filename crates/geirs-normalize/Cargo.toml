@@ -1,0 +1,25 @@
+[package]
+name = "geirs-normalize"
+description = "Normalizer passes: OpenAPI document → geirs IR"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+geirs-config.workspace = true
+geirs-core.workspace = true
+geirs-openapi.workspace = true
+indexmap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+geirs-testkit.workspace = true
+insta.workspace = true
+jsonschema.workspace = true
+
+[lints]
+workspace = true

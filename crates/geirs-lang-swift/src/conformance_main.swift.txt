@@ -1,0 +1,530 @@
+// Conformance runner (generated for tests): runs the scenarios of one spec
+// against geirs-mock with the generated client.
+//
+//   runner <scenarios.json> <mock base URL>
+
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+import __MODULE__
+
+//__JSON__
+
+struct GRFailure: Error, CustomStringConvertible {
+    let description: String
+    init(_ description: String) { self.description = description }
+}
+
+struct GRPart {
+    var name: String
+    var text: String?
+    var json: GeirsJSON?
+    var bytes: String?
+    var fileName: String?
+    var contentType: String?
+}
+
+struct GRInput {
+    var params: [String: GeirsJSON] = [:]
+    var body: [String: GeirsJSON] = [:]
+    var contentType: String = ""
+    var auth: [String: String] = [:]
+    /// Call the `<operation> stream` method.
+    var stream = false
+    /// Headers passed through `RequestOptions.headers`.
+    var headers: [String: String] = [:]
+}
+
+struct GRScenario {
+    var name: String
+    var operation: String
+    var input: GRInput
+    var expect: GeirsJSON
+    /// The status the mock answers with.
+    var status: Int
+    /// What the stream must expose (`headers`, `last_event_id`, `retry`).
+    var stream: [String: GeirsJSON]
+}
+
+/// A value a call returned (or an error body), for comparison.
+struct GRValue {
+    /// "json", "text", "bytes", or "raw" (the body of an error response the
+    /// client did not decode).
+    var kind: String
+    var data: Data
+}
+
+/// What a stream reported: the response's status and headers (names
+/// lowercased), the last event ID and the retry.
+struct GRMeta {
+    var status: Int?
+    var headers: [String: String] = [:]
+    var lastEventID: String?
+    var retry: Int?
+}
+
+struct GROutcome {
+    /// "ok", "status", "decode" or "transport".
+    var kind: String
+    var status = 0
+    var value: GRValue?
+    var meta: GRMeta?
+}
+
+// -- reading the scenario file ------------------------------------------------
+
+func grObject(_ value: GeirsJSON?) -> [String: GeirsJSON] {
+    if case .object(let o)? = value { return o }
+    return [:]
+}
+
+func grString(_ value: GeirsJSON?) -> String? {
+    if case .string(let s)? = value { return s }
+    return nil
+}
+
+func grScenarios(_ data: Data) throws -> (spec: String, scenarios: [GRScenario]) {
+    let root = grObject(try JSONDecoder().decode(GeirsJSON.self, from: data))
+    guard let spec = grString(root["spec"]), case .array(let list)? = root["scenarios"] else {
+        throw GRFailure("malformed scenario file")
+    }
+    var scenarios: [GRScenario] = []
+    for item in list {
+        let o = grObject(item)
+        let input = grObject(o["input"])
+        var auth: [String: String] = [:]
+        for (key, value) in grObject(input["auth"]) {
+            auth[key] = grString(value)
+        }
+        var headers: [String: String] = [:]
+        for (key, value) in grObject(input["headers"]) {
+            headers[key] = grString(value)
+        }
+        var status = 0
+        if case .int(let code)? = grObject(o["response"])["status"] {
+            status = Int(code)
+        }
+        scenarios.append(
+            GRScenario(
+                name: grString(o["name"]) ?? "",
+                operation: grString(o["operation"]) ?? "",
+                input: GRInput(
+                    params: grObject(input["params"]),
+                    body: grObject(input["body"]),
+                    contentType: grString(input["content_type"]) ?? "",
+                    auth: auth,
+                    stream: input["stream"] == .bool(true),
+                    headers: headers),
+                expect: o["expect"] ?? .null,
+                status: status,
+                stream: grObject(o["stream"])))
+    }
+    return (spec, scenarios)
+}
+
+// -- inputs -------------------------------------------------------------------
+
+func grRaw(_ value: GeirsJSON) throws -> Data {
+    try JSONEncoder().encode(value)
+}
+
+func req<T: Decodable>(_ type: T.Type, _ input: GRInput, _ name: String) throws -> T {
+    guard let value = input.params[name] else { throw GRFailure("missing input param \(name)") }
+    return try JSONDecoder().decode(T.self, from: grRaw(value))
+}
+
+func opt<T: Decodable>(_ type: T.Type, _ input: GRInput, _ name: String) throws -> T? {
+    guard let value = input.params[name] else { return nil }
+    if case .null = value { return nil }
+    return try JSONDecoder().decode(T.self, from: grRaw(value))
+}
+
+func bodyJSON<T: Decodable>(_ type: T.Type, _ input: GRInput) throws -> T {
+    guard let value = input.body["json"] else { throw GRFailure("missing json input body") }
+    return try JSONDecoder().decode(T.self, from: grRaw(value))
+}
+
+func bodyJSONOpt<T: Decodable>(_ type: T.Type, _ input: GRInput) throws -> T? {
+    guard input.body["json"] != nil else { return nil }
+    return try bodyJSON(type, input)
+}
+
+func bodyTextOpt(_ input: GRInput) throws -> String? {
+    guard let value = input.body["text"] else { return nil }
+    guard let text = grString(value) else { throw GRFailure("text body is not a string") }
+    return text
+}
+
+func bodyText(_ input: GRInput) throws -> String {
+    guard let text = try bodyTextOpt(input) else { throw GRFailure("missing text input body") }
+    return text
+}
+
+func bodyDataOpt(_ input: GRInput) throws -> Data? {
+    guard let value = input.body["bytes_base64"] else { return nil }
+    guard let text = grString(value), let data = Data(base64Encoded: text) else {
+        throw GRFailure("bytes body is not base64")
+    }
+    return data
+}
+
+func bodyData(_ input: GRInput) throws -> Data {
+    guard let data = try bodyDataOpt(input) else { throw GRFailure("missing bytes input body") }
+    return data
+}
+
+/// The multipart parts, or the urlencoded pairs as text parts, of the input
+/// body.
+func bodyParts(_ input: GRInput) throws -> [GRPart] {
+    var parts: [GRPart] = []
+    if case .array(let list)? = input.body["multipart"] {
+        for item in list {
+            let o = grObject(item)
+            parts.append(
+                GRPart(
+                    name: grString(o["name"]) ?? "",
+                    text: grString(o["text"]),
+                    json: o["json"],
+                    bytes: grString(o["bytes_base64"]),
+                    fileName: grString(o["file_name"]),
+                    contentType: grString(o["content_type"])))
+        }
+    }
+    if case .array(let pairs)? = input.body["form"] {
+        for pair in pairs {
+            guard case .array(let kv) = pair, kv.count == 2, let key = grString(kv[0]), let value = grString(kv[1]) else {
+                throw GRFailure("malformed form pair")
+            }
+            parts.append(GRPart(name: key, text: value))
+        }
+    }
+    return parts
+}
+
+/// Reads a part as a value: JSON as is, bytes as base64 text, text as JSON
+/// when it parses as `T` ("3", "true"), else as a string.
+func decodePart<T: Decodable>(_ part: GRPart, _ type: T.Type) throws -> T {
+    if let json = part.json {
+        return try JSONDecoder().decode(T.self, from: grRaw(json))
+    }
+    if let bytes = part.bytes {
+        return try JSONDecoder().decode(T.self, from: grRaw(.string(bytes)))
+    }
+    if let text = part.text {
+        if let value = try? JSONDecoder().decode(T.self, from: Data(text.utf8)) {
+            return value
+        }
+        return try JSONDecoder().decode(T.self, from: grRaw(.string(text)))
+    }
+    throw GRFailure("part \(part.name) has no value")
+}
+
+//__UPLOAD__
+func partsNamed(_ parts: [GRPart], _ name: String) -> [GRPart] {
+    parts.filter { $0.name == name }
+}
+
+func partOne<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> T {
+    guard let first = partsNamed(parts, name).first else { throw GRFailure("missing part \(name)") }
+    return try read(first)
+}
+
+func partMaybe<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> T? {
+    try partsNamed(parts, name).first.map(read)
+}
+
+//__NULLABLE__
+func partAll<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> [T] {
+    try partsNamed(parts, name).map(read)
+}
+
+func partAllMaybe<T>(_ parts: [GRPart], _ name: String, _ read: (GRPart) throws -> T) throws -> [T]? {
+    let all = try partAll(parts, name, read)
+    return all.isEmpty ? nil : all
+}
+
+// -- results ------------------------------------------------------------------
+
+func failed(_ error: any Error) throws -> GROutcome {
+    if let e = error as? APIError {
+        var outcome = GROutcome(kind: "status", status: e.statusCode)
+        switch e.parsed {
+        case nil:
+            outcome.value = GRValue(kind: "raw", data: e.body)
+        case let text as String:
+            outcome.value = GRValue(kind: "text", data: Data(text.utf8))
+        case let value as any Encodable:
+            outcome.value = GRValue(kind: "json", data: try JSONEncoder().encode(value))
+        default:
+            throw GRFailure("the parsed error body is not Encodable")
+        }
+        return outcome
+    }
+    if let e = error as? UnexpectedStatusError {
+        return GROutcome(kind: "status", status: e.statusCode, value: GRValue(kind: "raw", data: e.body))
+    }
+    if error is DecodeError {
+        return GROutcome(kind: "decode")
+    }
+    throw error
+}
+
+func okNone() -> GROutcome {
+    GROutcome(kind: "ok")
+}
+
+func okJSON<T: Encodable>(_ value: T) throws -> GROutcome {
+    GROutcome(kind: "ok", value: GRValue(kind: "json", data: try JSONEncoder().encode(value)))
+}
+
+func okText(_ text: String) -> GROutcome {
+    GROutcome(kind: "ok", value: GRValue(kind: "text", data: Data(text.utf8)))
+}
+
+func okBytes(_ data: Data) -> GROutcome {
+    GROutcome(kind: "ok", value: GRValue(kind: "bytes", data: data))
+}
+
+/// A value as JSON, re-encoded with the models' codec.
+func grJSONValue<T: Encodable>(_ value: T) throws -> GeirsJSON {
+    try JSONDecoder().decode(GeirsJSON.self, from: JSONEncoder().encode(value))
+}
+
+/// The `data` of a collected event: JSON.
+func grJSONData<T: Encodable>(_ value: T) throws -> GeirsJSON {
+    .object(["json": try grJSONValue(value)])
+}
+
+/// The `data` of a collected event: text.
+func grTextData(_ text: String) -> GeirsJSON {
+    .object(["text": .string(text)])
+}
+
+func grHeaders(_ headers: HTTPHeaders) -> [String: String] {
+    var out: [String: String] = [:]
+    for field in headers.fields {
+        let name = field.name.lowercased()
+        out[name] = out[name].map { $0 + ", " + field.value } ?? field.value
+    }
+    return out
+}
+
+//__EVENTS__
+//__LINES__
+
+// -- the client ---------------------------------------------------------------
+
+let grSession = URLSession(configuration: .ephemeral)
+
+func newClient(_ base: String, _ auth: [String: String]) throws -> Client {
+    guard let url = URL(string: base) else { throw GRFailure("bad mock URL \(base)") }
+    //__CREDENTIALS_VARS__
+    for (scheme, value) in auth {
+        _ = value
+        switch scheme {
+//__AUTH__
+        default:
+            throw GRFailure("unknown security scheme \(scheme)")
+        }
+    }
+    return Client(baseURL: url, session: grSession//__CREDENTIALS__)
+}
+
+func grOptions(_ input: GRInput) -> RequestOptions {
+    RequestOptions(headers: input.headers)
+}
+
+func call(_ client: Client, _ sc: GRScenario) async throws -> GROutcome {
+    let input = sc.input
+    switch (input.stream ? "stream:" : "") + sc.operation + "|" + input.contentType {
+//__ARMS__
+    default:
+        throw GRFailure("no client method for operation \(sc.operation) (content type \(input.contentType))")
+    }
+}
+
+// -- comparing ----------------------------------------------------------------
+
+func grDecode(_ data: Data) -> GeirsJSON? {
+    try? JSONDecoder().decode(GeirsJSON.self, from: data)
+}
+
+func expectedValue(_ body: GeirsJSON) throws -> GRValue {
+    let o = grObject(body)
+    if let json = o["json"] {
+        return GRValue(kind: "json", data: try grRaw(json))
+    }
+    // A collected stream is reported in the same shape.
+    if o["events"] != nil || o["lines"] != nil {
+        return GRValue(kind: "json", data: try grRaw(body))
+    }
+    if let text = grString(o["text"]) {
+        return GRValue(kind: "text", data: Data(text.utf8))
+    }
+    if let text = grString(o["bytes_base64"]), let data = Data(base64Encoded: text) {
+        return GRValue(kind: "bytes", data: data)
+    }
+    throw GRFailure("unsupported expected body")
+}
+
+func describe(_ data: Data) -> String {
+    String(decoding: data, as: UTF8.self)
+}
+
+/// Compares what the client returned with the expected body.
+func same(_ got: GRValue, _ want: GRValue) -> Bool {
+    switch (got.kind, want.kind) {
+    case ("json", "json"), ("raw", "json"):
+        guard let a = grDecode(got.data), let b = grDecode(want.data) else { return false }
+        return GeirsJSON.same(a, b)
+    case (_, "json"):
+        // A text value compared with a JSON string.
+        guard let b = grDecode(want.data) else { return false }
+        return GeirsJSON.same(.string(describe(got.data)), b)
+    default:
+        return got.data == want.data
+    }
+}
+
+func isNull(_ value: GeirsJSON?) -> Bool {
+    guard let value else { return true }
+    if case .null = value { return true }
+    return false
+}
+
+/// The stream's metadata against the scenario's `response.status` and
+/// `stream` expectation.
+func checkMeta(_ sc: GRScenario, _ outcome: GROutcome) throws {
+    guard let meta = outcome.meta else { return }
+    if outcome.kind == "ok" && meta.status != sc.status {
+        throw GRFailure("stream status \(String(describing: meta.status)), expected \(sc.status)")
+    }
+    for (name, want) in grObject(sc.stream["headers"]) {
+        guard let got = meta.headers[name.lowercased()] else { throw GRFailure("header \(name) is missing from the stream") }
+        if got != grString(want) {
+            throw GRFailure("header \(name) is \(got), expected \(grString(want) ?? "")")
+        }
+    }
+    if let want = grString(sc.stream["last_event_id"]), meta.lastEventID != want {
+        throw GRFailure("last_event_id is \(meta.lastEventID ?? "nil"), expected \(want)")
+    }
+    if case .int(let want)? = sc.stream["retry"], meta.retry.map(Int64.init) != want {
+        throw GRFailure("retry is \(meta.retry.map(String.init) ?? "nil"), expected \(want)")
+    }
+}
+
+func check(_ sc: GRScenario, _ outcome: GROutcome) throws {
+    try checkBody(sc, outcome)
+    try checkMeta(sc, outcome)
+}
+
+func checkBody(_ sc: GRScenario, _ outcome: GROutcome) throws {
+    let expect = grObject(sc.expect)
+    if let ok = expect["ok"] {
+        guard outcome.kind == "ok" else {
+            throw GRFailure("expected success, got \(outcome.kind) (status \(outcome.status))")
+        }
+        if isNull(ok) {
+            if let value = outcome.value { throw GRFailure("expected no value, got \(describe(value.data))") }
+            return
+        }
+        guard let value = outcome.value else { throw GRFailure("expected a value, got none") }
+        let want = try expectedValue(ok)
+        if !same(value, want) {
+            throw GRFailure("returned \(value.kind) \(describe(value.data)), expected \(want.kind) \(describe(want.data))")
+        }
+        return
+    }
+    let error = grObject(expect["error"])
+    switch grString(error["kind"]) {
+    case "decode":
+        guard outcome.kind == "decode" else { throw GRFailure("expected a decode error, got \(outcome.kind)") }
+    case "transport":
+        guard outcome.kind == "transport" else { throw GRFailure("expected a transport error, got \(outcome.kind)") }
+    case "status":
+        guard outcome.kind == "status" else { throw GRFailure("expected a status error, got \(outcome.kind)") }
+        if case .int(let status)? = error["status"], Int(status) != outcome.status {
+            throw GRFailure("status \(outcome.status), expected \(status)")
+        }
+        if isNull(error["body"]) { return }
+        let want = try expectedValue(error["body"] ?? .null)
+        guard let value = outcome.value, same(value, want) else {
+            throw GRFailure("the error body differs from \(describe(want.data))")
+        }
+    default:
+        throw GRFailure("unknown error kind")
+    }
+}
+
+func grPost(_ url: String, _ body: Data) async throws -> Int {
+    guard let u = URL(string: url) else { throw GRFailure("bad URL \(url)") }
+    var request = URLRequest(url: u)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.httpBody = body
+    let (_, response) = try await grSession.data(for: request)
+    return (response as? HTTPURLResponse)?.statusCode ?? 0
+}
+
+func run(_ mock: String, _ spec: String, _ sc: GRScenario) async throws {
+    let id = spec + "/" + sc.name
+    let armed = try await grPost(mock + "/__geirs/arm", JSONEncoder().encode(["scenario": id]))
+    guard armed == 204 else { throw GRFailure("arming failed: \(armed)") }
+    var outcome: GROutcome?
+    var callError: (any Error)?
+    do {
+        let client = try newClient(mock, sc.input.auth)
+        outcome = try await call(client, sc)
+    } catch {
+        callError = error
+    }
+    guard let reportURL = URL(string: mock + "/__geirs/report") else { throw GRFailure("bad mock URL") }
+    let (data, _) = try await grSession.data(from: reportURL)
+    let report = grObject(try JSONDecoder().decode(GeirsJSON.self, from: data))
+    if case .array(let mismatches)? = report["mismatches"], !mismatches.isEmpty {
+        let texts = mismatches.compactMap { grString($0) }
+        throw GRFailure("the mock saw a different request: \(texts.joined(separator: "; "))")
+    }
+    if let callError { throw callError }
+    if case .int(let requests)? = report["requests"], requests != 1 {
+        throw GRFailure("\(requests) requests, expected 1")
+    }
+    guard let outcome else { throw GRFailure("no outcome") }
+    try check(sc, outcome)
+}
+
+func grMain() async {
+    let args = CommandLine.arguments
+    guard args.count == 3 else {
+        FileHandle.standardError.write(Data("usage: runner <scenarios.json> <mock base URL>\n".utf8))
+        exit(2)
+    }
+    let file: (spec: String, scenarios: [GRScenario])
+    do {
+        file = try grScenarios(try Data(contentsOf: URL(fileURLWithPath: args[1])))
+    } catch {
+        FileHandle.standardError.write(Data("\(error)\n".utf8))
+        exit(2)
+    }
+    var passed = 0
+    var failures = 0
+    for sc in file.scenarios {
+        do {
+            try await run(args[2], file.spec, sc)
+            passed += 1
+        } catch {
+            failures += 1
+            print("FAIL \(file.spec)/\(sc.name): \(error)")
+        }
+    }
+    print("\(file.spec): \(passed) passed, \(failures) failed")
+    exit(failures > 0 ? 1 : 0)
+}
+
+@main
+enum GRRunner {
+    static func main() async {
+        await grMain()
+    }
+}

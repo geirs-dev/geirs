@@ -1,0 +1,244 @@
+# Client shapes no fixture reaches, for the `httpclient` tests (text checks,
+# compile check, behavior tests): arguments named like Java keywords, the
+# reserved `params`, `options`, `body` and `form`, package roots (`java`);
+# a path and a query parameter of one name; models named like generated
+# classes (`ApiClient`, `ApiStatusException`, `GetThingResponse`) and like
+# nested ones (`Builder`, `Body`, `Status200`); nullable required array
+# parameters with nullable items; an array alias and a scalar alias as
+# parameters; a union parameter; a mutual-TLS-only alternative; a `2XX`
+# range with a nullable JSON body; an inline multipart body with a file;
+# a form model with an optional nullable field; a JSON model with raw bytes
+# sent as a multipart body; a declared success header without a body; a
+# deprecated model, a model with a deprecated property sent as a form, and a
+# deprecated operation; an operation named like a client member (`send`).
+openapi: 3.1.0
+info: {title: edges, version: "1.0.0"}
+paths:
+  /things/{type}/{id}:
+    get:
+      operationId: get_thing
+      security:
+        - {}
+        - mtls: []
+        - oidc: []
+        - key_query: []
+      parameters:
+        - {name: type, in: path, required: true, schema: {type: string, enum: [a, b]}}
+        - {name: id, in: path, required: true, schema: {type: integer}}
+        - {name: id, in: query, required: true, schema: {type: integer}}
+        - {name: url, in: query, required: true, schema: {type: string, format: uri}}
+        - {name: ctx, in: header, required: true, schema: {type: string, format: date-time}}
+        - {name: options, in: query, required: true, schema: {type: string}}
+        - {name: params, in: query, required: true, schema: {type: string}}
+        - {name: body, in: query, schema: {type: string}}
+        - {name: form, in: query, schema: {type: string}}
+        - {name: java, in: query, schema: {type: string}}
+        - {name: default, in: query, schema: {type: string}}
+        - {name: class, in: query, required: true, schema: {type: string}}
+        - name: ids
+          in: query
+          required: true
+          explode: false
+          schema: {type: [array, "null"], items: {type: [integer, "null"]}}
+        - {name: maybe, in: query, schema: {type: [string, "null"], format: uuid}}
+        - {name: when, in: cookie, schema: {type: string, format: date}}
+        - {name: shape, in: query, schema: {$ref: "#/components/schemas/Shape"}}
+        - {name: tags, in: query, schema: {$ref: "#/components/schemas/Tags"}}
+        - {name: slug, in: query, schema: {$ref: "#/components/schemas/Slug"}}
+      responses:
+        "2XX":
+          description: any success
+          content:
+            application/json:
+              schema:
+                type: [object, "null"]
+                properties:
+                  a: {type: string}
+        default:
+          description: an error
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Problem"}
+  /upload:
+    post:
+      operationId: upload
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                note: {type: string}
+                when: {type: string, format: date-time}
+                tags: {type: array, items: {type: string}}
+      responses:
+        "204": {description: stored}
+  /settings:
+    put:
+      operationId: put_settings
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: "#/components/schemas/Settings"}
+          multipart/form-data:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "200":
+          description: a text answer
+          content:
+            text/plain:
+              schema: {type: string}
+  /blobs:
+    post:
+      operationId: post_blob
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Blob"}
+      responses:
+        "201":
+          description: created
+          headers:
+            Location: {schema: {type: string}}
+  /client:
+    get:
+      operationId: get_client
+      responses:
+        "200":
+          description: a model named like the client
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiClient"}
+        "201":
+          description: models named like nested classes of the response
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: "#/components/schemas/Body"}
+        "202":
+          description: a model named like a status record
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Status200"}
+        "409":
+          description: a model named like an error class
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ApiStatusException"}
+  /builder:
+    post:
+      operationId: send
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: "#/components/schemas/Holder"}
+      responses:
+        "200":
+          description: a model named like the builder of the others
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Builder"}
+  /old:
+    get:
+      operationId: get_old
+      responses:
+        "200":
+          description: a deprecated model
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/OldThing"}
+  /old-form:
+    post:
+      operationId: post_old_form
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: {$ref: "#/components/schemas/OldForm"}
+      responses:
+        "204": {description: stored}
+  /retired:
+    get:
+      operationId: get_retired
+      deprecated: true
+      responses:
+        "204": {description: gone}
+components:
+  securitySchemes:
+    mtls: {type: mutualTLS}
+    oidc: {type: openIdConnect, openIdConnectUrl: "https://example.com/.well-known/openid-configuration"}
+    key_query: {type: apiKey, in: query, name: key}
+  schemas:
+    GetThingResponse:
+      description: Named like the response type of an operation.
+      type: object
+      properties:
+        x: {type: string}
+    ApiClient:
+      type: object
+      properties:
+        name: {type: string}
+    ApiStatusException:
+      type: object
+      properties:
+        code: {type: integer}
+    Builder:
+      description: Named like the builder nested in every record.
+      type: object
+      properties:
+        step: {type: integer}
+    Holder:
+      type: object
+      required: [builder]
+      properties:
+        builder: {$ref: "#/components/schemas/Builder"}
+        builders: {type: array, items: {$ref: "#/components/schemas/Builder"}}
+    Body:
+      type: object
+      properties:
+        b: {type: string}
+    Status200:
+      type: object
+      properties:
+        s: {type: string}
+    OldThing:
+      deprecated: true
+      type: object
+      properties:
+        name: {type: string}
+    OldForm:
+      type: object
+      properties:
+        name: {type: string}
+        legacy: {type: string, deprecated: true}
+    Shape:
+      oneOf:
+        - {type: string}
+        - {type: integer}
+    Tags:
+      type: array
+      items: {type: string}
+    Slug:
+      type: string
+      pattern: "^[a-z-]+$"
+    Problem:
+      type: object
+      properties:
+        title: {type: string}
+    Settings:
+      type: object
+      properties:
+        name: {type: [string, "null"]}
+        level: {type: integer}
+        flags: {type: array, items: {type: boolean}}
+    Blob:
+      type: object
+      properties:
+        data: {type: string, format: binary}
+        label: {type: string}

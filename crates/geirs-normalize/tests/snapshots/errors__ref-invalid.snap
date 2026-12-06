@@ -1,0 +1,21 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "E-REF-INVALID",
+      "severity": "error",
+      "message": "`#Anchor` is not a JSON pointer (plain-name anchors are not supported)",
+      "location": "#/components/schemas/A/properties/anchor"
+    },
+    {
+      "code": "E-REF-INVALID",
+      "severity": "error",
+      "message": "`#/components/schemas/A~2` has an invalid `~` escape",
+      "location": "#/components/schemas/A/properties/escape"
+    }
+  ],
+  "ir": null
+}

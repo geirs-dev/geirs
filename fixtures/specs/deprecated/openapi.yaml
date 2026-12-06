@@ -1,0 +1,54 @@
+# Deprecated schemas, fields and enums: plugins mark them (Rust: #[deprecated])
+# and the generated code that must use them still compiles without warnings.
+# Deprecated operations are left out by default (I-OPERATION-DEPRECATED-DROPPED),
+# with the types only they use; `[filter] deprecated_operations = "keep"`
+# keeps them.
+openapi: 3.1.0
+info: {title: deprecated, version: "1"}
+paths:
+  /things:
+    get:
+      operationId: list_things
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/UsesOld'}
+  /legacy:
+    get:
+      operationId: legacy_list
+      deprecated: true
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LegacyPage'}
+components:
+  schemas:
+    Old:
+      deprecated: true
+      type: object
+      properties:
+        x: {type: string, deprecated: true}
+    OldEnum:
+      deprecated: true
+      type: string
+      enum: [a, b]
+    OldUnion:
+      deprecated: true
+      oneOf:
+        - {type: object, required: [k], properties: {k: {enum: [one]}, v: {$ref: '#/components/schemas/Old'}}}
+    UsesOld:
+      type: object
+      required: [old]
+      properties:
+        old: {$ref: '#/components/schemas/Old'}
+        e: {$ref: '#/components/schemas/OldEnum'}
+        u: {$ref: '#/components/schemas/OldUnion'}
+    LegacyPage:
+      description: Only used by the deprecated operation, so pruned with it.
+      type: object
+      properties:
+        n: {type: integer}

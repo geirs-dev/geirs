@@ -1,0 +1,508 @@
+{# geirs:template codable/model_runtime.swift.jinja v3 min v3 #}
+{#- View: vis (`public ` or ""), any_codable, nullable, date_time, indirect,
+    file_upload, dynamic_key, decode_value, best_fit, uuid (bools: which helpers the
+    models use). The text helpers are always emitted: transports use them. -#}
+// Helpers used by the files in Models/. Only the parts the models use are present.
+
+import Foundation
+{% if dynamic_key %}
+
+/// A coding key built from any string (unions, unknown properties).
+struct DynamicKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+
+    init(stringValue: String) {
+        self.stringValue = stringValue
+    }
+
+    init?(intValue: Int) {
+        return nil
+    }
+
+    init(_ stringValue: String) {
+        self.stringValue = stringValue
+    }
+}
+{% endif %}
+{% if any_codable %}
+
+/// Any JSON value (`any` schemas, and the raw JSON an open union keeps).
+{{ vis }}enum AnyCodable: Hashable, Sendable {
+    case null
+    case bool(Bool)
+    case integer(Int64)
+    case double(Double)
+    case string(String)
+    case array([AnyCodable])
+    case object([String: AnyCodable])
+}
+
+extension AnyCodable: Codable {
+    {{ vis }}init(from decoder: any Decoder) throws {
+        if let keyed = try? decoder.container(keyedBy: DynamicKey.self) {
+            var object: [String: AnyCodable] = [:]
+            for key in keyed.allKeys {
+                object[key.stringValue] = try keyed.decode(AnyCodable.self, forKey: key)
+            }
+            self = .object(object)
+            return
+        }
+        if var unkeyed = try? decoder.unkeyedContainer() {
+            var array: [AnyCodable] = []
+            while !unkeyed.isAtEnd {
+                array.append(try unkeyed.decode(AnyCodable.self))
+            }
+            self = .array(array)
+            return
+        }
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() {
+            self = .null
+        } else if let value = try? c.decode(Bool.self) {
+            self = .bool(value)
+        } else if let value = try? c.decode(Int64.self) {
+            self = .integer(value)
+        } else if let value = try? c.decode(Double.self) {
+            self = .double(value)
+        } else {
+            self = .string(try c.decode(String.self))
+        }
+    }
+
+    {{ vis }}func encode(to encoder: any Encoder) throws {
+        switch self {
+        case .null:
+            var c = encoder.singleValueContainer()
+            try c.encodeNil()
+        case .bool(let value):
+            var c = encoder.singleValueContainer()
+            try c.encode(value)
+        case .integer(let value):
+            var c = encoder.singleValueContainer()
+            try c.encode(value)
+        case .double(let value):
+            var c = encoder.singleValueContainer()
+            try c.encode(value)
+        case .string(let value):
+            var c = encoder.singleValueContainer()
+            try c.encode(value)
+        case .array(let value):
+            var c = encoder.unkeyedContainer()
+            for element in value {
+                try c.encode(element)
+            }
+        case .object(let value):
+            var c = encoder.container(keyedBy: DynamicKey.self)
+            for (key, element) in value.sorted(by: { $0.key < $1.key }) {
+                try c.encode(element, forKey: DynamicKey(key))
+            }
+        }
+    }
+}
+
+extension AnyCodable: ExpressibleByNilLiteral {
+    {{ vis }}init(nilLiteral: ()) {
+        self = .null
+    }
+}
+
+extension AnyCodable: ExpressibleByBooleanLiteral {
+    {{ vis }}init(booleanLiteral value: Bool) {
+        self = .bool(value)
+    }
+}
+
+extension AnyCodable: ExpressibleByIntegerLiteral {
+    {{ vis }}init(integerLiteral value: Int64) {
+        self = .integer(value)
+    }
+}
+
+extension AnyCodable: ExpressibleByFloatLiteral {
+    {{ vis }}init(floatLiteral value: Double) {
+        self = .double(value)
+    }
+}
+
+extension AnyCodable: ExpressibleByStringLiteral {
+    {{ vis }}init(stringLiteral value: String) {
+        self = .string(value)
+    }
+}
+
+extension AnyCodable: ExpressibleByArrayLiteral {
+    {{ vis }}init(arrayLiteral elements: AnyCodable...) {
+        self = .array(elements)
+    }
+}
+
+extension AnyCodable: ExpressibleByDictionaryLiteral {
+    {{ vis }}init(dictionaryLiteral elements: (String, AnyCodable)...) {
+        self = .object(Dictionary(elements, uniquingKeysWith: { _, last in last }))
+    }
+}
+{% endif %}
+{% if nullable %}
+
+/// An optional, nullable property: absent, `null` or a value.
+{{ vis }}enum Nullable<Wrapped> {
+    /// The property is not in the JSON object.
+    case absent
+    /// The property is `null`.
+    case null
+    case value(Wrapped)
+}
+
+extension Nullable: Sendable where Wrapped: Sendable {}
+extension Nullable: Equatable where Wrapped: Equatable {}
+extension Nullable: Hashable where Wrapped: Hashable {}
+
+extension Nullable {
+    /// The value, or `nil` when absent or `null`.
+    {{ vis }}var wrapped: Wrapped? {
+        if case .value(let value) = self {
+            return value
+        }
+        return nil
+    }
+
+    {{ vis }}var isAbsent: Bool {
+        if case .absent = self {
+            return true
+        }
+        return false
+    }
+}
+
+extension Nullable: Decodable where Wrapped: Decodable {
+    {{ vis }}init(from decoder: any Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if c.decodeNil() {
+            self = .null
+        } else {
+            self = .value(try c.decode(Wrapped.self))
+        }
+    }
+}
+
+extension Nullable: Encodable where Wrapped: Encodable {
+    {{ vis }}func encode(to encoder: any Encoder) throws {
+        var c = encoder.singleValueContainer()
+        switch self {
+        case .absent, .null:
+            try c.encodeNil()
+        case .value(let value):
+            try c.encode(value)
+        }
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decodeNullable<T: Decodable>(_ type: T.Type, forKey key: Key) throws -> Nullable<T> {
+        guard contains(key) else {
+            return .absent
+        }
+        if try decodeNil(forKey: key) {
+            return .null
+        }
+        return .value(try decode(T.self, forKey: key))
+    }
+}
+
+extension KeyedEncodingContainer {
+    mutating func encodeNullable<T: Encodable>(_ value: Nullable<T>, forKey key: Key) throws {
+        switch value {
+        case .absent:
+            break
+        case .null:
+            try encodeNil(forKey: key)
+        case .value(let wrapped):
+            try encode(wrapped, forKey: key)
+        }
+    }
+}
+{% endif %}
+{% if indirect %}
+
+/// Stores a value in a box, so a type can contain itself. Value semantics.
+@propertyWrapper
+{{ vis }}struct Indirect<Value: Sendable>: Sendable {
+    private final class Box: Sendable {
+        let value: Value
+
+        init(_ value: Value) {
+            self.value = value
+        }
+    }
+
+    private var box: Box
+
+    {{ vis }}init(wrappedValue: Value) {
+        self.box = Box(wrappedValue)
+    }
+
+    {{ vis }}var wrappedValue: Value {
+        get { self.box.value }
+        set { self.box = Box(newValue) }
+    }
+}
+
+extension Indirect: Equatable where Value: Equatable {
+    {{ vis }}static func == (lhs: Indirect<Value>, rhs: Indirect<Value>) -> Bool {
+        lhs.wrappedValue == rhs.wrappedValue
+    }
+}
+
+extension Indirect: Hashable where Value: Hashable {
+    {{ vis }}func hash(into hasher: inout Hasher) {
+        hasher.combine(self.wrappedValue)
+    }
+}
+{% endif %}
+{% if file_upload %}
+
+/// A file sent in a multipart or form body.
+{{ vis }}struct FileUpload: Hashable, Sendable {
+    {{ vis }}var data: Data
+    {{ vis }}var fileName: String?
+    {{ vis }}var contentType: String?
+
+    {{ vis }}init(data: Data, fileName: String? = nil, contentType: String? = nil) {
+        self.data = data
+        self.fileName = fileName
+        self.contentType = contentType
+    }
+}
+{% endif %}
+{% if date_time %}
+
+/// An RFC 3339 date-time that keeps the UTC offset it was sent with:
+/// `2024-01-02T03:04:05+02:00` is encoded as it was read (UTC as `Z`).
+/// Equality, hashing and ordering compare the instant, not the offset.
+{{ vis }}struct DateTime: Hashable, Comparable, Sendable, Codable, CustomStringConvertible {
+    /// Seconds since 1970-01-01T00:00:00Z.
+    {{ vis }}var epochSeconds: Int64
+    /// 0 up to (not including) 1_000_000_000.
+    {{ vis }}var nanosecond: Int
+    /// The offset from UTC, in seconds (`+02:00` is 7200).
+    {{ vis }}var utcOffsetSeconds: Int
+
+    {{ vis }}init(epochSeconds: Int64, nanosecond: Int = 0, utcOffsetSeconds: Int = 0) {
+        self.epochSeconds = epochSeconds
+        self.nanosecond = nanosecond
+        self.utcOffsetSeconds = utcOffsetSeconds
+    }
+
+    /// The instant of `date`, written with the given offset (UTC by default).
+    {{ vis }}init(_ date: Date, utcOffsetSeconds: Int = 0) {
+        let interval = date.timeIntervalSince1970
+        let whole = interval.rounded(.down)
+        self.epochSeconds = Int64(exactly: whole) ?? 0
+        self.nanosecond = min(999_999_999, Int(((interval - whole) * 1e9).rounded()))
+        self.utcOffsetSeconds = utcOffsetSeconds
+    }
+
+    /// The instant as Foundation's `Date` (the offset is not part of a `Date`).
+    {{ vis }}var date: Date {
+        Date(timeIntervalSince1970: Double(self.epochSeconds) + Double(self.nanosecond) / 1e9)
+    }
+
+    /// Parses an RFC 3339 date-time (`T` or a space between date and time,
+    /// optional fraction, `Z` or `±hh:mm`). A value without an offset is not
+    /// RFC 3339 and gives `nil`.
+    {{ vis }}init?(rfc3339 text: String) {
+        let b = Array(text.utf8)
+        guard b.count >= 20 else {
+            return nil
+        }
+        func digits(_ from: Int, _ count: Int) -> Int? {
+            var value = 0
+            for i in from..<(from + count) {
+                guard i < b.count, b[i] >= 48, b[i] <= 57 else {
+                    return nil
+                }
+                value = value * 10 + Int(b[i] - 48)
+            }
+            return value
+        }
+        guard let year = digits(0, 4), b[4] == 45 else { return nil }
+        guard let month = digits(5, 2), b[7] == 45 else { return nil }
+        guard let day = digits(8, 2) else { return nil }
+        let separator = b[10]
+        guard separator == 84 || separator == 116 || separator == 32 else { return nil }
+        guard let hour = digits(11, 2), b[13] == 58 else { return nil }
+        guard let minute = digits(14, 2), b[16] == 58 else { return nil }
+        guard let second = digits(17, 2) else { return nil }
+        guard month >= 1, month <= 12, hour < 24, minute < 60, second < 60 else { return nil }
+        let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+        let monthLengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+        guard day >= 1, day <= monthLengths[month - 1] else { return nil }
+        var index = 19
+        var nanos = 0
+        if index < b.count, b[index] == 46 {
+            index += 1
+            let start = index
+            var scale = 100_000_000
+            while index < b.count, b[index] >= 48, b[index] <= 57 {
+                nanos += Int(b[index] - 48) * scale
+                scale /= 10
+                index += 1
+            }
+            guard index > start else { return nil }
+        }
+        guard index < b.count else { return nil }
+        var offset = 0
+        if b[index] == 90 || b[index] == 122 {
+            index += 1
+        } else if b[index] == 43 || b[index] == 45 {
+            let sign = b[index] == 45 ? -1 : 1
+            guard let offsetHour = digits(index + 1, 2), index + 3 < b.count, b[index + 3] == 58 else { return nil }
+            guard let offsetMinute = digits(index + 4, 2), offsetHour < 24, offsetMinute < 60 else { return nil }
+            offset = sign * (offsetHour * 3600 + offsetMinute * 60)
+            index += 6
+        } else {
+            return nil
+        }
+        guard index == b.count else { return nil }
+        // Days since 1970-01-01 (proleptic Gregorian calendar).
+        let y = Int64(month <= 2 ? year - 1 : year)
+        let era = (y >= 0 ? y : y - 399) / 400
+        let yearOfEra = y - era * 400
+        let monthIndex = Int64((month + 9) % 12)
+        let dayOfYear = (153 * monthIndex + 2) / 5 + Int64(day) - 1
+        let dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
+        let days = era * 146_097 + dayOfEra - 719_468
+        let secondsOfDay = Int64(hour * 3600 + minute * 60 + second)
+        self.epochSeconds = days * 86_400 + secondsOfDay - Int64(offset)
+        self.nanosecond = nanos
+        self.utcOffsetSeconds = offset
+    }
+
+    /// The RFC 3339 text (`Z` for a zero offset, the fraction without
+    /// trailing zeros).
+    {{ vis }}var rfc3339: String {
+        let local = self.epochSeconds + Int64(self.utcOffsetSeconds)
+        var days = local / 86_400
+        var secondsOfDay = local % 86_400
+        if secondsOfDay < 0 {
+            secondsOfDay += 86_400
+            days -= 1
+        }
+        let z = days + 719_468
+        let era = (z >= 0 ? z : z - 146_096) / 146_097
+        let dayOfEra = z - era * 146_097
+        let a = dayOfEra / 1_460
+        let b = dayOfEra / 36_524
+        let c = dayOfEra / 146_096
+        let yearOfEra = (dayOfEra - a + b - c) / 365
+        let dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+        let monthIndex = (5 * dayOfYear + 2) / 153
+        let day = dayOfYear - (153 * monthIndex + 2) / 5 + 1
+        let month = monthIndex < 10 ? monthIndex + 3 : monthIndex - 9
+        let year = yearOfEra + era * 400 + (month <= 2 ? 1 : 0)
+        func pad(_ value: Int64, _ width: Int) -> String {
+            let text = String(value)
+            return String(repeating: "0", count: max(0, width - text.count)) + text
+        }
+        var text = pad(year, 4) + "-" + pad(month, 2) + "-" + pad(day, 2)
+        text += "T" + pad(secondsOfDay / 3600, 2) + ":" + pad(secondsOfDay % 3600 / 60, 2)
+        text += ":" + pad(secondsOfDay % 60, 2)
+        if self.nanosecond != 0 {
+            var fraction = pad(Int64(self.nanosecond), 9)
+            while fraction.hasSuffix("0") {
+                fraction.removeLast()
+            }
+            text += "." + fraction
+        }
+        if self.utcOffsetSeconds == 0 {
+            return text + "Z"
+        }
+        let magnitude = abs(self.utcOffsetSeconds)
+        let sign = self.utcOffsetSeconds < 0 ? "-" : "+"
+        return text + sign + pad(Int64(magnitude / 3600), 2) + ":" + pad(Int64(magnitude % 3600 / 60), 2)
+    }
+
+    {{ vis }}var description: String {
+        self.rfc3339
+    }
+
+    {{ vis }}static func == (lhs: DateTime, rhs: DateTime) -> Bool {
+        lhs.epochSeconds == rhs.epochSeconds && lhs.nanosecond == rhs.nanosecond
+    }
+
+    {{ vis }}func hash(into hasher: inout Hasher) {
+        hasher.combine(self.epochSeconds)
+        hasher.combine(self.nanosecond)
+    }
+
+    {{ vis }}static func < (lhs: DateTime, rhs: DateTime) -> Bool {
+        (lhs.epochSeconds, lhs.nanosecond) < (rhs.epochSeconds, rhs.nanosecond)
+    }
+
+    {{ vis }}init(from decoder: any Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        let text = try c.decode(String.self)
+        guard let value = DateTime(rfc3339: text) else {
+            throw DecodingError.dataCorruptedError(in: c, debugDescription: "not an RFC 3339 date-time: \(text)")
+        }
+        self = value
+    }
+
+    {{ vis }}func encode(to encoder: any Encoder) throws {
+        var c = encoder.singleValueContainer()
+        try c.encode(self.rfc3339)
+    }
+}
+{% endif %}
+{% if decode_value %}
+
+/// Decodes a `T` from `decoder` (the variants of untagged unions).
+func decodeValue<T: Decodable>(_ type: T.Type, from decoder: any Decoder) throws -> T {
+    try T(from: decoder)
+}
+{% endif %}
+{% if best_fit %}
+
+/// A form of JSON object a union variant decodes: it applies when all `required` keys are present, and knows the keys in `known` (nil: every key).
+struct BestFitShape {
+    let required: [String]
+    let known: [String]?
+
+    /// The indices of `shapes` (the shapes of each variant) from the highest score to the lowest, equal scores in order. A score is the largest number of the object's top-level keys that one of the variant's matching shapes knows; a value that is not an object scores 0.
+    static func order(_ shapes: [[BestFitShape]], from decoder: any Decoder) -> [Int] {
+        let keys = Set((try? decoder.container(keyedBy: DynamicKey.self))?.allKeys.map(\.stringValue) ?? [])
+        let scores = shapes.map { variant in
+            variant
+                .filter { shape in shape.required.allSatisfy { keys.contains($0) } }
+                .map { shape in shape.known.map { names in keys.filter { names.contains($0) }.count } ?? keys.count }
+                .max() ?? 0
+        }
+        return scores.indices.sorted { a, b in scores[a] != scores[b] ? scores[a] > scores[b] : a < b }
+    }
+}
+{% endif %}
+
+/// A scalar or enum as the text of its JSON form (parameters, form fields).
+func encodeText<T: Encodable>(_ value: T) throws -> String {
+{% if uuid %}
+    if let uuid = value as? UUID {
+        // Foundation writes upper-case digits; RFC 4122 says lower case.
+        return uuid.uuidString.lowercased()
+    }
+{% endif %}
+    let data = try JSONEncoder().encode(value)
+    if let text = try? JSONDecoder().decode(String.self, from: data) {
+        return text
+    }
+    return String(decoding: data, as: UTF8.self)
+}
+
+/// A scalar or enum from the text of its JSON form (response headers).
+func decodeText<T: Decodable>(_ type: T.Type, from text: String) throws -> T {
+    let quoted = try JSONEncoder().encode(text)
+    if let value = try? JSONDecoder().decode(T.self, from: quoted) {
+        return value
+    }
+    return try JSONDecoder().decode(T.self, from: Data(text.utf8))
+}

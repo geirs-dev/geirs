@@ -1,0 +1,45 @@
+{# geirs:template pydantic2/models_index.py.jinja v1 #}
+{#- The lazy `models/__init__.py`: every name is imported from its module on first use.
+    View: pragmas (comment lines before the docstring), doc (docstring lines), entries (name, module: one per public name, in `__all__` order). -#}
+{% for p in pragmas %}
+{{ p }}
+{% endfor %}
+{% for line in doc %}
+{{ line }}
+{% endfor %}
+
+import importlib
+import typing
+{% if entries %}
+
+if typing.TYPE_CHECKING:
+{% for e in entries %}
+    from .{{ e.module }} import {{ e.name }}
+{% endfor %}
+{% endif %}
+
+__all__ = [
+{% for e in entries %}
+    "{{ e.name }}",
+{% endfor %}
+]
+
+_MODULES: dict[str, str] = {
+{% for e in entries %}
+    "{{ e.name }}": "{{ e.module }}",
+{% endfor %}
+}
+
+
+def __getattr__(name: str) -> object:
+    module = _MODULES.get(name)
+    if module is None:
+        message = f"module {__name__!r} has no attribute {name!r}"
+        raise AttributeError(message)
+    value: object = getattr(importlib.import_module(f".{module}", __name__), name)
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    return list(_MODULES)

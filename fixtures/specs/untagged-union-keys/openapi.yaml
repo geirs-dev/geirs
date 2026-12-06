@@ -1,0 +1,233 @@
+openapi: 3.1.0
+info: {title: untagged-union-keys, version: "1"}
+paths: {}
+components:
+  schemas:
+    TextOrSummary:
+      anyOf: [{type: string}, {$ref: "#/components/schemas/Summary"}]
+    Summary:
+      type: object
+      required: [total]
+      properties: {total: {type: integer}, note: {type: [string, "null"]}}
+    TextOrLogin:
+      anyOf: [{type: string}, {$ref: "#/components/schemas/Login"}]
+    Login:
+      type: object
+      required: [user, password]
+      properties: {user: {type: string}, password: {type: string, writeOnly: true}}
+    Lists:
+      anyOf:
+        - {type: array, items: {$ref: "#/components/schemas/Foo"}}
+        - {type: array, items: {$ref: "#/components/schemas/Bar"}}
+    Foo: {type: object, properties: {f: {type: integer}}}
+    Bar: {type: object, properties: {b: {type: integer}}}
+    NeedX: {type: object, required: [x], properties: {x: {type: integer}, o: {type: integer}}}
+    NeedY: {type: object, required: [y], properties: {y: {type: integer}, o: {type: integer}}}
+    Plain:
+      anyOf: [{$ref: "#/components/schemas/PlainA"}, {$ref: "#/components/schemas/PlainB"}]
+    PlainA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/NeedX"}
+    PlainB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/NeedY"}
+    Items:
+      anyOf: [{$ref: "#/components/schemas/ItemsA"}, {$ref: "#/components/schemas/ItemsB"}]
+    ItemsA:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {anyOf: [{$ref: "#/components/schemas/NeedX"}, {type: "null"}]}}
+    ItemsB:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, items: {anyOf: [{$ref: "#/components/schemas/NeedY"}, {type: "null"}]}}
+    Values:
+      anyOf: [{$ref: "#/components/schemas/ValuesA"}, {$ref: "#/components/schemas/ValuesB"}]
+    ValuesA:
+      type: object
+      required: [data]
+      properties:
+        data: {type: object, additionalProperties: {$ref: "#/components/schemas/NeedX"}}
+    ValuesB:
+      type: object
+      required: [data]
+      properties:
+        data: {type: object, additionalProperties: {$ref: "#/components/schemas/NeedY"}}
+    Pos:
+      anyOf: [{$ref: "#/components/schemas/PosA"}, {$ref: "#/components/schemas/PosB"}]
+    PosA:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, prefixItems: [{type: integer}, {$ref: "#/components/schemas/NeedX"}], items: false, minItems: 2}
+    PosB:
+      type: object
+      required: [data]
+      properties:
+        data: {type: array, prefixItems: [{type: integer}, {$ref: "#/components/schemas/NeedY"}], items: false, minItems: 2}
+    Extra:
+      anyOf: [{$ref: "#/components/schemas/ExtraA"}, {$ref: "#/components/schemas/ExtraB"}]
+    ExtraA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ExtraX"}
+    ExtraB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ExtraY"}
+    ExtraX: {type: object, properties: {id: {type: integer}}, additionalProperties: {$ref: "#/components/schemas/NeedX"}}
+    ExtraY: {type: object, properties: {id: {type: integer}}, additionalProperties: {$ref: "#/components/schemas/NeedY"}}
+    Opt:
+      anyOf: [{$ref: "#/components/schemas/OptA"}, {$ref: "#/components/schemas/OptB"}]
+    OptA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/Foo"}
+    OptB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/Bar"}
+    Chain:
+      anyOf: [{$ref: "#/components/schemas/ChainA"}, {$ref: "#/components/schemas/ChainB"}]
+    ChainA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ChainX"}
+    ChainB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ChainY"}
+    ChainX: {type: object, required: [x], properties: {x: {type: integer}, next: {$ref: "#/components/schemas/ChainX"}}}
+    ChainY: {type: object, required: [y], properties: {y: {type: integer}, next: {$ref: "#/components/schemas/ChainY"}}}
+    Dirs:
+      anyOf: [{$ref: "#/components/schemas/DirsA"}, {$ref: "#/components/schemas/DirsB"}]
+    DirsA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/DirX"}
+    DirsB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/DirY"}
+    DirX: {type: object, additionalProperties: {$ref: "#/components/schemas/DirX"}}
+    DirY: {type: object, additionalProperties: {$ref: "#/components/schemas/DirY"}}
+    Internal:
+      anyOf: [{$ref: "#/components/schemas/InternalA"}, {$ref: "#/components/schemas/InternalB"}]
+    InternalA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/InternalX"}
+    InternalB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/InternalY"}
+    External:
+      anyOf: [{$ref: "#/components/schemas/ExternalA"}, {$ref: "#/components/schemas/ExternalB"}]
+    ExternalA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ExternalX"}
+    ExternalB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/ExternalY"}
+    Adjacent:
+      anyOf: [{$ref: "#/components/schemas/AdjacentA"}, {$ref: "#/components/schemas/AdjacentB"}]
+    AdjacentA:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/AdjacentX"}
+    AdjacentB:
+      type: object
+      required: [data]
+      properties:
+        data: {$ref: "#/components/schemas/AdjacentY"}
+    InternalX:
+      oneOf:
+        - {type: object, required: [type, x], properties: {type: {const: one}, x: {type: integer}, o: {type: integer}}}
+        - {type: object, required: [type], properties: {type: {const: two}}}
+    ExternalX:
+      oneOf:
+        - {type: object, required: [one], properties: {one: {$ref: "#/components/schemas/NeedX"}}}
+        - {type: object, required: [two], properties: {two: {type: integer}}}
+    AdjacentX:
+      oneOf:
+        - {type: object, required: [t, c], properties: {t: {const: one}, c: {$ref: "#/components/schemas/NeedX"}}}
+        - {type: object, required: [t, c], properties: {t: {const: two}, c: {type: integer}}}
+    InternalY:
+      oneOf:
+        - {type: object, required: [type, y], properties: {type: {const: one}, y: {type: integer}, o: {type: integer}}}
+        - {type: object, required: [type], properties: {type: {const: two}}}
+    ExternalY:
+      oneOf:
+        - {type: object, required: [one], properties: {one: {$ref: "#/components/schemas/NeedY"}}}
+        - {type: object, required: [two], properties: {two: {type: integer}}}
+    AdjacentY:
+      oneOf:
+        - {type: object, required: [t, c], properties: {t: {const: one}, c: {$ref: "#/components/schemas/NeedY"}}}
+        - {type: object, required: [t, c], properties: {t: {const: two}, c: {type: integer}}}
+    Nulls:
+      anyOf: [{$ref: "#/components/schemas/NullsA"}, {$ref: "#/components/schemas/NullsB"}]
+    NullsA:
+      type: object
+      required: [n, j, q]
+      properties: {n: {type: [string, "null"]}, j: {}, q: {type: integer}, o: {type: integer}}
+    NullsB: {type: object, required: [z], properties: {z: {type: integer}}}
+    Tie:
+      anyOf: [{$ref: "#/components/schemas/TieA"}, {$ref: "#/components/schemas/TieB"}]
+    TieA:
+      type: object
+      required: [v]
+      properties: {v: {type: integer}, a: {type: integer}, next: {$ref: "#/components/schemas/Tie"}}
+    TieB:
+      type: object
+      required: [v]
+      properties: {v: {type: integer}, b: {type: integer}, next: {$ref: "#/components/schemas/Tie"}}
+    Link:
+      anyOf: [{$ref: "#/components/schemas/LinkA"}, {$ref: "#/components/schemas/LinkB"}]
+    LinkA: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/PairX"}}}
+    PairX:
+      type: array
+      prefixItems: [{$ref: "#/components/schemas/NeedX"}, {type: array, items: {$ref: "#/components/schemas/PairX"}}]
+      items: false
+      minItems: 2
+    LinkB: {type: object, required: [data], properties: {data: {$ref: "#/components/schemas/PairY"}}}
+    PairY:
+      type: array
+      prefixItems: [{$ref: "#/components/schemas/NeedY"}, {type: array, items: {$ref: "#/components/schemas/PairY"}}]
+      items: false
+      minItems: 2
+    Rec:
+      anyOf: [{$ref: "#/components/schemas/RecA"}, {$ref: "#/components/schemas/RecB"}]
+    RecA:
+      type: object
+      required: [data]
+      properties: {next: {$ref: "#/components/schemas/Rec"}, data: {$ref: "#/components/schemas/NeedX"}}
+    RecB:
+      type: object
+      required: [data]
+      properties: {next: {$ref: "#/components/schemas/Rec"}, data: {$ref: "#/components/schemas/NeedY"}}
+    Open:
+      type: object
+      required: [id]
+      properties: {id: {type: integer}, "a\"b": {type: integer}}
+      additionalProperties: {type: integer}

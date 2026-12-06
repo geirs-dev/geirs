@@ -1,0 +1,642 @@
+---
+source: crates/geirs-normalize/tests/fixtures.rs
+expression: text
+---
+{
+  "diagnostics": [
+    {
+      "code": "W-BYTES-IN-JSON",
+      "severity": "warning",
+      "message": "field `content` holds raw bytes (`format: binary`) but `Attachment` is sent as JSON",
+      "location": "#/components/schemas/Attachment/properties/content",
+      "hint": "use `format: byte` (base64) for binary data inside JSON"
+    }
+  ],
+  "ir": {
+    "ir_version": 6,
+    "info": {
+      "title": "multipart",
+      "version": "1.0.0",
+      "openapi_version": "3.1.0"
+    },
+    "types": {
+      "UploadForm": {
+        "name": {
+          "original": "UploadForm",
+          "words": [
+            "upload",
+            "form"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/UploadForm",
+        "usage": {
+          "json": false,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "file",
+            "name": {
+              "original": "file",
+              "words": [
+                "file"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "binary"
+            },
+            "presence": "required",
+            "nullable": false,
+            "source": "#/components/schemas/UploadForm/properties/file"
+          },
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": true,
+            "source": "#/components/schemas/UploadForm/properties/name"
+          },
+          {
+            "wire_name": "dry_run",
+            "name": {
+              "original": "dry_run",
+              "words": [
+                "dry",
+                "run"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "bool"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/UploadForm/properties/dry_run"
+          }
+        ]
+      },
+      "Credentials": {
+        "name": {
+          "original": "Credentials",
+          "words": [
+            "credentials"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Credentials",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "username",
+            "name": {
+              "original": "username",
+              "words": [
+                "username"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Credentials/properties/username"
+          }
+        ]
+      },
+      "Attachment": {
+        "name": {
+          "original": "Attachment",
+          "words": [
+            "attachment"
+          ]
+        },
+        "origin": {
+          "kind": "component"
+        },
+        "source": "#/components/schemas/Attachment",
+        "usage": {
+          "json": true,
+          "form": false,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "name",
+            "name": {
+              "original": "name",
+              "words": [
+                "name"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Attachment/properties/name"
+          },
+          {
+            "wire_name": "content",
+            "name": {
+              "original": "content",
+              "words": [
+                "content"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "binary"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Attachment/properties/content"
+          },
+          {
+            "wire_name": "thumbnail",
+            "name": {
+              "original": "thumbnail",
+              "words": [
+                "thumbnail"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string",
+              "format": "byte"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/components/schemas/Attachment/properties/thumbnail"
+          }
+        ]
+      },
+      "InlineUploadRequestMeta": {
+        "name": {
+          "original": "InlineUploadRequestMeta",
+          "words": [
+            "inline",
+            "upload",
+            "request",
+            "meta"
+          ]
+        },
+        "origin": {
+          "kind": "hoisted"
+        },
+        "source": "#/paths/~1inline-upload/post/requestBody/content/multipart~1form-data/schema/properties/meta",
+        "usage": {
+          "json": false,
+          "form": true,
+          "param_or_header": false
+        },
+        "kind": "struct",
+        "fields": [
+          {
+            "wire_name": "tag",
+            "name": {
+              "original": "tag",
+              "words": [
+                "tag"
+              ]
+            },
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "presence": "optional",
+            "nullable": false,
+            "source": "#/paths/~1inline-upload/post/requestBody/content/multipart~1form-data/schema/properties/meta/properties/tag"
+          }
+        ]
+      }
+    },
+    "operations": [
+      {
+        "id": "upload",
+        "name": {
+          "original": "upload",
+          "words": [
+            "upload"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/upload",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/upload"
+            }
+          ]
+        },
+        "body": {
+          "presence": "required",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "id": "UploadForm",
+                "parts": [
+                  {
+                    "wire_name": "file",
+                    "name": {
+                      "original": "file",
+                      "words": [
+                        "file"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "binary"
+                    },
+                    "presence": "required",
+                    "content_type": "application/zip"
+                  },
+                  {
+                    "wire_name": "name",
+                    "name": {
+                      "original": "name",
+                      "words": [
+                        "name"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "optional",
+                    "nullable": true
+                  },
+                  {
+                    "wire_name": "dry_run",
+                    "name": {
+                      "original": "dry_run",
+                      "words": [
+                        "dry",
+                        "run"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "bool"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1upload/post"
+      },
+      {
+        "id": "inline_upload",
+        "name": {
+          "original": "inline_upload",
+          "words": [
+            "inline",
+            "upload"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/inline-upload",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/inline-upload"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "multipart/form-data",
+              "kind": {
+                "kind": "multipart",
+                "parts": [
+                  {
+                    "wire_name": "files",
+                    "name": {
+                      "original": "files",
+                      "words": [
+                        "files"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "array",
+                      "items": {
+                        "kind": "primitive",
+                        "type": "binary"
+                      }
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "meta",
+                    "name": {
+                      "original": "meta",
+                      "words": [
+                        "meta"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "named",
+                      "id": "InlineUploadRequestMeta"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1inline-upload/post"
+      },
+      {
+        "id": "get_attachment",
+        "name": {
+          "original": "get_attachment",
+          "words": [
+            "get",
+            "attachment"
+          ]
+        },
+        "method": "get",
+        "path": {
+          "template": "/attachments/{id}",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/attachments/"
+            },
+            {
+              "kind": "param",
+              "wire_name": "id"
+            }
+          ]
+        },
+        "params": [
+          {
+            "wire_name": "id",
+            "name": {
+              "original": "id",
+              "words": [
+                "id"
+              ]
+            },
+            "location": "path",
+            "presence": "required",
+            "style": "simple",
+            "explode": false,
+            "ty": {
+              "kind": "primitive",
+              "type": "string"
+            },
+            "source": "#/paths/~1attachments~1{id}/get/parameters/0"
+          }
+        ],
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 200
+            },
+            "contents": [
+              {
+                "content_type": "application/json",
+                "kind": {
+                  "kind": "json",
+                  "ty": {
+                    "kind": "named",
+                    "id": "Attachment"
+                  }
+                }
+              }
+            ],
+            "doc": {
+              "description": "JSON with raw bytes inside (should be format byte)"
+            }
+          }
+        ],
+        "source": "#/paths/~1attachments~1{id}/get"
+      },
+      {
+        "id": "login",
+        "name": {
+          "original": "login",
+          "words": [
+            "login"
+          ]
+        },
+        "method": "post",
+        "path": {
+          "template": "/login",
+          "segments": [
+            {
+              "kind": "literal",
+              "value": "/login"
+            }
+          ]
+        },
+        "body": {
+          "presence": "optional",
+          "contents": [
+            {
+              "content_type": "application/x-www-form-urlencoded",
+              "kind": {
+                "kind": "form_url_encoded",
+                "parts": [
+                  {
+                    "wire_name": "username",
+                    "name": {
+                      "original": "username",
+                      "words": [
+                        "username"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "password",
+                    "name": {
+                      "original": "password",
+                      "words": [
+                        "password"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "string",
+                      "format": "password"
+                    },
+                    "presence": "required"
+                  },
+                  {
+                    "wire_name": "remember",
+                    "name": {
+                      "original": "remember",
+                      "words": [
+                        "remember"
+                      ]
+                    },
+                    "ty": {
+                      "kind": "primitive",
+                      "type": "bool"
+                    },
+                    "presence": "optional"
+                  }
+                ]
+              }
+            },
+            {
+              "content_type": "application/json",
+              "kind": {
+                "kind": "json",
+                "ty": {
+                  "kind": "named",
+                  "id": "Credentials"
+                }
+              }
+            }
+          ]
+        },
+        "responses": [
+          {
+            "status": {
+              "kind": "code",
+              "code": 204
+            },
+            "doc": {
+              "description": "done"
+            }
+          }
+        ],
+        "source": "#/paths/~1login/post"
+      }
+    ],
+    "unreached_components": [],
+    "security_schemes": []
+  },
+  "features": [
+    {
+      "feature": "json_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1login/post"
+      ]
+    },
+    {
+      "feature": "multipart_request_body",
+      "count": 2,
+      "sources": [
+        "#/paths/~1inline-upload/post",
+        "#/paths/~1upload/post"
+      ]
+    },
+    {
+      "feature": "url_encoded_request_body",
+      "count": 1,
+      "sources": [
+        "#/paths/~1login/post"
+      ]
+    },
+    {
+      "feature": "json_response",
+      "count": 1,
+      "sources": [
+        "#/paths/~1attachments~1{id}/get"
+      ]
+    },
+    {
+      "feature": "path_params",
+      "count": 1,
+      "sources": [
+        "#/paths/~1attachments~1{id}/get/parameters/0"
+      ]
+    },
+    {
+      "feature": "optional_nullable",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/UploadForm/properties/name"
+      ]
+    },
+    {
+      "feature": "base64",
+      "count": 1,
+      "sources": [
+        "#/components/schemas/Attachment/properties/thumbnail"
+      ]
+    },
+    {
+      "feature": "binary_in_models",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/Attachment/properties/content",
+        "#/components/schemas/UploadForm/properties/file"
+      ]
+    },
+    {
+      "feature": "form_only_types",
+      "count": 2,
+      "sources": [
+        "#/components/schemas/UploadForm",
+        "#/paths/~1inline-upload/post/requestBody/content/multipart~1form-data/schema/properties/meta"
+      ]
+    }
+  ]
+}
