@@ -8,7 +8,7 @@ edition = "2024"
 rust-version = "1.97"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/geirs-dev/geirs"
-homepage = "https://geirshq.com"
+homepage = "https://geirshq.dev"
 # Tests need geirs-testkit and the fixtures, which are not published.
 exclude = ["tests/"]
 

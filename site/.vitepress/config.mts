@@ -124,7 +124,7 @@ export default defineConfig({
     'site/playground.md': 'playground.md',
   },
   cleanUrls: true,
-  sitemap: { hostname: 'https://geirshq.com' },
+  sitemap: { hostname: 'https://geirshq.dev' },
   // docs/templates.md links to the internals pages, which the site omits
   // but GitHub still serves.
   ignoreDeadLinks: [/^\.\/(ir|writing-a-plugin)$/],

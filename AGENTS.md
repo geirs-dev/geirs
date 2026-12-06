@@ -42,7 +42,7 @@ Plugins never see raw OpenAPI. The contracts live in
 | `crates/geirs-mock` | binary `geirs-mock`: serves `conformance/scenarios`, reports mismatches |
 | `conformance/scenarios/` | one scenario file per spec with operations (+ Acme) |
 | `.claude/skills/geirs/` | Claude Code skill for *users* of geirs (quickstart, pitfalls); keep it in step with the CLI, `docs/config.md` and `site/public/llms.txt` |
-| `site/` | website (VitePress): landing page, user guide, and `docs/` served in place; built and deployed to GitHub Pages (geirshq.com) by `.github/workflows/site.yml`. Not a contract |
+| `site/` | website (VitePress): landing page, user guide, and `docs/` served in place; built and deployed to GitHub Pages (geirshq.dev) by `.github/workflows/site.yml`. Not a contract |
 | `fixtures/specs/` | one mini spec per feature (+ optional `geirs.toml`), `errors/<code>/` per error code, `acme/` (a synthetic acceptance spec covering every operation shape, not derived from a real API) |
 
 ## Commands
@@ -112,7 +112,7 @@ GEIRS_TOOLCHAIN_TESTS=1 cargo test --workspace           # every language (~15 m
   binaries (`release-plz.toml`, `dist-workspace.toml`). `geirs-testkit`
   and `geirs-mock` stay `publish = false`; a new crate the CLI depends on
   must be publishable (`cargo publish --workspace --dry-run`). The site
-  deploys to GitHub Pages (geirshq.com) from `main`. Do not add another
+  deploys to GitHub Pages (geirshq.dev) from `main`. Do not add another
   publish or deploy target without the owner's go-ahead.
 - Pull request titles follow Conventional Commits (`feat(python): …`; types
   and scopes are in `CONTRIBUTING.md`). They become the changelog. Never edit
