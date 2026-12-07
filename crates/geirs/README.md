@@ -16,7 +16,7 @@ powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/re
 cargo install --locked geirs
 ```
 
-The documentation is at [geirshq.com](https://geirshq.com).
+The documentation is at [geirshq.dev](https://geirshq.dev).
 
 ## Quick start
 

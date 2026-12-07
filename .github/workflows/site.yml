@@ -1,6 +1,6 @@
 # The website (site/, VitePress): built on every change to site/ or docs/ so
 # a broken page fails the PR, and deployed to GitHub Pages from main (custom
-# domain geirshq.com, set in the repository's Pages settings). Actions are
+# domain geirshq.dev, set in the repository's Pages settings). Actions are
 # pinned by commit SHA (the tag is in the comment).
 name: site
 
