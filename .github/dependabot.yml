@@ -6,6 +6,10 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    # cargo-dist generates release.yml and fails the release if it drifts;
+    # `dist generate` updates its actions with the cargo-dist version.
+    exclude-paths:
+      - .github/workflows/release.yml
     schedule:
       interval: monthly
     commit-message:
