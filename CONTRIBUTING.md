@@ -230,8 +230,9 @@ pull request open on `main`. That pull request:
 
 Reword the section in that pull request if needed. Merging it:
 
-- publishes every runtime crate to crates.io at the new version (the
-  `CARGO_REGISTRY_TOKEN` secret);
+- publishes every runtime crate to crates.io at the new version, through
+  trusted publishing (each crate trusts `release-plz.yml` in this
+  repository, so no token is stored);
 - tags `vX.Y.Z` and creates the GitHub release as a draft, with the section
   as its body;
 - runs `release.yml` (cargo-dist) on that tag, which attaches the binaries

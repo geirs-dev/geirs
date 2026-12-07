@@ -111,9 +111,11 @@ GEIRS_TOOLCHAIN_TESTS=1 cargo test --workspace           # every language (~15 m
   version, tags `vX.Y.Z`, and creates the GitHub release with cargo-dist
   binaries (`release-plz.toml`, `dist-workspace.toml`). `geirs-testkit`
   and `geirs-mock` stay `publish = false`; a new crate the CLI depends on
-  must be publishable (`cargo publish --workspace --dry-run`). The site
-  deploys to GitHub Pages (geirshq.dev) from `main`. Do not add another
-  publish or deploy target without the owner's go-ahead.
+  must be publishable (`cargo publish --workspace --dry-run`), and its
+  first version is published by hand, since crates.io trusted publishing
+  only covers existing crates. The site deploys to GitHub Pages
+  (geirshq.dev) from `main`. Do not add another publish or deploy target
+  without the owner's go-ahead.
 - Pull request titles follow Conventional Commits (`feat(python): …`; types
   and scopes are in `CONTRIBUTING.md`). They become the changelog. Never edit
   `CHANGELOG.md` by hand: release-plz writes it.
