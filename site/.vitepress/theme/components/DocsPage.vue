@@ -157,7 +157,8 @@ const edit = computed(() => {
 
 @media (max-width: 860px) {
   .docs,
-  .docs.no-sidebar {
+  .docs.no-sidebar,
+  .docs.no-toc {
     grid-template-columns: minmax(0, 1fr);
   }
 

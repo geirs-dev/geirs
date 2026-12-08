@@ -7,7 +7,7 @@ generated API. Generated code records the generator version in its header,
 and `IR_VERSION` ([`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md)) versions the plugin contract.
 Every version is also a [GitHub release](https://github.com/geirs-dev/geirs/releases).
 
-## [Unreleased]
+## [0.1.0](https://github.com/geirs-dev/geirs/releases/tag/v0.1.0) - 2026-12-07
 
 First release.
 
