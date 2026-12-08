@@ -531,7 +531,7 @@ dependencies = [
 
 [[package]]
 name = "geirs"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anstream",
  "anstyle",
@@ -557,7 +557,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "indexmap",
  "schemars",
@@ -569,7 +569,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "indexmap",
  "schemars",
@@ -579,7 +579,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-go"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -598,7 +598,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-java"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -617,7 +617,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-kotlin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -636,7 +636,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-python"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-rust"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -675,7 +675,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-swift"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -694,7 +694,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-lang-typescript"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -713,7 +713,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-mock"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-normalize"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -746,7 +746,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-openapi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-core",
  "indexmap",
@@ -756,7 +756,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
@@ -774,7 +774,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-registry"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-core",
  "geirs-lang-go",
@@ -791,7 +791,7 @@ dependencies = [
 
 [[package]]
 name = "geirs-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "geirs-config",
  "geirs-core",
