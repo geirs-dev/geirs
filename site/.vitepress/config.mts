@@ -108,6 +108,7 @@ export default defineConfig({
     'adr/**',
     // Repository files, not pages (CHANGELOG.md is one: it is the changelog).
     'README.md',
+    'site/README.md',
     'AGENTS.md',
     'CONTEXT.md',
     'CONTRIBUTING.md',
