@@ -453,8 +453,14 @@ onMounted(async () => {
     border-left: 1px solid var(--g-border-muted);
   }
 
+  /* Fixed, not max, heights: both panes fill in after load, and the spec pane below must not move.
+     `flex: none`, or the flex basis wins over `height` in this unsized column. */
+  .body {
+    flex: none;
+  }
+
   .files .body {
-    max-height: 240px;
+    height: 240px;
   }
 
   .spec {
@@ -462,7 +468,7 @@ onMounted(async () => {
   }
 
   .output .body {
-    max-height: 70vh;
+    height: 70vh;
   }
 
   .spec .body {
