@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "MIT OR Apache-2.0"
@@ -13,19 +13,19 @@ homepage = "https://geirshq.dev"
 exclude = ["tests/"]
 
 [workspace.dependencies]
-geirs-config = { path = "crates/geirs-config", version = "0.1.0" }
-geirs-core = { path = "crates/geirs-core", version = "0.1.0" }
-geirs-normalize = { path = "crates/geirs-normalize", version = "0.1.0" }
-geirs-openapi = { path = "crates/geirs-openapi", version = "0.1.0" }
-geirs-plugin = { path = "crates/geirs-plugin", version = "0.1.0" }
-geirs-lang-go = { path = "crates/geirs-lang-go", version = "0.1.0" }
-geirs-lang-java = { path = "crates/geirs-lang-java", version = "0.1.0" }
-geirs-lang-kotlin = { path = "crates/geirs-lang-kotlin", version = "0.1.0" }
-geirs-lang-python = { path = "crates/geirs-lang-python", version = "0.1.0" }
-geirs-lang-rust = { path = "crates/geirs-lang-rust", version = "0.1.0" }
-geirs-lang-swift = { path = "crates/geirs-lang-swift", version = "0.1.0" }
-geirs-lang-typescript = { path = "crates/geirs-lang-typescript", version = "0.1.0" }
-geirs-registry = { path = "crates/geirs-registry", version = "0.1.0" }
+geirs-config = { path = "crates/geirs-config", version = "0.1.1" }
+geirs-core = { path = "crates/geirs-core", version = "0.1.1" }
+geirs-normalize = { path = "crates/geirs-normalize", version = "0.1.1" }
+geirs-openapi = { path = "crates/geirs-openapi", version = "0.1.1" }
+geirs-plugin = { path = "crates/geirs-plugin", version = "0.1.1" }
+geirs-lang-go = { path = "crates/geirs-lang-go", version = "0.1.1" }
+geirs-lang-java = { path = "crates/geirs-lang-java", version = "0.1.1" }
+geirs-lang-kotlin = { path = "crates/geirs-lang-kotlin", version = "0.1.1" }
+geirs-lang-python = { path = "crates/geirs-lang-python", version = "0.1.1" }
+geirs-lang-rust = { path = "crates/geirs-lang-rust", version = "0.1.1" }
+geirs-lang-swift = { path = "crates/geirs-lang-swift", version = "0.1.1" }
+geirs-lang-typescript = { path = "crates/geirs-lang-typescript", version = "0.1.1" }
+geirs-registry = { path = "crates/geirs-registry", version = "0.1.1" }
 geirs-testkit = { path = "crates/geirs-testkit" }
 
 anstream = "1"
