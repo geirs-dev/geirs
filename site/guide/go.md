@@ -9,11 +9,15 @@ geirs generates a Go module with typed models and a client on `net/http`. It
 uses only the standard library. The code uses `encoding/json/v2`, so you need
 Go 1.27 or later.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=go). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 

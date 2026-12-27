@@ -9,11 +9,15 @@ geirs generates a SwiftPM package with `Codable` models and an async client on
 `URLSession`. It uses only Foundation. You need Swift 6.0 or later. The package
 supports macOS 12, iOS 15, tvOS 15 and watchOS 8.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=swift). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 

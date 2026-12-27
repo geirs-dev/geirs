@@ -558,3 +558,14 @@ html:not(.dark) .landing .when-dark {
     scroll-padding-top: 88px;
   }
 }
+
+.vp-doc .page-note p,
+.vp-doc .page-note a {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--g-muted);
+}
+
+.vp-doc .page-note a:hover {
+  color: var(--g-text);
+}

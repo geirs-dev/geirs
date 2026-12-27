@@ -9,11 +9,15 @@ geirs generates a Maven project with records, sealed interfaces and a client on
 the JDK's `java.net.http.HttpClient`. The only dependency is Jackson, version 3
 by default. The code needs Java 17 or later.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=java). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 

@@ -9,11 +9,15 @@ geirs generates a Python package with pydantic v2 models and a blocking and an
 async client on httpx2. The package needs Python 3.11 or later, and ships
 `py.typed` for type checkers.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=python). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 
