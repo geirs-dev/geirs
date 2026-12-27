@@ -180,6 +180,10 @@
   margin-top: 24px;
 }
 
+.vp-doc h3 + p {
+  margin-top: 8px;
+}
+
 /* An hr opens a section on its own; the h2 after it drops its rule. */
 .vp-doc hr {
   margin: 42px 0 0;
