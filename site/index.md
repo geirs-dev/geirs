@@ -55,12 +55,37 @@ Install the CLI, then give it your spec and a language. You don't need a configu
 
 <GStep n="01" title="Install">
 
-geirs is one binary. Install a prebuilt one, or build it with Cargo (Rust 1.97 or later).
+geirs is one binary. Build it with Cargo, or install a prebuilt one.
+
+<GLangTabs kind="install">
+<template #cargo>
+
+Any platform, with Rust 1.97 or later:
+
+```bash
+cargo install --locked geirs
+```
+
+</template>
+<template #powershell>
+
+Windows, prebuilt binary:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+```
+
+</template>
+<template #binary>
+
+macOS and Linux:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
-cargo install --locked geirs
 ```
+
+</template>
+</GLangTabs>
 
 </GStep>
 

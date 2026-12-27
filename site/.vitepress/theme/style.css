@@ -45,7 +45,7 @@
   --vp-button-brand-hover-border: #000;
   --vp-button-brand-hover-text: var(--g-bg);
 
-  --vp-code-block-bg: var(--g-surface);
+  --vp-code-block-bg: #fafafa;
   --g-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8' rx='1.5'/%3E%3Cpath d='M10.5 3.5v-.5A1 1 0 0 0 9.5 2h-6A1 1 0 0 0 2.5 3v6a1 1 0 0 0 1 1h.5'/%3E%3C/svg%3E");
   --g-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   --vp-code-color: var(--g-text);
@@ -69,6 +69,7 @@
   --vp-button-brand-hover-bg: #fff;
   --vp-button-brand-hover-border: #fff;
   --vp-c-bg-elv: #161618;
+  --vp-code-block-bg: #10141c;
 }
 
 .sr-only {
@@ -228,7 +229,7 @@
   position: relative;
   margin: 8px 0 0;
   padding-right: 46px;
-  background: var(--g-surface);
+  background: var(--vp-code-block-bg);
   border: 1px solid var(--g-border-muted);
   border-radius: 2px;
 }
@@ -243,6 +244,7 @@
 }
 
 .landing div[class*='language-'] code {
+  padding: 0;
   font-family: var(--g-mono);
   font-size: 13px;
   line-height: 1.6;
@@ -264,8 +266,8 @@
   width: 30px;
   height: 30px;
   color: var(--g-muted);
-  background: var(--g-surface);
-  border: 1px solid var(--g-border);
+  background: none;
+  border: 0;
   border-radius: 2px;
   opacity: 1;
   cursor: pointer;
@@ -280,12 +282,15 @@
   mask: var(--g-icon-copy) center / contain no-repeat;
 }
 
+.landing div[class*='language-'] > button.copy.copied {
+  color: var(--g-text);
+  background: none;
+}
+
 .landing div[class*='language-'] > button.copy:hover,
-.landing div[class*='language-'] > button.copy.copied,
 .landing div[class*='language-'] > button.copy:hover.copied {
   color: var(--g-text);
-  background: var(--g-surface);
-  border-color: var(--g-text-2);
+  background: var(--g-border-muted);
   border-radius: 2px;
 }
 

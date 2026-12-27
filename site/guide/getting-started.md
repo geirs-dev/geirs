@@ -12,14 +12,35 @@ regenerate them when the spec changes, describe them in a `geirs.toml` file.
 
 geirs is a single binary. Each release ships prebuilt binaries, and the crate is on crates.io:
 
+<GLangTabs kind="install">
+<template #cargo>
+
+Any platform, with Rust 1.97 or later:
+
 ```bash
-# Prebuilt binary, macOS and Linux
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
-# Prebuilt binary, Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
-# From crates.io, with Rust 1.97 or later
 cargo install --locked geirs
 ```
+
+</template>
+<template #powershell>
+
+Windows, prebuilt binary:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+```
+
+</template>
+<template #binary>
+
+macOS and Linux:
+
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+```
+
+</template>
+</GLangTabs>
 
 ## Generate a client
 

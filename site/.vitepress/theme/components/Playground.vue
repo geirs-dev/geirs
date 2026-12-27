@@ -453,6 +453,10 @@ onMounted(async () => {
   color: var(--g-muted);
 }
 
+.code {
+  background: var(--vp-code-block-bg);
+}
+
 .code :deep(pre) {
   margin: 0;
   padding: 12px 0;
@@ -492,15 +496,6 @@ onMounted(async () => {
 
 .dark .code :deep(.shiki span) {
   color: var(--shiki-dark);
-}
-
-/* Two GitHub theme colours fall under 4.5:1; only !important beats Shiki's inline properties. */
-.code :deep(.shiki span[style*='--shiki-light:#E36209']) {
-  --shiki-light: #b35000 !important;
-}
-
-.code :deep(.shiki span[style*='--shiki-dark:#6A737D']) {
-  --shiki-dark: #818e99 !important;
 }
 
 @media (max-width: 900px) {

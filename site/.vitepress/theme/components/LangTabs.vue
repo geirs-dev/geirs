@@ -13,16 +13,17 @@ const labels: Record<string, string> = {
   vue: 'Vue',
   react: 'React',
   solid: 'Solid',
+  binary: 'prebuilt binary',
 }
 
-const props = withDefaults(defineProps<{ kind?: 'language' | 'framework' }>(), {
+const props = withDefaults(defineProps<{ kind?: 'language' | 'framework' | 'install' }>(), {
   kind: 'language',
 })
 
 // One choice per kind for every picker on every page, so a reader picks once.
 const storageKey = props.kind === 'language' ? 'geirs:lang' : `geirs:${props.kind}`
 const pickedEvent = storageKey
-const caption = props.kind === 'language' ? 'Language' : 'Framework'
+const caption = { language: 'Language', framework: 'Framework', install: 'Install method' }[props.kind]
 
 const langs = Object.keys(useSlots())
 const id = useId()
@@ -59,7 +60,7 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
       <legend class="sr-only">{{ caption }}</legend>
       <label v-for="l in langs" :key="l">
         <input type="radio" class="sr-only" :name="id" :value="l" :checked="l === current" @change="pick(l)" />
-        <LangIcon :name="l" :size="14" />{{ labels[l] ?? l }}
+        <LangIcon v-if="kind !== 'install'" :name="l" :size="14" />{{ labels[l] ?? l }}
       </label>
     </fieldset>
     <div v-for="l in langs" v-show="l === current" :key="l" class="panel">
@@ -112,6 +113,10 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
 .segmented label:has(:focus-visible) {
   outline: 2px solid var(--g-accent);
   outline-offset: -2px;
+}
+
+.panel {
+  margin-top: 8px;
 }
 
 .panel :deep(div[class*='language-']) {

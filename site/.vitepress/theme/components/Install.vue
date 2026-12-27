@@ -77,14 +77,16 @@ button {
   width: 30px;
   height: 30px;
   color: var(--g-muted);
-  border: 1px solid var(--g-border);
   border-radius: 2px;
 }
 
 button:hover,
 button.copied {
   color: var(--g-text);
-  border-color: var(--g-text-2);
+}
+
+button:hover {
+  background: var(--g-border-muted);
 }
 
 button svg {
