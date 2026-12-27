@@ -569,3 +569,9 @@ html:not(.dark) .landing .when-dark {
 .vp-doc .page-note a:hover {
   color: var(--g-text);
 }
+
+.vp-doc .page-note code {
+  padding: 0;
+  color: inherit;
+  background: none;
+}
