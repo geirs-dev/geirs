@@ -9,7 +9,8 @@ derives the name from the spec title and the word `client`, in its own conventio
 
 A title without a usable word gives `api-client`. A title that already ends in the
 word `client` does not get a second one. The default is always a valid name: it
-keeps ASCII letters and digits only, and a leading digit gets a `v` where the
+keeps ASCII letters and digits only, after Latin letters lose their accents
+(`Café` becomes `cafe`), and a leading digit gets a `v` where the
 language refuses one. An explicit option always wins.
 
 The plugin owns the default, so flags and `geirs.toml` give the same name.

@@ -53,6 +53,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml_ng = "0.10"
 thiserror = "2"
 toml = "1.2"
+unicode-normalization = "0.1"
 ureq = "3"
 
 [workspace.lints.rust]
