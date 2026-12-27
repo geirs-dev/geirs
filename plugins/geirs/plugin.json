@@ -19,12 +19,16 @@
     "com.openai": {
       "interface": {
         "displayName": "geirs",
-        "shortDescription": "Typed API clients from OpenAPI specs",
+        "shortDescription": "OpenAPI to typed API clients",
+        "longDescription": "geirs reads an OpenAPI 3.0 or 3.1 spec and generates a typed API client in Rust, Python, Go, TypeScript, Swift, Kotlin or Java. The client is plain source code that you commit to your project.\n\nThis plugin teaches your coding agent to use geirs: set up geirs.toml, generate clients, regenerate them when the spec changes, find what a spec uses that geirs does not support, and check in CI that clients are up to date.\n\nThe plugin contains instructions only. The agent runs the geirs command in your project, and installs it from the project's GitHub releases or crates.io if it is missing.",
         "developerName": "geirs",
         "category": "Developer Tools",
         "websiteURL": "https://geirshq.dev",
+        "supportURL": "https://github.com/geirs-dev/geirs/issues",
         "defaultPrompt": [
-          "Generate a typed client from openapi.yaml with geirs."
+          "Generate a typed Python client from openapi.yaml with geirs.",
+          "Add a TypeScript client with zod models to our geirs.toml.",
+          "openapi.yaml changed. Regenerate the clients and fix the code that uses them."
         ]
       }
     }
