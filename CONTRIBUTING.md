@@ -157,9 +157,8 @@ round-trip and conformance).
 
 **Documentation.** User docs are [`README.md`](README.md), `docs/` and
 the website under `site/` (`cd site && npm ci && npm run dev`). Keep
-[`site/public/llms.txt`](site/public/llms.txt) and the Claude Code skill
-in [`.claude/skills/geirs/`](.claude/skills/geirs/SKILL.md) in step with
-the CLI and `docs/config.md`.
+[`site/public/llms.txt`](site/public/llms.txt) and the agent skill in
+[`plugins/geirs/`](plugins/geirs/skills/geirs/SKILL.md) in step with the CLI and `docs/config.md`.
 
 ## Rules of the codebase
 

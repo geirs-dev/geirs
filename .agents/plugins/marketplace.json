@@ -1,0 +1,20 @@
+{
+  "name": "geirs",
+  "interface": {
+    "displayName": "geirs"
+  },
+  "plugins": [
+    {
+      "name": "geirs",
+      "source": {
+        "source": "local",
+        "path": "./plugins/geirs"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

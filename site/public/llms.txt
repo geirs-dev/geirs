@@ -22,6 +22,14 @@ With Cargo (Rust 1.97 or later):
 
     cargo install --locked geirs
 
+## Agent skill
+
+The geirs skill holds the quickstart and the common pitfalls. Install it once per user or project:
+
+    claude plugin install geirs --marketplace geirs-dev/geirs   # Claude Code 2.1.275 or later
+    codex plugin marketplace add geirs-dev/geirs && codex plugin add geirs@geirs   # Codex
+    npx skills add geirs-dev/geirs                              # any agent that reads Agent Skills
+
 ## Use
 
     geirs init                                   # writes geirs.toml (asks for spec, languages, backends, output)
@@ -86,6 +94,7 @@ From spec to first call: generated files, project setup, calls, errors and types
 - [README](https://github.com/geirs-dev/geirs/blob/main/README.md): install and quickstart
 - [Getting started](https://geirshq.dev/guide/getting-started): install, generate, check clients in CI
 - [Commands](https://geirshq.dev/guide/commands): every command and flag
+- [Coding agents](https://geirshq.dev/guide/agents): install the geirs skill in Claude Code, Codex and other agents
 - [Playground](https://geirshq.dev/playground): real output for every language and backend
 - [Configuration](https://geirshq.dev/docs/config): every `geirs.toml` key and plugin option
 - [Configuration guide](https://geirshq.dev/guide/configuration): filters, renames, type overrides, each language's options

@@ -23,5 +23,5 @@
 - [ ] A new construct, rule or diagnostic has a fixture under `fixtures/specs/` (and a conformance scenario if it has operations)
 - [ ] A config, option or capability change has run `GEIRS_UPDATE_DOCS=1 cargo test -p geirs --test docs`
 - [ ] The title is `type(scope): subject` and reads well as a changelog line. A breaking change has `!` and a `BREAKING CHANGE:` line below
-- [ ] I updated the docs that the change affects (`docs/`, `site/`, `site/public/llms.txt`, `.claude/skills/geirs/`)
+- [ ] I updated the docs that the change affects (`docs/`, `site/`, `site/public/llms.txt`, `plugins/geirs/`)
 - [ ] The change leaves the contracts alone (IR, plugin traits, `geirs.toml` schema, test formats), or an issue agreed it

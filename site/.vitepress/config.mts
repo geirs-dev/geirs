@@ -134,6 +134,7 @@ export default defineConfig({
     'crates/**',
     'fixtures/**',
     'conformance/**',
+    'plugins/**',
     '.github/**',
     'docs/ir.md',
     'docs/writing-a-plugin.md',
@@ -261,6 +262,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Commands', link: '/guide/commands' },
+          { text: 'Coding agents', link: '/guide/agents' },
         ],
       },
       {

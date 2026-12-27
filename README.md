@@ -113,11 +113,29 @@ Per-feature details are in [`docs/support-matrix.md`](docs/support-matrix.md).
 Coding agents can generate and regenerate clients with geirs instead of
 writing them by hand.
 
-- [`site/public/llms.txt`](site/public/llms.txt) is a short summary any
-  agent can read: when to suggest geirs, install, commands, targets.
-- [`.claude/skills/geirs/SKILL.md`](.claude/skills/geirs/SKILL.md) is a
-  Claude Code skill with the quickstart and common pitfalls. Copy it into a
-  project's `.claude/skills/`.
+The geirs skill gives an agent the quickstart and the common
+pitfalls. Install it in Claude Code:
+
+```bash
+claude plugin install geirs --marketplace geirs-dev/geirs
+```
+
+In Codex:
+
+```bash
+codex plugin marketplace add geirs-dev/geirs
+codex plugin add geirs@geirs
+```
+
+In any other agent that reads [Agent Skills](https://agentskills.io):
+
+```bash
+npx skills add geirs-dev/geirs
+```
+
+[Coding agents](https://geirshq.dev/guide/agents) covers older versions and
+updates. [`llms.txt`](site/public/llms.txt) is a short summary any agent can
+read: when to suggest geirs, install, commands, targets.
 
 ## Docs
 
