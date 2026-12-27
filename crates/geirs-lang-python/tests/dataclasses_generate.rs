@@ -196,10 +196,11 @@ fn structs_are_slotted_keyword_dataclasses_with_codecs() {
 fn reserved_words_get_a_suffix_and_keep_their_wire_name() {
     let g = run(&fixture("reserved-words"), &dataclasses(""));
     let m = models(&g);
-    assert!(m.contains("    type_: str | None = None\n"), "{m}");
-    assert!(m.contains("type_=data.optional(\"type\", "), "{m}");
+    assert!(m.contains("    type: str | None = None\n"), "{m}");
+    assert!(m.contains("    import_: str | None = None\n"), "{m}");
+    assert!(m.contains("import_=data.optional(\"import\", "), "{m}");
     assert!(
-        m.contains("\"type\": _model_runtime.absent_if_none(self.type_)"),
+        m.contains("\"import\": _model_runtime.absent_if_none(self.import_)"),
         "{m}"
     );
 }
@@ -211,7 +212,7 @@ fn unions_have_variant_classes_aliases_and_decoders() {
     assert!(m.contains("class ShapeCircleVariant(ShapeCircle):"), "{m}");
     assert!(
         m.contains(
-            "type_: typing.Literal[\"circle\"] = dataclasses.field(default=\"circle\", init=False)"
+            "type: typing.Literal[\"circle\"] = dataclasses.field(default=\"circle\", init=False)"
         ),
         "{m}"
     );

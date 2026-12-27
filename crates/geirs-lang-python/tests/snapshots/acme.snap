@@ -538,7 +538,7 @@ class Carrier(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
     name: str
     credential: CarrierCredential
     service_levels: list[str]
@@ -880,7 +880,7 @@ class ImportReport(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(alias="id")
+    id: str | None
     name: str
 
     shipments: int = pydantic.Field(ge=0)
@@ -913,7 +913,7 @@ class ImportShipmentsPayload(pydantic.BaseModel):
     )
 
     content: str
-    format_: ManifestFormat = pydantic.Field(alias="format")
+    format: ManifestFormat
 
     dry_run: bool | None = None
     """Server default `false`."""
@@ -1016,26 +1016,26 @@ class LegOperationLegMerge(pydantic.BaseModel):
 class LegOperationLegSplitVariant(LegOperationLegSplit):
     """The `leg_split` variant of `LegOperation`."""
 
-    type_: typing.Literal["leg_split"] = pydantic.Field("leg_split", alias="type")
+    type: typing.Literal["leg_split"] = "leg_split"
     """Always `leg_split`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class LegOperationLegMergeVariant(LegOperationLegMerge):
     """The `leg_merge` variant of `LegOperation`."""
 
-    type_: typing.Literal["leg_merge"] = pydantic.Field("leg_merge", alias="type")
+    type: typing.Literal["leg_merge"] = "leg_merge"
     """Always `leg_merge`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 LegOperation: typing.TypeAlias = typing.Annotated[
     LegOperationLegSplitVariant | LegOperationLegMergeVariant,
-    pydantic.Field(discriminator="type_"),
+    pydantic.Field(discriminator="type"),
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -1193,7 +1193,7 @@ class OperatorRef(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
     name: str
 
 
@@ -1217,25 +1217,25 @@ from .stock_item import StockItem
 class PackageContentItem(StockItem):
     """The `item` variant of `PackageContent`."""
 
-    type_: typing.Literal["item"] = pydantic.Field("item", alias="type")
+    type: typing.Literal["item"] = "item"
     """Always `item`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class PackageContentHazardous(HazardousItem):
     """The `hazardous` variant of `PackageContent`."""
 
-    type_: typing.Literal["hazardous"] = pydantic.Field("hazardous", alias="type")
+    type: typing.Literal["hazardous"] = "hazardous"
     """Always `hazardous`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 PackageContent: typing.TypeAlias = typing.Annotated[
-    PackageContentItem | PackageContentHazardous, pydantic.Field(discriminator="type_")
+    PackageContentItem | PackageContentHazardous, pydantic.Field(discriminator="type")
 ]
 """One line of a packing list.
 
@@ -1290,21 +1290,21 @@ class PackageSpecPallet(pydantic.BaseModel):
 class PackageSpecBoxVariant(PackageSpecBox):
     """The `box` variant of `PackageSpec`."""
 
-    type_: typing.Literal["box"] = pydantic.Field("box", alias="type")
+    type: typing.Literal["box"] = "box"
     """Always `box`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class PackageSpecPalletVariant(PackageSpecPallet):
     """The `pallet` variant of `PackageSpec`."""
 
-    type_: typing.Literal["pallet"] = pydantic.Field("pallet", alias="type")
+    type: typing.Literal["pallet"] = "pallet"
     """Always `pallet`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class PackageSpecEnvelope(pydantic.BaseModel):
@@ -1317,16 +1317,16 @@ class PackageSpecEnvelope(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: typing.Literal["envelope"] = pydantic.Field("envelope", alias="type")
+    type: typing.Literal["envelope"] = "envelope"
     """Always `envelope`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 PackageSpec: typing.TypeAlias = typing.Annotated[
     PackageSpecBoxVariant | PackageSpecPalletVariant | PackageSpecEnvelope,
-    pydantic.Field(discriminator="type_"),
+    pydantic.Field(discriminator="type"),
 ]
 """How the shipment is packed.
 
@@ -1492,7 +1492,7 @@ class Shipment(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: uuid.UUID = pydantic.Field(alias="id")
+    id: uuid.UUID
     tracking_code: str
     status: ShipmentStatus
     warehouse_id: str
@@ -1712,26 +1712,26 @@ class StopOperationStopRemove(pydantic.BaseModel):
 class StopOperationStopAddVariant(StopOperationStopAdd):
     """The `stop_add` variant of `StopOperation`."""
 
-    type_: typing.Literal["stop_add"] = pydantic.Field("stop_add", alias="type")
+    type: typing.Literal["stop_add"] = "stop_add"
     """Always `stop_add`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class StopOperationStopRemoveVariant(StopOperationStopRemove):
     """The `stop_remove` variant of `StopOperation`."""
 
-    type_: typing.Literal["stop_remove"] = pydantic.Field("stop_remove", alias="type")
+    type: typing.Literal["stop_remove"] = "stop_remove"
     """Always `stop_remove`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 StopOperation: typing.TypeAlias = typing.Annotated[
     StopOperationStopAddVariant | StopOperationStopRemoveVariant,
-    pydantic.Field(discriminator="type_"),
+    pydantic.Field(discriminator="type"),
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -1925,7 +1925,7 @@ class Warehouse(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
     name: str
     description: str
     region: Region
@@ -2076,8 +2076,8 @@ class Zone(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int = pydantic.Field(alias="id", ge=0)
-    """`id_ >= 0`."""
+    id: int = pydantic.Field(ge=0)
+    """`id >= 0`."""
 
     name: str
 

@@ -199,7 +199,7 @@ class ChainLink(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    next_: Chain | None = pydantic.Field(default=None, alias="next")
+    next: Chain | None = None
 
 
 Chain: typing.TypeAlias = tuple[str, ChainLink]
@@ -350,7 +350,7 @@ class Place(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
     coords: PlaceCoords
     path: list[Point] | None = None
     stop: Stop | None = None

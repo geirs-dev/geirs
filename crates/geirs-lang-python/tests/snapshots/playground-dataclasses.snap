@@ -1205,9 +1205,7 @@ from .owner import Owner, decode_owner
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Starship:
-    id_: int
-    """Sent as `id`."""
-
+    id: int
     name: str
     status: StarshipStatus
 
@@ -1227,7 +1225,7 @@ class Starship:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_int),
+            id=data.required("id", _model_runtime.decode_int),
             name=data.required("name", _model_runtime.decode_str),
             status=data.required("status", _model_runtime.str_enum(StarshipStatus)),
             bay=data.optional("bay", _model_runtime.decode_str),
@@ -1242,7 +1240,7 @@ class Starship:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "status": self.status,
                 "bay": _model_runtime.absent_if_none(self.bay),
@@ -1257,7 +1255,7 @@ class Starship:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
                 ("status", self.status, None),
                 ("bay", self.bay, None),

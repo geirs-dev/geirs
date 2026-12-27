@@ -536,7 +536,7 @@ class Left(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int = pydantic.Field(alias="id")
+    id: int
     left: int | None = None
 
 
@@ -767,7 +767,7 @@ class Right(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int = pydantic.Field(alias="id")
+    id: int
     right: int | None = None
 
 
@@ -943,7 +943,7 @@ class Branch(pydantic.BaseModel):
     )
 
     total: int
-    next_: Tree | None = pydantic.Field(default=None, alias="next")
+    next: Tree | None = None
 
 
 Tree = typing_extensions.TypeAliasType(

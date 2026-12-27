@@ -179,7 +179,7 @@ class Base(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
 
 
 Base.model_rebuild()
@@ -287,7 +287,7 @@ class Tagged(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
 
 
 Tagged.model_rebuild()

@@ -918,9 +918,7 @@ from .enums import BlockOperationType
 class BlockOperation:
     """A single-member oneOf is its member (a struct here)."""
 
-    type_: BlockOperationType
-    """Sent as `type`."""
-
+    type: BlockOperationType
     block_id: str
 
     @classmethod
@@ -928,14 +926,14 @@ class BlockOperation:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            type_=data.required("type", _model_runtime.str_enum(BlockOperationType)),
+            type=data.required("type", _model_runtime.str_enum(BlockOperationType)),
             block_id=data.required("block_id", _model_runtime.decode_str),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"type": self.type_, "block_id": self.block_id}
+            {"type": self.type, "block_id": self.block_id}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -943,7 +941,7 @@ class BlockOperation:
         _model_runtime.check_fields(
             path,
             (
-                ("type", self.type_, None),
+                ("type", self.type, None),
                 ("block_id", self.block_id, None),
             ),
         )
@@ -1210,18 +1208,15 @@ class TextOperationTextDelete:
 class TextOperationTextInsertVariant(TextOperationTextInsert):
     """The `text_insert` variant of `TextOperation`."""
 
-    type_: typing.Literal["text_insert"] = dataclasses.field(
+    type: typing.Literal["text_insert"] = dataclasses.field(
         default="text_insert", init=False
     )
-    """Always `text_insert`.
-
-    Sent as `type`.
-    """
+    """Always `text_insert`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, TextOperationTextInsert.to_json_value(self)
+            "type", self.type, TextOperationTextInsert.to_json_value(self)
         )
 
 
@@ -1229,18 +1224,15 @@ class TextOperationTextInsertVariant(TextOperationTextInsert):
 class TextOperationTextDeleteVariant(TextOperationTextDelete):
     """The `text_delete` variant of `TextOperation`."""
 
-    type_: typing.Literal["text_delete"] = dataclasses.field(
+    type: typing.Literal["text_delete"] = dataclasses.field(
         default="text_delete", init=False
     )
-    """Always `text_delete`.
-
-    Sent as `type`.
-    """
+    """Always `text_delete`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, TextOperationTextDelete.to_json_value(self)
+            "type", self.type, TextOperationTextDelete.to_json_value(self)
         )
 
 
@@ -1251,11 +1243,8 @@ class TextOperationUnknown:
     It is kept as received and written back unchanged.
     """
 
-    type_: str
-    """The tag as received.
-
-    Sent as `type`.
-    """
+    type: str
+    """The tag as received."""
 
     properties: dict[str, typing.Any] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -1267,9 +1256,7 @@ class TextOperationUnknown:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.expect_object(value, path)
         return cls(
-            type_=_model_runtime.required(
-                data, "type", path, _model_runtime.decode_str
-            ),
+            type=_model_runtime.required(data, "type", path, _model_runtime.decode_str),
             properties=_model_runtime.extras(
                 data, ("type",), path, _model_runtime.decode_any
             ),
@@ -1277,7 +1264,7 @@ class TextOperationUnknown:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.json_object({**self.properties, "type": self.type_})
+        return _model_runtime.json_object({**self.properties, "type": self.type})
 
 
 TextOperation: typing.TypeAlias = (

@@ -231,7 +231,7 @@ impl CodecContract for DataclassesCodec {
                 .map(|(n, _)| n),
             _ => None,
         }
-        .unwrap_or_else(|| crate::naming::value_name(&part.name));
+        .unwrap_or_else(|| cx.naming().field_name(&part.name));
         Snippet::new(format!("{form}.{field}"))
     }
 

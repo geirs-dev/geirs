@@ -297,7 +297,7 @@ class Node(pydantic.BaseModel):
     )
 
     value: str
-    next_: Node | None = pydantic.Field(default=None, alias="next")
+    next: Node | None = None
 
 
 Node.model_rebuild()

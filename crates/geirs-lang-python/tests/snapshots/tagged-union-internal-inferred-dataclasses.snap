@@ -1066,16 +1066,13 @@ class ShapeRectangle:
 class ShapeCircleVariant(ShapeCircle):
     """A circle."""
 
-    type_: typing.Literal["circle"] = dataclasses.field(default="circle", init=False)
-    """Always `circle`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["circle"] = dataclasses.field(default="circle", init=False)
+    """Always `circle`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, ShapeCircle.to_json_value(self)
+            "type", self.type, ShapeCircle.to_json_value(self)
         )
 
 
@@ -1083,18 +1080,15 @@ class ShapeCircleVariant(ShapeCircle):
 class ShapeRectangleVariant(ShapeRectangle):
     """The `rectangle` variant of `Shape`."""
 
-    type_: typing.Literal["rectangle"] = dataclasses.field(
+    type: typing.Literal["rectangle"] = dataclasses.field(
         default="rectangle", init=False
     )
-    """Always `rectangle`.
-
-    Sent as `type`.
-    """
+    """Always `rectangle`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, ShapeRectangle.to_json_value(self)
+            "type", self.type, ShapeRectangle.to_json_value(self)
         )
 
 
@@ -1102,11 +1096,8 @@ class ShapeRectangleVariant(ShapeRectangle):
 class ShapePoint:
     """A unit variant (only the tag)."""
 
-    type_: typing.Literal["point"] = dataclasses.field(default="point", init=False)
-    """Always `point`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["point"] = dataclasses.field(default="point", init=False)
+    """Always `point`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1116,7 +1107,7 @@ class ShapePoint:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 @dataclasses.dataclass(slots=True, kw_only=True)
@@ -1126,11 +1117,8 @@ class ShapeUnknown:
     It is kept as received and written back unchanged.
     """
 
-    type_: str
-    """The tag as received.
-
-    Sent as `type`.
-    """
+    type: str
+    """The tag as received."""
 
     properties: dict[str, typing.Any] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -1142,9 +1130,7 @@ class ShapeUnknown:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.expect_object(value, path)
         return cls(
-            type_=_model_runtime.required(
-                data, "type", path, _model_runtime.decode_str
-            ),
+            type=_model_runtime.required(data, "type", path, _model_runtime.decode_str),
             properties=_model_runtime.extras(
                 data, ("type",), path, _model_runtime.decode_any
             ),
@@ -1152,7 +1138,7 @@ class ShapeUnknown:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.json_object({**self.properties, "type": self.type_})
+        return _model_runtime.json_object({**self.properties, "type": self.type})
 
 
 Shape: typing.TypeAlias = (

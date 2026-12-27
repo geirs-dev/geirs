@@ -1103,9 +1103,7 @@ from pkg import _model_runtime
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Node:
     value: str
-
-    next_: Node | None = None
-    """Sent as `next`."""
+    next: Node | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1113,13 +1111,13 @@ class Node:
         data = _model_runtime.Object(value, path)
         return cls(
             value=data.required("value", _model_runtime.decode_str),
-            next_=data.optional("next", Node.from_json_value),
+            next=data.optional("next", Node.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"value": self.value, "next": _model_runtime.absent_if_none(self.next_)}
+            {"value": self.value, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1128,7 +1126,7 @@ class Node:
             path,
             (
                 ("value", self.value, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 === src/pkg/models/tree.py ===

@@ -893,9 +893,7 @@ from .user import User
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Doc:
-    id_: str | None = None
-    """Sent as `id`."""
-
+    id: str | None = None
     author: User | None = None
 
     @classmethod
@@ -903,7 +901,7 @@ class Doc:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_str),
+            id=data.optional("id", _model_runtime.decode_str),
             author=data.optional("author", User.from_json_value),
         )
 
@@ -911,7 +909,7 @@ class Doc:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": _model_runtime.absent_if_none(self.id_),
+                "id": _model_runtime.absent_if_none(self.id),
                 "author": _model_runtime.absent_if_none(self.author),
             }
         )
@@ -921,7 +919,7 @@ class Doc:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("author", self.author, None),
             ),
         )

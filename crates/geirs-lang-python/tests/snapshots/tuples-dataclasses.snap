@@ -951,26 +951,25 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class ChainLink:
-    next_: Chain | None = None
-    """Sent as `next`."""
+    next: Chain | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
-        return cls(next_=data.optional("next", decode_chain))
+        return cls(next=data.optional("next", decode_chain))
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"next": _model_runtime.absent_if_none(self.next_)}
+            {"next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
         """Checks the constraints of the API description; raises `_model_runtime.ValidationError`."""
         _model_runtime.check_fields(
             path,
-            (("next", self.next_, None),),
+            (("next", self.next, None),),
         )
 
 
@@ -1200,9 +1199,7 @@ from .stop import Stop, decode_stop
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Place:
-    id_: str
-    """Sent as `id`."""
-
+    id: str
     coords: PlaceCoords
     path: list[Point] | None = None
     stop: Stop | None = None
@@ -1215,7 +1212,7 @@ class Place:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             coords=data.required("coords", decode_place_coords),
             path=data.optional("path", _model_runtime.list_of(decode_point)),
             stop=data.optional("stop", decode_stop),
@@ -1228,7 +1225,7 @@ class Place:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "coords": self.coords,
                 "path": _model_runtime.absent_if_none(self.path),
                 "stop": _model_runtime.absent_if_none(self.stop),
@@ -1243,7 +1240,7 @@ class Place:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("coords", self.coords, None),
                 ("path", self.path, None),
                 ("stop", self.stop, None),

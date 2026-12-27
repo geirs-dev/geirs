@@ -249,7 +249,7 @@ class BlockOperation(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: BlockOperationType = pydantic.Field(alias="type")
+    type: BlockOperationType
     block_id: str
 
 
@@ -451,21 +451,21 @@ class TextOperationTextDelete(pydantic.BaseModel):
 class TextOperationTextInsertVariant(TextOperationTextInsert):
     """The `text_insert` variant of `TextOperation`."""
 
-    type_: typing.Literal["text_insert"] = pydantic.Field("text_insert", alias="type")
+    type: typing.Literal["text_insert"] = "text_insert"
     """Always `text_insert`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class TextOperationTextDeleteVariant(TextOperationTextDelete):
     """The `text_delete` variant of `TextOperation`."""
 
-    type_: typing.Literal["text_delete"] = pydantic.Field("text_delete", alias="type")
+    type: typing.Literal["text_delete"] = "text_delete"
     """Always `text_delete`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class TextOperationUnknown(pydantic.BaseModel):
@@ -481,7 +481,7 @@ class TextOperationUnknown(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: str = pydantic.Field(alias="type")
+    type: str
     """The tag as received."""
 
 
@@ -491,7 +491,7 @@ TextOperation: typing.TypeAlias = typing.Annotated[
     | typing.Annotated[TextOperationUnknown, pydantic.Tag(_model_runtime.UNKNOWN_TAG)],
     pydantic.Discriminator(
         _model_runtime.TagDiscriminator(
-            "type", "type_", frozenset({"text_delete", "text_insert"})
+            "type", "type", frozenset({"text_delete", "text_insert"})
         )
     ),
 ]

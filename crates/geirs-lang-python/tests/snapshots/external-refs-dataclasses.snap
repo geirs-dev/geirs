@@ -1148,9 +1148,7 @@ from .enums import Tag
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Pet:
-    id_: uuid.UUID
-    """Sent as `id`."""
-
+    id: uuid.UUID
     name: str
     owner: Owner | None = None
 
@@ -1159,7 +1157,7 @@ class Pet:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_uuid),
+            id=data.required("id", _model_runtime.decode_uuid),
             name=data.required("name", _model_runtime.decode_str),
             owner=data.optional("owner", Owner.from_json_value),
         )
@@ -1168,7 +1166,7 @@ class Pet:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "owner": _model_runtime.absent_if_none(self.owner),
             }
@@ -1179,7 +1177,7 @@ class Pet:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
                 ("owner", self.owner, None),
             ),

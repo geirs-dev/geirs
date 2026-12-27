@@ -586,7 +586,7 @@ class SmallTree(pydantic.BaseModel):
     )
 
     v: int
-    next_: Tree | None = pydantic.Field(default=None, alias="next")
+    next: Tree | None = None
 
 
 class BigTree(pydantic.BaseModel):
@@ -599,7 +599,7 @@ class BigTree(pydantic.BaseModel):
 
     v: int
     w: int
-    next_: Tree | None = pydantic.Field(default=None, alias="next")
+    next: Tree | None = None
 
 
 Tree: typing.TypeAlias = typing.Annotated[

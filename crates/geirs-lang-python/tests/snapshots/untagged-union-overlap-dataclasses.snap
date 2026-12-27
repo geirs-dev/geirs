@@ -1319,9 +1319,7 @@ from pkg import _model_runtime
 @dataclasses.dataclass(slots=True, kw_only=True)
 class SmallTree:
     v: int
-
-    next_: Tree | None = None
-    """Sent as `next`."""
+    next: Tree | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1329,13 +1327,13 @@ class SmallTree:
         data = _model_runtime.Object(value, path)
         return cls(
             v=data.required("v", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tree),
+            next=data.optional("next", decode_tree),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"v": self.v, "next": _model_runtime.absent_if_none(self.next_)}
+            {"v": self.v, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1344,7 +1342,7 @@ class SmallTree:
             path,
             (
                 ("v", self.v, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 
@@ -1353,9 +1351,7 @@ class SmallTree:
 class BigTree:
     v: int
     w: int
-
-    next_: Tree | None = None
-    """Sent as `next`."""
+    next: Tree | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1364,17 +1360,13 @@ class BigTree:
         return cls(
             v=data.required("v", _model_runtime.decode_int),
             w=data.required("w", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tree),
+            next=data.optional("next", decode_tree),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {
-                "v": self.v,
-                "w": self.w,
-                "next": _model_runtime.absent_if_none(self.next_),
-            }
+            {"v": self.v, "w": self.w, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1384,7 +1376,7 @@ class BigTree:
             (
                 ("v", self.v, None),
                 ("w", self.w, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 

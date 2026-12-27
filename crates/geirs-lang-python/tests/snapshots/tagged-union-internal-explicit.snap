@@ -290,7 +290,7 @@ class EventCreated(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 class EventCreatedVariant(EventCreated):

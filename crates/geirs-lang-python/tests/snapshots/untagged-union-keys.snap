@@ -842,7 +842,7 @@ class ChainX(pydantic.BaseModel):
     )
 
     x: int
-    next_: ChainX | None = pydantic.Field(default=None, alias="next")
+    next: ChainX | None = None
 
 
 ChainX.model_rebuild()
@@ -866,7 +866,7 @@ class ChainY(pydantic.BaseModel):
     )
 
     y: int
-    next_: ChainY | None = pydantic.Field(default=None, alias="next")
+    next: ChainY | None = None
 
 
 ChainY.model_rebuild()
@@ -1262,7 +1262,7 @@ class ExtraX(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int | None = pydantic.Field(default=None, alias="id")
+    id: int | None = None
 
 
 ExtraX.model_rebuild()
@@ -1287,7 +1287,7 @@ class ExtraY(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int | None = pydantic.Field(default=None, alias="id")
+    id: int | None = None
 
 
 ExtraY.model_rebuild()
@@ -1423,11 +1423,11 @@ class InternalXOne(pydantic.BaseModel):
 class InternalXOneVariant(InternalXOne):
     """The `one` variant of `InternalX`."""
 
-    type_: typing.Literal["one"] = pydantic.Field("one", alias="type")
+    type: typing.Literal["one"] = "one"
     """Always `one`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class InternalXTwo(pydantic.BaseModel):
@@ -1440,15 +1440,15 @@ class InternalXTwo(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: typing.Literal["two"] = pydantic.Field("two", alias="type")
+    type: typing.Literal["two"] = "two"
     """Always `two`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 InternalX: typing.TypeAlias = typing.Annotated[
-    InternalXOneVariant | InternalXTwo, pydantic.Field(discriminator="type_")
+    InternalXOneVariant | InternalXTwo, pydantic.Field(discriminator="type")
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -1484,11 +1484,11 @@ class InternalYOne(pydantic.BaseModel):
 class InternalYOneVariant(InternalYOne):
     """The `one` variant of `InternalY`."""
 
-    type_: typing.Literal["one"] = pydantic.Field("one", alias="type")
+    type: typing.Literal["one"] = "one"
     """Always `one`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class InternalYTwo(pydantic.BaseModel):
@@ -1501,15 +1501,15 @@ class InternalYTwo(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: typing.Literal["two"] = pydantic.Field("two", alias="type")
+    type: typing.Literal["two"] = "two"
     """Always `two`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 InternalY: typing.TypeAlias = typing.Annotated[
-    InternalYOneVariant | InternalYTwo, pydantic.Field(discriminator="type_")
+    InternalYOneVariant | InternalYTwo, pydantic.Field(discriminator="type")
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -1860,7 +1860,7 @@ class Open(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int = pydantic.Field(alias="id")
+    id: int
     a_b: int | None = pydantic.Field(default=None, alias='a"b')
 
 
@@ -2170,7 +2170,7 @@ class RecA(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    next_: Rec | None = pydantic.Field(default=None, alias="next")
+    next: Rec | None = None
     data: NeedX
 
 
@@ -2182,7 +2182,7 @@ class RecB(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    next_: Rec | None = pydantic.Field(default=None, alias="next")
+    next: Rec | None = None
     data: NeedY
 
 
@@ -2283,7 +2283,7 @@ class TieA(pydantic.BaseModel):
 
     v: int
     a: int | None = None
-    next_: Tie | None = pydantic.Field(default=None, alias="next")
+    next: Tie | None = None
 
 
 class TieB(pydantic.BaseModel):
@@ -2296,7 +2296,7 @@ class TieB(pydantic.BaseModel):
 
     v: int
     b: int | None = None
-    next_: Tie | None = pydantic.Field(default=None, alias="next")
+    next: Tie | None = None
 
 
 Tie: typing.TypeAlias = typing.Annotated[

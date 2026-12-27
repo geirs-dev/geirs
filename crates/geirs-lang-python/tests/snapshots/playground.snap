@@ -381,7 +381,7 @@ class Starship(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: int = pydantic.Field(alias="id")
+    id: int
     name: str
     status: StarshipStatus
 

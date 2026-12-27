@@ -99,10 +99,8 @@ with Client(
     print(f"{len(ships)} starships")
 
     ship = client.dock_starship(models.NewStarship(name="Aurora", bay="B4"))
-    print(f"docked starship {ship.id_}")
+    print(f"docked starship {ship.id}")
 ```
-
-The `id` field is `id_` in Python, and still `id` in the JSON.
 
 `AsyncClient` has the same methods:
 
@@ -171,6 +169,9 @@ except httpx2.HTTPError as e:
 | optional (`bay`) | `bay: str \| None = None` |
 | required and nullable (`captain`) | `captain: str \| None`, no default |
 | optional and nullable (`note`) | `note: str \| None = None` |
+
+A field whose name would break the class gets a trailing `_`, such as `from_` or
+`list_`. The JSON keeps the original name.
 
 With pydantic, `model_fields_set` tells an absent `note` from a `null` one. A
 field you never set is left out of the request. A field you set to `None` is

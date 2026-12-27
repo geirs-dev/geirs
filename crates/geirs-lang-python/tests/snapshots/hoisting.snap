@@ -175,7 +175,7 @@ class CreateOrder201Response(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 CreateOrder201Response.model_rebuild()

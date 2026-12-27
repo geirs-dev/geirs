@@ -1617,9 +1617,7 @@ from pkg import _model_runtime
 @dataclasses.dataclass(slots=True, kw_only=True)
 class ChainX:
     x: int
-
-    next_: ChainX | None = None
-    """Sent as `next`."""
+    next: ChainX | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1627,13 +1625,13 @@ class ChainX:
         data = _model_runtime.Object(value, path)
         return cls(
             x=data.required("x", _model_runtime.decode_int),
-            next_=data.optional("next", ChainX.from_json_value),
+            next=data.optional("next", ChainX.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"x": self.x, "next": _model_runtime.absent_if_none(self.next_)}
+            {"x": self.x, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1642,7 +1640,7 @@ class ChainX:
             path,
             (
                 ("x", self.x, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 === src/pkg/models/chain_y.py ===
@@ -1662,9 +1660,7 @@ from pkg import _model_runtime
 @dataclasses.dataclass(slots=True, kw_only=True)
 class ChainY:
     y: int
-
-    next_: ChainY | None = None
-    """Sent as `next`."""
+    next: ChainY | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1672,13 +1668,13 @@ class ChainY:
         data = _model_runtime.Object(value, path)
         return cls(
             y=data.required("y", _model_runtime.decode_int),
-            next_=data.optional("next", ChainY.from_json_value),
+            next=data.optional("next", ChainY.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"y": self.y, "next": _model_runtime.absent_if_none(self.next_)}
+            {"y": self.y, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1687,7 +1683,7 @@ class ChainY:
             path,
             (
                 ("y", self.y, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 === src/pkg/models/dir_x.py ===
@@ -2202,8 +2198,7 @@ from .need_x import NeedX
 class ExtraX:
     """Properties the schema does not declare are kept in `additional_properties`."""
 
-    id_: int | None = None
-    """Sent as `id`."""
+    id: int | None = None
 
     additional_properties: dict[str, NeedX] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -2215,17 +2210,14 @@ class ExtraX:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_int),
+            id=data.optional("id", _model_runtime.decode_int),
             additional_properties=data.extras(("id",), NeedX.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {
-                **self.additional_properties,
-                "id": _model_runtime.absent_if_none(self.id_),
-            }
+            {**self.additional_properties, "id": _model_runtime.absent_if_none(self.id)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -2233,7 +2225,7 @@ class ExtraX:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 (None, self.additional_properties, None),
             ),
         )
@@ -2257,8 +2249,7 @@ from .need_y import NeedY
 class ExtraY:
     """Properties the schema does not declare are kept in `additional_properties`."""
 
-    id_: int | None = None
-    """Sent as `id`."""
+    id: int | None = None
 
     additional_properties: dict[str, NeedY] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -2270,17 +2261,14 @@ class ExtraY:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_int),
+            id=data.optional("id", _model_runtime.decode_int),
             additional_properties=data.extras(("id",), NeedY.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {
-                **self.additional_properties,
-                "id": _model_runtime.absent_if_none(self.id_),
-            }
+            {**self.additional_properties, "id": _model_runtime.absent_if_none(self.id)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -2288,7 +2276,7 @@ class ExtraY:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 (None, self.additional_properties, None),
             ),
         )
@@ -2483,16 +2471,13 @@ class InternalXOne:
 class InternalXOneVariant(InternalXOne):
     """The `one` variant of `InternalX`."""
 
-    type_: typing.Literal["one"] = dataclasses.field(default="one", init=False)
-    """Always `one`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["one"] = dataclasses.field(default="one", init=False)
+    """Always `one`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, InternalXOne.to_json_value(self)
+            "type", self.type, InternalXOne.to_json_value(self)
         )
 
 
@@ -2500,11 +2485,8 @@ class InternalXOneVariant(InternalXOne):
 class InternalXTwo:
     """The `two` variant of `InternalX`."""
 
-    type_: typing.Literal["two"] = dataclasses.field(default="two", init=False)
-    """Always `two`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["two"] = dataclasses.field(default="two", init=False)
+    """Always `two`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -2514,7 +2496,7 @@ class InternalXTwo:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 InternalX: typing.TypeAlias = InternalXOneVariant | InternalXTwo
@@ -2580,16 +2562,13 @@ class InternalYOne:
 class InternalYOneVariant(InternalYOne):
     """The `one` variant of `InternalY`."""
 
-    type_: typing.Literal["one"] = dataclasses.field(default="one", init=False)
-    """Always `one`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["one"] = dataclasses.field(default="one", init=False)
+    """Always `one`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, InternalYOne.to_json_value(self)
+            "type", self.type, InternalYOne.to_json_value(self)
         )
 
 
@@ -2597,11 +2576,8 @@ class InternalYOneVariant(InternalYOne):
 class InternalYTwo:
     """The `two` variant of `InternalY`."""
 
-    type_: typing.Literal["two"] = dataclasses.field(default="two", init=False)
-    """Always `two`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["two"] = dataclasses.field(default="two", init=False)
+    """Always `two`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -2611,7 +2587,7 @@ class InternalYTwo:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 InternalY: typing.TypeAlias = InternalYOneVariant | InternalYTwo
@@ -3141,8 +3117,7 @@ from pkg import _model_runtime
 class Open:
     """Properties the schema does not declare are kept in `additional_properties`."""
 
-    id_: int
-    """Sent as `id`."""
+    id: int
 
     a_b: int | None = None
     """Sent as `a"b`."""
@@ -3157,7 +3132,7 @@ class Open:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_int),
+            id=data.required("id", _model_runtime.decode_int),
             a_b=data.optional('a"b', _model_runtime.decode_int),
             additional_properties=data.extras(("id", 'a"b'), _model_runtime.decode_int),
         )
@@ -3167,7 +3142,7 @@ class Open:
         return _model_runtime.json_object(
             {
                 **self.additional_properties,
-                "id": self.id_,
+                "id": self.id,
                 'a"b': _model_runtime.absent_if_none(self.a_b),
             }
         )
@@ -3177,7 +3152,7 @@ class Open:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ('a"b', self.a_b, None),
                 (None, self.additional_properties, None),
             ),
@@ -3593,9 +3568,7 @@ from .need_y import NeedY
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class RecA:
-    next_: Rec | None = None
-    """Sent as `next`."""
-
+    next: Rec | None = None
     data: NeedX
 
     @classmethod
@@ -3603,14 +3576,14 @@ class RecA:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            next_=data.optional("next", decode_rec),
+            next=data.optional("next", decode_rec),
             data=data.required("data", NeedX.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"next": _model_runtime.absent_if_none(self.next_), "data": self.data}
+            {"next": _model_runtime.absent_if_none(self.next), "data": self.data}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -3618,7 +3591,7 @@ class RecA:
         _model_runtime.check_fields(
             path,
             (
-                ("next", self.next_, None),
+                ("next", self.next, None),
                 ("data", self.data, None),
             ),
         )
@@ -3626,9 +3599,7 @@ class RecA:
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class RecB:
-    next_: Rec | None = None
-    """Sent as `next`."""
-
+    next: Rec | None = None
     data: NeedY
 
     @classmethod
@@ -3636,14 +3607,14 @@ class RecB:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            next_=data.optional("next", decode_rec),
+            next=data.optional("next", decode_rec),
             data=data.required("data", NeedY.from_json_value),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"next": _model_runtime.absent_if_none(self.next_), "data": self.data}
+            {"next": _model_runtime.absent_if_none(self.next), "data": self.data}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -3651,7 +3622,7 @@ class RecB:
         _model_runtime.check_fields(
             path,
             (
-                ("next", self.next_, None),
+                ("next", self.next, None),
                 ("data", self.data, None),
             ),
         )
@@ -3789,9 +3760,7 @@ from pkg import _model_runtime
 class TieA:
     v: int
     a: int | None = None
-
-    next_: Tie | None = None
-    """Sent as `next`."""
+    next: Tie | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -3800,7 +3769,7 @@ class TieA:
         return cls(
             v=data.required("v", _model_runtime.decode_int),
             a=data.optional("a", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tie),
+            next=data.optional("next", decode_tie),
         )
 
     def to_json_value(self) -> dict[str, object]:
@@ -3809,7 +3778,7 @@ class TieA:
             {
                 "v": self.v,
                 "a": _model_runtime.absent_if_none(self.a),
-                "next": _model_runtime.absent_if_none(self.next_),
+                "next": _model_runtime.absent_if_none(self.next),
             }
         )
 
@@ -3820,7 +3789,7 @@ class TieA:
             (
                 ("v", self.v, None),
                 ("a", self.a, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 
@@ -3829,9 +3798,7 @@ class TieA:
 class TieB:
     v: int
     b: int | None = None
-
-    next_: Tie | None = None
-    """Sent as `next`."""
+    next: Tie | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -3840,7 +3807,7 @@ class TieB:
         return cls(
             v=data.required("v", _model_runtime.decode_int),
             b=data.optional("b", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tie),
+            next=data.optional("next", decode_tie),
         )
 
     def to_json_value(self) -> dict[str, object]:
@@ -3849,7 +3816,7 @@ class TieB:
             {
                 "v": self.v,
                 "b": _model_runtime.absent_if_none(self.b),
-                "next": _model_runtime.absent_if_none(self.next_),
+                "next": _model_runtime.absent_if_none(self.next),
             }
         )
 
@@ -3860,7 +3827,7 @@ class TieB:
             (
                 ("v", self.v, None),
                 ("b", self.b, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 

@@ -160,7 +160,7 @@ impl Plan {
             let bodies: Vec<_> = union
                 .variants
                 .iter()
-                .map(|v| variant_body(ir, tag.as_ref(), content.as_ref(), v, reserved))
+                .map(|v| variant_body(ir, naming, tag.as_ref(), content.as_ref(), v, reserved))
                 .collect();
             for body in &bodies {
                 if let VariantBody::Subclass { tag, base } = body {
@@ -252,6 +252,7 @@ impl Plan {
 
 fn variant_body(
     ir: &Ir,
+    naming: &dyn Naming,
     tag: Option<&Member>,
     content: Option<&Member>,
     variant: &UnionVariant,
@@ -269,7 +270,7 @@ fn variant_body(
         return match payload_type() {
             Some(ty) => VariantBody::Keyed {
                 member: Member {
-                    py: free_name(naming::value_name(&variant.name), |n| reserved.contains(&n)),
+                    py: free_name(naming.field_name(&variant.name), |n| reserved.contains(&n)),
                     wire: variant.tag_value.clone(),
                 },
                 ty,
@@ -383,7 +384,7 @@ fn tag_names(ir: &Ir, naming: &dyn Naming, u: &TaggedUnionDef) -> (Option<Member
         }
     }
     let mut pick = |wire: &str| {
-        let py = free_name(naming::value_name(&Name::for_value(wire)), |n| {
+        let py = free_name(naming.field_name(&Name::for_value(wire)), |n| {
             taken.contains(n)
         });
         taken.insert(py.clone());

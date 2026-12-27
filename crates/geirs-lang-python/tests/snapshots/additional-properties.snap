@@ -215,7 +215,7 @@ class Extensible(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
 
 
 Extensible.model_rebuild()
@@ -298,7 +298,7 @@ class Typed(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 Typed.model_rebuild()

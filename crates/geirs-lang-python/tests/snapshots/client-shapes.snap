@@ -221,7 +221,7 @@ class Job(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
 
 
 Job.model_rebuild()

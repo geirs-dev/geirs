@@ -25,8 +25,6 @@
 use geirs_core::{FormPart, Primitive, TypeId, TypeKind, TypeRef};
 use geirs_plugin::{Code, CodecContract, EmitCtx, PartKind, PartSnippet, Snippet, Validation};
 
-use crate::naming;
-
 /// The pydantic backend's codec.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct PydanticCodec;
@@ -136,7 +134,7 @@ impl CodecContract for PydanticCodec {
                 _ => None,
             })
             .map_or_else(
-                || naming::value_name(&part.name),
+                || cx.naming().field_name(&part.name),
                 |f| cx.naming().field_name(&f.name),
             );
         Snippet::new(format!("{form}.{field}"))

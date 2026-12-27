@@ -362,7 +362,7 @@ class Pet(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: uuid.UUID = pydantic.Field(alias="id")
+    id: uuid.UUID
     name: str
     owner: Owner | None = None
 

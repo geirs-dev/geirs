@@ -965,8 +965,7 @@ from pkg import _model_runtime
 class Extensible:
     """Properties the schema does not declare are kept in `additional_properties`."""
 
-    id_: str
-    """Sent as `id`."""
+    id: str
 
     additional_properties: dict[str, typing.Any] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -978,22 +977,20 @@ class Extensible:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             additional_properties=data.extras(("id",), _model_runtime.decode_any),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.json_object(
-            {**self.additional_properties, "id": self.id_}
-        )
+        return _model_runtime.json_object({**self.additional_properties, "id": self.id})
 
     def validate(self, path: str = "$") -> None:
         """Checks the constraints of the API description; raises `_model_runtime.ValidationError`."""
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 (None, self.additional_properties, None),
             ),
         )
@@ -1131,8 +1128,7 @@ from .labels import Labels, decode_labels
 class Typed:
     """Properties the schema does not declare are kept in `additional_properties`."""
 
-    id_: str | None = None
-    """Sent as `id`."""
+    id: str | None = None
 
     additional_properties: dict[str, Labels] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -1144,17 +1140,14 @@ class Typed:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_str),
+            id=data.optional("id", _model_runtime.decode_str),
             additional_properties=data.extras(("id",), decode_labels),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {
-                **self.additional_properties,
-                "id": _model_runtime.absent_if_none(self.id_),
-            }
+            {**self.additional_properties, "id": _model_runtime.absent_if_none(self.id)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1162,7 +1155,7 @@ class Typed:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 (None, self.additional_properties, None),
             ),
         )

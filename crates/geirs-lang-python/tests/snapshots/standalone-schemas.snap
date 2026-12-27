@@ -172,7 +172,7 @@ class Doc(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
     author: User | None = None
 
 
