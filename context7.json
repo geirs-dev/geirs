@@ -15,6 +15,6 @@
   "rules": [
     "Do not edit generated files: change geirs.toml, the spec or a template override, then run `geirs generate`.",
     "Run `geirs check` in CI to detect generated clients that are out of date.",
-    "Python and TypeScript targets need the `package` option, and Go targets need `module`."
+    "The package name is optional: it defaults to the spec title plus `client`. Set `package` (`module` for Go) in geirs.toml if the title may change."
   ]
 }
