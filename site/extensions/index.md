@@ -61,11 +61,11 @@ A key identifies an entry in the library's cache:
 | infinite query | the query key without the page parameter, then `"infinite"` |
 | mutation | `[functionName, baseUrl]` |
 
-To invalidate every call of an operation, use its name: `["listPets"]`.
+To invalidate every call of an operation, use its name: `["listStarships"]`.
 
 `args` is plain JSON. A `Date` becomes its ISO string, a `bigint` becomes its
 decimal string, and `undefined` properties are dropped. So
-`listPetsQueryKey(client)` equals `listPetsQueryKey(client, {})`.
+`listStarshipsQueryKey(client)` equals `listStarshipsQueryKey(client, {})`.
 
 Errors have the type `QueryError<ErrorBody>`: an `ApiError` with the decoded
 error body, a `DecodeError` or a `RequestError`. Canceling a query aborts its
@@ -102,7 +102,7 @@ names, and it also applies with `pagination = "off"`:
 pagination = "auto"                  # or "off"
 
 [[targets.extensions.tanstack-query.paginate]]
-operation = "searchPets"           # operation id
+operation = "searchStarships"      # operation id
 param = "cursor"                   # a query parameter, by its name in the spec
 next = "meta.next_cursor"          # optional: property path in the success body
 ```

@@ -95,7 +95,7 @@ Options of `language = "java"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | — | Java package of the generated classes, such as `com.example.pets`. The sources go to `src/main/java/<package as a path>`. Default: the spec title's words in lower case, joined, plus `.client` (`Acme API` → `acmeapi.client`).<br><br>Pattern: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. |
+| `package` | string | — | Java package of the generated classes, such as `com.example.starbase`. The sources go to `src/main/java/<package as a path>`. Default: the spec title's words in lower case, joined, plus `.client` (`Acme API` → `acmeapi.client`).<br><br>Pattern: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. |
 | `group` | string | — | Maven `groupId`. Default: the package.<br><br>Pattern: `^[A-Za-z0-9_][A-Za-z0-9_.-]*$`. |
 | `artifact` | string | — | Maven `artifactId`. Default: the spec title in kebab case plus `-client` (`acme-api-client`).<br><br>Pattern: `^[A-Za-z0-9_][A-Za-z0-9_.-]*$`. |
 | `version` | string | `"0.1.0"` | Maven `version` of the generated project. Default: `0.1.0`.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9_.+-]*$`. |
@@ -130,7 +130,7 @@ Options of `language = "kotlin"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | — | Kotlin package of the generated files, such as `com.example.pets`. The sources go to `src/main/kotlin/<package as a path>`. Default: the spec title's words in lower case, joined, plus `.client` (`Acme API` → `acmeapi.client`).<br><br>Pattern: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. |
+| `package` | string | — | Kotlin package of the generated files, such as `com.example.starbase`. The sources go to `src/main/kotlin/<package as a path>`. Default: the spec title's words in lower case, joined, plus `.client` (`Acme API` → `acmeapi.client`).<br><br>Pattern: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. |
 | `project` | string | — | Gradle project name, the `rootProject.name` of the standalone `settings.gradle.kts`. Default: the spec title in kebab case plus `-client` (`acme-api-client`).<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._-]*$`. |
 | `access` | `"public"` \| `"internal"` | `"public"` | Visibility of the generated declarations. `public` builds in explicit API mode. Default: `public`. |
 | `datetime` | `"offset"` \| `"string"` | `"offset"` | Type of `format: date-time` strings. `offset` is `java.time.OffsetDateTime`, which keeps the UTC offset it was sent with. It needs Android API 26+, or core library desugaring below that. `string` is `String`. `format: date` is always `String`. Default: `offset`. |
@@ -230,7 +230,7 @@ Options of `models = "zod"` and `models = "valibot"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Pet` is also named `Pet`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the models, and `./models` is exported. |
+| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Starship` is also named `Starship`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zStarship` or `vStarship`, next to the models, and `./models` is exported. |
 
 ### `models = "valibot"`
 
@@ -238,7 +238,7 @@ Options of `models = "zod"` and `models = "valibot"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Pet` is also named `Pet`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the models, and `./models` is exported. |
+| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Starship` is also named `Starship`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zStarship` or `vStarship`, next to the models, and `./models` is exported. |
 
 ---
 

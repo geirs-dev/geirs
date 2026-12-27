@@ -50,7 +50,7 @@ Minimal `geirs.toml`, next to the spec (one `[[targets]]` entry per client):
     models = "pydantic2"
     transport = "httpx2"
     out = "clients/python"
-    options = { package = "pets_client" }   # optional: the default is the spec title plus `client`
+    options = { package = "starbase_client" }   # optional: the default is the spec title plus `client`
 
 ## Supported targets
 
@@ -71,7 +71,7 @@ allOf inheritance (a base schema with a `discriminator` and no `oneOf`, extended
 
 Streaming responses (`text/event-stream` SSE and newline-delimited JSON, via `itemSchema` or `schema`) are generated as streams for Rust, Python, Go, TypeScript, Kotlin, Java and Swift (Rust `EventStream<T>`/`JsonLines<T>`, Python `EventStream`/`AsyncEventStream`/`JsonLines`, Go `*EventStream[T]`, TypeScript async iterables, Kotlin `Flow`, Java `EventStream<T>`, Swift `EventStream<T>`/`JsonLines<T>` as `AsyncSequence`). A transport that cannot stream skips streaming-only operations with `W-STREAM-UNSUPPORTED`; the target option `streaming = "warn"` (default) | `"skip"` (no warning) | `"error"` (`E-CAPABILITY-MISSING`) controls this for any transport that cannot stream. A response with both JSON and a stream gets `<op>` (JSON) and `<op>_stream` (the stream; set `stream: true` in the body yourself; `I-STREAM-ALTERNATIVE`). Stream handles expose status, headers, last event ID and `retry`; there is no automatic reconnection, resume by sending `Last-Event-ID` as a request header.
 
-A spec may be split over several files: `$ref`s to local files (`schemas/pet.yaml`, `common.yaml#/components/schemas/Error`) are followed when geirs is given the spec path. Only files under the spec's directory are read; URLs are never fetched.
+A spec may be split over several files: `$ref`s to local files (`schemas/starship.yaml`, `common.yaml#/components/schemas/Error`) are followed when geirs is given the spec path. Only files under the spec's directory are read; URLs are never fetched.
 
 `transport = "none"` generates models only. Run `geirs plugins` for the authoritative list.
 

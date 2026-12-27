@@ -17,8 +17,8 @@ out = "src/api"
 package = "@acme/client"
 
 [targets.extensions.pinia-colada]
-query_operations = ["searchPets"]  # POST operations to treat as queries
-pagination = "auto"                # or "off"
+query_operations = ["searchStarships"]  # POST operations to treat as queries
+pagination = "auto"                     # or "off"
 ```
 
 The package declares `@pinia/colada` (`^1.2.0`) as an optional peer
@@ -47,23 +47,23 @@ the query follows its reactive inputs.
 import { useInfiniteQuery, useMutation, useQuery, useQueryCache } from "@pinia/colada";
 import { createClient } from "@acme/client";
 import {
-  createPetMutation,
-  listPetsInfiniteQuery,
-  listPetsQuery,
+  dockStarshipMutation,
+  listStarshipsInfiniteQuery,
+  listStarshipsQuery,
 } from "@acme/client/pinia-colada";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
 const page = ref(1);
 
 // Pass a getter, so the query follows `page`.
-const pets = useQuery(() => listPetsQuery(client, { page: page.value }));
+const ships = useQuery(() => listStarshipsQuery(client, { page: page.value }));
 
 const queryCache = useQueryCache();
-const create = useMutation({
-  ...createPetMutation(client),
-  onSettled: () => queryCache.invalidateQueries({ key: ["listPets"] }),
+const dock = useMutation({
+  ...dockStarshipMutation(client),
+  onSettled: () => queryCache.invalidateQueries({ key: ["listStarships"] }),
 });
-create.mutate({ body: { name: "Rex" } });
+dock.mutate({ body: { name: "Aurora" } });
 
-const all = useInfiniteQuery(() => listPetsInfiniteQuery(client, { limit: 20 }));
+const all = useInfiniteQuery(() => listStarshipsInfiniteQuery(client, { limit: 20 }));
 ```

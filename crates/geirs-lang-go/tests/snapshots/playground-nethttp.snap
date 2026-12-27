@@ -26,7 +26,7 @@ import (
 	"time"
 )
 
-// Client calls the operations of Pet Store 1.0.0: one method per operation.
+// Client calls the operations of Starbase 1.0.0: one method per operation.
 // Create one with NewClient; a Client is safe for concurrent use.
 //
 // Every method ends with opts ...RequestOption, settings of that call only:
@@ -202,14 +202,14 @@ func (e *DecodeError) Unwrap() error {
 	return e.Err
 }
 
-// ListPets sends GET /pets.
+// ListStarships sends GET /starships.
 //
-// List pets.
-func (c *Client) ListPets(ctx context.Context, params *ListPetsParams, opts ...RequestOption) ([]Pet, error) {
-	var out []Pet
-	const op = "listPets"
+// List starships.
+func (c *Client) ListStarships(ctx context.Context, params *ListStarshipsParams, opts ...RequestOption) ([]Starship, error) {
+	var out []Starship
+	const op = "listStarships"
 	rb := newRequestBuilder("GET")
-	rb.addPath("/pets")
+	rb.addPath("/starships")
 	if params != nil && params.Limit != nil {
 		t, err := encodeText(*params.Limit)
 		if err != nil {
@@ -234,7 +234,7 @@ func (c *Client) ListPets(ctx context.Context, params *ListPetsParams, opts ...R
 		if err != nil {
 			return out, err
 		}
-		v, err := decodeJSON[[]Pet](data)
+		v, err := decodeJSON[[]Starship](data)
 		if err != nil {
 			return out, decodeError(resp, data, err)
 		}
@@ -248,14 +248,14 @@ func (c *Client) ListPets(ctx context.Context, params *ListPetsParams, opts ...R
 	}
 }
 
-// CreatePet sends POST /pets.
+// DockStarship sends POST /starships.
 //
-// Add a pet.
-func (c *Client) CreatePet(ctx context.Context, body NewPet, opts ...RequestOption) (Pet, error) {
-	var out Pet
-	const op = "createPet"
+// Dock a starship.
+func (c *Client) DockStarship(ctx context.Context, body NewStarship, opts ...RequestOption) (Starship, error) {
+	var out Starship
+	const op = "dockStarship"
 	rb := newRequestBuilder("POST")
-	rb.addPath("/pets")
+	rb.addPath("/starships")
 	{
 		data, err := encodeJSON(body)
 		if err != nil {
@@ -273,7 +273,7 @@ func (c *Client) CreatePet(ctx context.Context, body NewPet, opts ...RequestOpti
 		if err != nil {
 			return out, err
 		}
-		v, err := decodeJSON[Pet](data)
+		v, err := decodeJSON[Starship](data)
 		if err != nil {
 			return out, decodeError(resp, data, err)
 		}
@@ -287,20 +287,20 @@ func (c *Client) CreatePet(ctx context.Context, body NewPet, opts ...RequestOpti
 	}
 }
 
-// GetPet sends GET /pets/{petId}.
+// GetStarship sends GET /starships/{starshipId}.
 //
-// Find a pet by id.
-func (c *Client) GetPet(ctx context.Context, petID int64, opts ...RequestOption) (Pet, error) {
-	var out Pet
-	const op = "getPet"
+// Find a starship by id.
+func (c *Client) GetStarship(ctx context.Context, starshipID int64, opts ...RequestOption) (Starship, error) {
+	var out Starship
+	const op = "getStarship"
 	rb := newRequestBuilder("GET")
-	rb.addPath("/pets/")
+	rb.addPath("/starships/")
 	{
-		t, err := encodeText(petID)
+		t, err := encodeText(starshipID)
 		if err != nil {
-			return out, paramError(op, "petId", err)
+			return out, paramError(op, "starshipId", err)
 		}
-		rb.pathScalar(styleSimple, "petId", t)
+		rb.pathScalar(styleSimple, "starshipId", t)
 	}
 	resp, err := c.send(ctx, op, rb, opts)
 	if err != nil {
@@ -312,7 +312,7 @@ func (c *Client) GetPet(ctx context.Context, petID int64, opts ...RequestOption)
 		if err != nil {
 			return out, err
 		}
-		v, err := decodeJSON[Pet](data)
+		v, err := decodeJSON[Starship](data)
 		if err != nil {
 			return out, decodeError(resp, data, err)
 		}
@@ -336,14 +336,14 @@ func (c *Client) GetPet(ctx context.Context, petID int64, opts ...RequestOption)
 	}
 }
 
-// ListPetsParams holds the optional parameters of ListPets (nil fields, or a nil *ListPetsParams, send none).
-type ListPetsParams struct {
+// ListStarshipsParams holds the optional parameters of ListStarships (nil fields, or a nil *ListStarshipsParams, send none).
+type ListStarshipsParams struct {
 	// Sent as the query parameter "limit".
 	//
 	// Constraints: minimum = 1.
 	Limit *uint32
 	// Sent as the query parameter "status".
-	Status *PetStatus
+	Status *StarshipStatus
 }
 
 === transport_runtime.go ===

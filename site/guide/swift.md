@@ -11,7 +11,7 @@ supports macOS 12, iOS 15, tvOS 15 and watchOS 8.
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=swift). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -22,7 +22,7 @@ as `openapi.yaml`.
 ## Generate the client
 
 ```bash
-geirs generate openapi.yaml -l swift -o clients/PetStoreClient
+geirs generate openapi.yaml -l swift -o clients/StarbaseClient
 ```
 
 To regenerate it when the spec changes, describe the target in `geirs.toml`
@@ -35,10 +35,10 @@ input = "openapi.yaml"
 language  = "swift"
 models    = "codable"
 transport = "urlsession"
-out       = "clients/PetStoreClient"
+out       = "clients/StarbaseClient"
 
 [targets.options]
-package = "PetStoreClient"   # the default: the spec title plus `Client`
+package = "StarbaseClient"   # the default: the spec title plus `Client`
 access  = "public"           # or "internal"
 ```
 
@@ -48,9 +48,9 @@ access  = "public"           # or "internal"
 ## What you get
 
 ```text
-clients/PetStoreClient/
+clients/StarbaseClient/
 ├── Package.swift
-└── Sources/PetStoreClient/
+└── Sources/StarbaseClient/
     ├── Client.swift       # Client, errors and operations
     ├── Models/            # one file per schema
     ├── ModelRuntime.swift
@@ -72,13 +72,13 @@ let package = Package(
     name: "app",
     platforms: [.macOS(.v12)],
     dependencies: [
-        .package(path: "clients/PetStoreClient"),
+        .package(path: "clients/StarbaseClient"),
     ],
     targets: [
         .executableTarget(
             name: "app",
             dependencies: [
-                .product(name: "PetStoreClient", package: "PetStoreClient"),
+                .product(name: "StarbaseClient", package: "StarbaseClient"),
             ]
         ),
     ]
@@ -86,7 +86,7 @@ let package = Package(
 ```
 
 In an Xcode app, add the directory as a local package dependency and link the
-`PetStoreClient` library to your target.
+`StarbaseClient` library to your target.
 
 ## Make a call
 
@@ -96,7 +96,7 @@ body is the `body:` argument:
 
 ```swift
 import Foundation
-import PetStoreClient
+import StarbaseClient
 
 @main
 struct App {
@@ -107,11 +107,11 @@ struct App {
             timeout: .seconds(10)
         )
 
-        let pets = try await client.listPets(status: .available)
-        print("\(pets.count) pets")
+        let ships = try await client.listStarships(status: .docked)
+        print("\(ships.count) starships")
 
-        let pet = try await client.createPet(body: NewPet(name: "Rex", tag: "dog"))
-        print("created pet \(pet.id)")
+        let ship = try await client.dockStarship(body: NewStarship(name: "Aurora", bay: "B4"))
+        print("docked starship \(ship.id)")
     }
 }
 ```
@@ -122,7 +122,7 @@ Canceling the `Task` cancels the request.
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, the client takes `credentials:`. For a bearer
 scheme `bearerAuth` and an API key scheme `apiKey`:
 
@@ -144,7 +144,7 @@ An undocumented one throws `UnexpectedStatusError`. The spec's `Error` schema is
 
 ```swift
 do {
-    _ = try await client.getPet(petId: 999)
+    _ = try await client.getStarship(starshipId: 999)
 } catch let error as APIError {
     if let body = error.parsed as? Error_ {
         print("\(error.statusCode): \(body.message)")
@@ -163,25 +163,25 @@ A network failure throws the `URLError` of `URLSession`.
 | In the spec | In Swift |
 |---|---|
 | required | `var name: String` |
-| optional (`tag`) | `var tag: String?`, left out when `nil` |
-| required and nullable (`nickname`) | `var nickname: String?`, sent as `null` when `nil` |
+| optional (`bay`) | `var bay: String?`, left out when `nil` |
+| required and nullable (`captain`) | `var captain: String?`, sent as `null` when `nil` |
 | optional and nullable (`note`) | `var note: Nullable<String>` |
 
 `Nullable` has the cases `.absent` (the default), `.null` and `.value`.
 
-`PetStatus` is an `enum`, and `Owner` is an `enum` with a payload for each
+`StarshipStatus` is an `enum`, and `Owner` is an `enum` with a payload for each
 `kind`:
 
 ```swift
-func describe(_ pet: Pet) {
-    switch pet.note {
+func describe(_ ship: Starship) {
+    switch ship.note {
     case .absent: print("note absent")
     case .null: print("note is null")
     case .value(let text): print(text)
     }
-    switch pet.owner {
-    case .person(let person): print("owned by \(person.name)")
-    case .shelter(let shelter): print("in \(shelter.city)")
+    switch ship.owner {
+    case .pilot(let pilot): print("owned by \(pilot.name)")
+    case .fleet(let fleet): print("in \(fleet.sector)")
     case nil: print("no owner")
     }
 }
@@ -192,7 +192,7 @@ spec does not list. To keep unknown values instead, add `x-geirs-open: true`
 to the enum or the `oneOf` in the spec. The enum then has `.unknown(String)`, and the union has
 `.unknown(tag:raw:)`.
 
-The pet store has no dates. A `date-time` is the generated `DateTime`, which
+The starbase spec has no dates. A `date-time` is the generated `DateTime`, which
 keeps the UTC offset and has a `date` property for Foundation's `Date`. A
 `date` is a `String`.
 
@@ -202,7 +202,7 @@ Swift has one model backend, `codable`, and one transport, `urlsession`. For
 the types without a client, set `transport = "none"`:
 
 ```bash
-geirs generate openapi.yaml -l swift --transport none -o clients/PetStoreModels
+geirs generate openapi.yaml -l swift --transport none -o clients/StarbaseModels
 ```
 
 ## Next steps

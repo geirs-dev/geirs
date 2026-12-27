@@ -11,7 +11,7 @@ you need Rust 1.85 or later.
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=rust). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -38,7 +38,7 @@ transport = "reqwest"
 out       = "clients/rust"
 
 [targets.options]
-crate = "pet-store-client"   # the default: the spec title plus `-client`
+crate = "starbase-client"   # the default: the spec title plus `-client`
 tls   = "rustls"             # or "native-tls"
 ```
 
@@ -68,21 +68,21 @@ runtime such as Tokio:
 
 ```toml
 [dependencies]
-pet-store-client = { path = "clients/rust" }
+starbase-client = { path = "clients/rust" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
 ## Make a call
 
 Build a `Client` with the server URL, then call one method per operation. The
-optional query parameters of `listPets` are a `ListPetsParams` struct, and a
+optional query parameters of `listStarships` are a `ListStarshipsParams` struct, and a
 request body is passed by reference:
 
 ```rust
 use std::time::Duration;
 
-use pet_store_client::client::{Client, ListPetsParams};
-use pet_store_client::models::{NewPet, PetStatus};
+use starbase_client::client::{Client, ListStarshipsParams};
+use starbase_client::models::{NewStarship, StarshipStatus};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -91,22 +91,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .timeout(Duration::from_secs(10))
         .build()?;
 
-    let pets = client
-        .list_pets(ListPetsParams {
-            status: Some(PetStatus::Available),
+    let ships = client
+        .list_starships(ListStarshipsParams {
+            status: Some(StarshipStatus::Docked),
             ..Default::default()
         })
         .await?;
-    println!("{} pets", pets.len());
+    println!("{} starships", ships.len());
 
-    let pet = client
-        .create_pet(&NewPet {
-            name: "Rex".to_owned(),
+    let ship = client
+        .dock_starship(&NewStarship {
+            name: "Aurora".to_owned(),
             status: None,
-            tag: Some("dog".to_owned()),
+            bay: Some("B4".to_owned()),
         })
         .await?;
-    println!("created pet {}", pet.id);
+    println!("docked starship {}", ship.id);
     Ok(())
 }
 ```
@@ -118,7 +118,7 @@ the builder. To change headers or the timeout for some calls, use
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, the builder gets one method per scheme, named
 `auth_` plus the scheme name. For a bearer scheme `bearerAuth` and an API key
 scheme `apiKey`:
@@ -135,16 +135,16 @@ A call to an operation that needs a credential you did not give fails with
 
 ## Handle errors
 
-Every method returns `ApiResult<T, E>`. `getPet` documents a 404 with a body,
-so its error type is `GetPetError`:
+Every method returns `ApiResult<T, E>`. `getStarship` documents a 404 with a body,
+so its error type is `GetStarshipError`:
 
 ```rust
-use pet_store_client::client::{Error, GetPetError};
+use starbase_client::client::{Error, GetStarshipError};
 
-match client.get_pet(999).await {
-    Ok(pet) => println!("{}", pet.name),
+match client.get_starship(999).await {
+    Ok(ship) => println!("{}", ship.name),
     Err(Error::Api(e)) => {
-        let GetPetError::Status404(body) = e.body;
+        let GetStarshipError::Status404(body) = e.body;
         println!("{}: {}", e.status, body.message);
     }
     Err(Error::UnexpectedStatus(e)) => println!("undocumented status {}", e.status),
@@ -161,23 +161,23 @@ spec). The spec's `Error` schema is `models::Error`, not `client::Error`.
 | In the spec | In Rust |
 |---|---|
 | required | `name: String` |
-| optional (`tag`) | `Option<String>`, left out when `None` |
-| required and nullable (`nickname`) | `Option<String>`, sent as `null` when `None` |
+| optional (`bay`) | `Option<String>`, left out when `None` |
+| required and nullable (`captain`) | `Option<String>`, sent as `null` when `None` |
 | optional and nullable (`note`) | `Option<Option<String>>` |
 
 For `note`, `None` means absent, `Some(None)` means `null` and
 `Some(Some(text))` is a value.
 
-`PetStatus` is an `enum`, and `Owner` is an `enum` with one variant for each
+`StarshipStatus` is an `enum`, and `Owner` is an `enum` with one variant for each
 `kind`:
 
 ```rust
-use pet_store_client::models::{Owner, Pet};
+use starbase_client::models::{Owner, Starship};
 
-fn owner(pet: &Pet) {
-    match &pet.owner {
-        Some(Owner::Person(person)) => println!("owned by {}", person.name),
-        Some(Owner::Shelter(shelter)) => println!("in {}", shelter.city),
+fn owner(ship: &Starship) {
+    match &ship.owner {
+        Some(Owner::Pilot(pilot)) => println!("owned by {}", pilot.name),
+        Some(Owner::Fleet(fleet)) => println!("in {}", fleet.sector),
         None => println!("no owner"),
     }
 }
@@ -188,7 +188,7 @@ spec does not list. To keep unknown values instead, add `x-geirs-open: true`
 to the enum or the `oneOf` in the spec. The enum then has `Unknown(String)`, and the union has
 `Unknown(serde_json::Value)`.
 
-The pet store has no dates. By default, `date-time` is
+The starbase spec has no dates. By default, `date-time` is
 `chrono::DateTime<chrono::FixedOffset>` and `date` is `chrono::NaiveDate`. The
 `datetime` option selects `chrono-utc`, `time` or `string`.
 

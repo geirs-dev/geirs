@@ -117,8 +117,8 @@ keeps everything else.
 ## `[names]`
 
 geirs takes names from the spec and converts them to each language's naming
-style (`list_pets`, `listPets`, `ListPets`). To rename something, write the
-new name as words, such as `birth date`. geirs splits and converts it like a
+style (`list_starships`, `listStarships`, `ListStarships`). To rename
+something, write the new name as words, such as `launch date`. geirs splits and converts it like a
 name from the spec.
 
 | Key | Renames |
@@ -132,9 +132,9 @@ name from the spec.
 
 ```toml
 [names]
-"type:Pet" = "Animal"
-"field:Pet.born" = "birth_date"
-"operation:list_pets" = "pets"
+"type:Starship" = "Vessel"
+"field:Starship.built" = "launch_date"
+"operation:list_starships" = "starships"
 ```
 
 To rename for one target only, use a `[targets.names]` table. It applies after
@@ -152,8 +152,8 @@ replace:
 | Key | Replaces |
 |---|---|
 | `"<type>:<format>"` (`"string:date-time"`, `"integer:int32"`) or `"<type>"` | every schema of that type and format |
-| `"<TypeId>"` (`"Pet"`) | a component schema: geirs **doesn't generate** it, and every use points to your type |
-| a JSON pointer (`"#/components/schemas/Pet/properties/born"`) | one field or parameter |
+| `"<TypeId>"` (`"Starship"`) | a component schema: geirs **doesn't generate** it, and every use points to your type |
+| a JSON pointer (`"#/components/schemas/Starship/properties/built"`) | one field or parameter |
 
 The value is the type expression in the target language and the imports it
 needs, written the way that language writes them:
@@ -191,7 +191,7 @@ of the schemas that extend it with `allOf`. The members of the union stay
 structs that you can build and send on their own:
 
 - geirs fixes their tag property, so you don't pass it. For example,
-  `Cat(name: "Tom")` sends `"petType": "cat"`.
+  `Cruiser(name: "Aurora")` sends `"shipClass": "cruiser"`.
 - If two unions give a struct different tags, the tag stays an ordinary field.
 
 The same applies to the schemas listed in a `oneOf` with a `discriminator`.

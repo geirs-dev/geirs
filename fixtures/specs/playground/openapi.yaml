@@ -1,100 +1,100 @@
-# A small pet store: an enum, required and optional nullable fields, a
+# A small starbase: an enum, required and optional nullable fields, a
 # discriminated union, a request body and a documented error response.
 # The site's playground (site/playground.md) shows what geirs makes of it.
 openapi: 3.1.0
-info: {title: Pet Store, version: "1.0.0"}
+info: {title: Starbase, version: "1.0.0"}
 paths:
-  /pets:
+  /starships:
     get:
-      operationId: listPets
-      summary: List pets.
+      operationId: listStarships
+      summary: List starships.
       parameters:
         - {name: limit, in: query, schema: {type: integer, format: int32, minimum: 1}}
-        - {name: status, in: query, schema: {$ref: "#/components/schemas/PetStatus"}}
+        - {name: status, in: query, schema: {$ref: "#/components/schemas/StarshipStatus"}}
       responses:
         "200":
-          description: The pets.
+          description: The starships.
           content:
             application/json:
               schema:
                 type: array
-                items: {$ref: "#/components/schemas/Pet"}
+                items: {$ref: "#/components/schemas/Starship"}
     post:
-      operationId: createPet
-      summary: Add a pet.
+      operationId: dockStarship
+      summary: Dock a starship.
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: "#/components/schemas/NewPet"}
+            schema: {$ref: "#/components/schemas/NewStarship"}
       responses:
         "201":
-          description: The created pet.
+          description: The docked starship.
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/Pet"}
-  /pets/{petId}:
+              schema: {$ref: "#/components/schemas/Starship"}
+  /starships/{starshipId}:
     get:
-      operationId: getPet
-      summary: Find a pet by id.
+      operationId: getStarship
+      summary: Find a starship by id.
       parameters:
-        - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}
+        - {name: starshipId, in: path, required: true, schema: {type: integer, format: int64}}
       responses:
         "200":
-          description: The pet.
+          description: The starship.
           content:
             application/json:
-              schema: {$ref: "#/components/schemas/Pet"}
+              schema: {$ref: "#/components/schemas/Starship"}
         "404":
-          description: No pet has this id.
+          description: No starship has this id.
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Error"}
 components:
   schemas:
-    Pet:
+    Starship:
       type: object
-      required: [id, name, status, nickname]
+      required: [id, name, status, captain]
       properties:
         id: {type: integer, format: int64}
         name: {type: string}
-        status: {$ref: "#/components/schemas/PetStatus"}
-        tag: {type: string, description: "Optional: absent when the pet has none."}
-        nickname: {type: [string, "null"], description: "Always sent: null when unknown."}
+        status: {$ref: "#/components/schemas/StarshipStatus"}
+        bay: {type: string, description: "Optional: absent when the starship is not docked."}
+        captain: {type: [string, "null"], description: "Always sent: null when unassigned."}
         note: {type: [string, "null"], description: "Absent, null or a string."}
         owner: {$ref: "#/components/schemas/Owner"}
-    PetStatus:
+    StarshipStatus:
       type: string
-      enum: [available, pending, adopted]
+      enum: [docked, in_transit, under_repair]
     Owner:
       oneOf:
-        - $ref: "#/components/schemas/Person"
-        - $ref: "#/components/schemas/Shelter"
+        - $ref: "#/components/schemas/Pilot"
+        - $ref: "#/components/schemas/Fleet"
       discriminator:
         propertyName: kind
         mapping:
-          person: "#/components/schemas/Person"
-          shelter: "#/components/schemas/Shelter"
-    Person:
+          pilot: "#/components/schemas/Pilot"
+          fleet: "#/components/schemas/Fleet"
+    Pilot:
       type: object
       required: [kind, name]
       properties:
         kind: {type: string}
         name: {type: string}
-    Shelter:
+    Fleet:
       type: object
-      required: [kind, name, city]
+      required: [kind, name, sector]
       properties:
         kind: {type: string}
         name: {type: string}
-        city: {type: string}
-    NewPet:
+        sector: {type: string}
+    NewStarship:
       type: object
       required: [name]
       properties:
         name: {type: string}
-        status: {$ref: "#/components/schemas/PetStatus"}
-        tag: {type: string}
+        status: {$ref: "#/components/schemas/StarshipStatus"}
+        bay: {type: string}
     Error:
       type: object
       required: [code, message]

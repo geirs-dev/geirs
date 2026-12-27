@@ -11,7 +11,7 @@ runtime dependency. It targets ES2022 and Node 18 or later, or a browser.
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=typescript). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -25,8 +25,8 @@ as `openapi.yaml`.
 geirs generate openapi.yaml -l typescript -o clients/typescript
 ```
 
-The package is named after the title of the spec, `Pet Store`, plus `client`:
-you import `pet-store-client`. To choose another name, add
+The package is named after the title of the spec, `Starbase`, plus `client`:
+you import `starbase-client`. To choose another name, add
 `--option package=<name>`.
 
 geirs formats the output with Biome when `biome` is on your `PATH`, and warns
@@ -45,7 +45,7 @@ transport = "fetch"
 out       = "clients/typescript"
 
 [targets.options]
-package  = "pet-store-client"   # the default, from the spec title
+package  = "starbase-client"   # the default, from the spec title
 datetime = "string"             # or "date"
 ```
 
@@ -90,8 +90,8 @@ to your workspaces instead.
 object of its parameters and body:
 
 ```ts
-import { PetStatus } from "pet-store-client";
-import { createApiClient } from "pet-store-client/client";
+import { StarshipStatus } from "starbase-client";
+import { createApiClient } from "starbase-client/client";
 
 const api = createApiClient({
   baseUrl: "https://api.example.com",
@@ -99,22 +99,22 @@ const api = createApiClient({
   timeout: 10_000,
 });
 
-const pets = await api.listPets({ status: PetStatus.Available });
-console.log(`${pets.length} pets`);
+const ships = await api.listStarships({ status: StarshipStatus.Docked });
+console.log(`${ships.length} starships`);
 
-const pet = await api.createPet({ body: { name: "Rex", tag: "dog" } });
-console.log(`created pet ${pet.id}`);
+const ship = await api.dockStarship({ body: { name: "Aurora", bay: "B4" } });
+console.log(`docked starship ${ship.id}`);
 ```
 
 `createApiClient` imports every operation. In front-end code, import only the
 ones you call, so your bundle holds nothing else:
 
 ```ts
-import { createClient } from "pet-store-client";
-import { getPet } from "pet-store-client/operations/getPet";
+import { createClient } from "starbase-client";
+import { getStarship } from "starbase-client/operations/getStarship";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
-const found = await getPet(client, { petId: 1 });
+const found = await getStarship(client, { starshipId: 1 });
 ```
 
 A last argument sets `headers`, `timeout` or an `AbortSignal` for one call. The
@@ -122,7 +122,7 @@ client's `fetch` option replaces the global `fetch`.
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, pass credentials in `auth`, as values or as
 functions. For a bearer scheme `bearerAuth` and an API key scheme `apiKey`:
 
@@ -139,17 +139,17 @@ A call to an operation that needs a credential you did not give throws
 ## Handle errors
 
 A status that is not a success throws `ApiError`. For a documented status,
-`body` is the decoded error. `getPet` documents a 404 with the `Error` schema:
+`body` is the decoded error. `getStarship` documents a 404 with the `Error` schema:
 
 ```ts
-import { ApiError, DecodeError } from "pet-store-client";
-import type { GetPetErrorBody } from "pet-store-client/operations/getPet";
+import { ApiError, DecodeError } from "starbase-client";
+import type { GetStarshipErrorBody } from "starbase-client/operations/getStarship";
 
 try {
-  await api.getPet({ petId: 999 });
+  await api.getStarship({ starshipId: 999 });
 } catch (error) {
   if (error instanceof ApiError) {
-    const body = error.body as GetPetErrorBody;
+    const body = error.body as GetStarshipErrorBody;
     console.log(error.status, body?.message);
   } else if (error instanceof DecodeError) {
     console.log(error.message); // a success body did not match the spec
@@ -164,22 +164,22 @@ try {
 | In the spec | In TypeScript |
 |---|---|
 | required | `name: string` |
-| optional (`tag`) | `tag?: string` |
-| required and nullable (`nickname`) | `nickname: string \| null` |
+| optional (`bay`) | `bay?: string` |
+| required and nullable (`captain`) | `captain: string \| null` |
 | optional and nullable (`note`) | `note?: string \| null` |
 
-`PetStatus` is a union of string literals, with a constant object of the same
+`StarshipStatus` is a union of string literals, with a constant object of the same
 name. `Owner` is a union you narrow on `kind`:
 
 ```ts
-import type { Pet } from "pet-store-client";
+import type { Starship } from "starbase-client";
 
-function owner(pet: Pet): string {
-  switch (pet.owner?.kind) {
-    case "person":
-      return `owned by ${pet.owner.name}`;
-    case "shelter":
-      return `in ${pet.owner.city}`;
+function owner(ship: Starship): string {
+  switch (ship.owner?.kind) {
+    case "pilot":
+      return `owned by ${ship.owner.name}`;
+    case "fleet":
+      return `in ${ship.owner.sector}`;
     default:
       return "no owner";
   }
@@ -188,10 +188,10 @@ function owner(pet: Pet): string {
 
 Decoding fails when the API sends an enum value or a union member that the
 spec does not list. To keep unknown values instead, add `x-geirs-open: true`
-to the enum or the `oneOf` in the spec. An open enum also accepts any string, and `isKnownPetStatus` tells
+to the enum or the `oneOf` in the spec. An open enum also accepts any string, and `isKnownStarshipStatus` tells
 them apart. An open union adds a `{ $unknown }` member, with `kind` undefined.
 
-The pet store has no dates. A `date-time` is a `string` by default, or a `Date`
+The starbase spec has no dates. A `date-time` is a `string` by default, or a `Date`
 with `datetime = "date"`. A `date` is a `string`.
 
 ## Choose a backend
@@ -207,10 +207,10 @@ With `zod` or `valibot`, the schema has the name of its type, and the package
 root exports it:
 
 ```ts
-import { Pet } from "pet-store-client";
+import { Starship } from "starbase-client";
 
-const input: unknown = { id: 1, name: "Rex", status: "available", nickname: null };
-const result = Pet.safeParse(input); // Zod; with Valibot: v.safeParse(Pet, input)
+const input: unknown = { id: 1, name: "Aurora", status: "docked", captain: null };
+const result = Starship.safeParse(input); // Zod; with Valibot: v.safeParse(Starship, input)
 ```
 
 ## Next steps

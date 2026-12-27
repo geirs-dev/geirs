@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct JavaOptions {
-    /// Java package of the generated classes, such as `com.example.pets`.
+    /// Java package of the generated classes, such as `com.example.starbase`.
     /// The sources go to `src/main/java/<package as a path>`. Default: the
     /// spec title's words in lower case, joined, plus `.client` (`Acme API`
     /// → `acmeapi.client`).

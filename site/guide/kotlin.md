@@ -11,7 +11,7 @@ JVM 11 by default, and its standalone build uses Kotlin 2.4.21.
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=kotlin). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -24,7 +24,7 @@ as `openapi.yaml`.
 To include the client in your own Gradle build, set `gradle=module`:
 
 ```bash
-geirs generate openapi.yaml -l kotlin -o clients/petstore --option gradle=module
+geirs generate openapi.yaml -l kotlin -o clients/starbase --option gradle=module
 ```
 
 The default, `standalone`, also writes a `settings.gradle.kts` and plugin
@@ -40,10 +40,10 @@ input = "openapi.yaml"
 language  = "kotlin"
 models    = "kotlinx-serialization"
 transport = "okhttp"
-out       = "clients/petstore"
+out       = "clients/starbase"
 
 [targets.options]
-package = "petstore.client"   # the default, from the spec title
+package = "starbase.client"   # the default, from the spec title
 gradle  = "module"            # "standalone" or "none"
 ```
 
@@ -53,11 +53,11 @@ See [Kotlin options](/docs/config#kotlin-options).
 ## What you get
 
 ```text
-clients/petstore/
+clients/starbase/
 ├── build.gradle.kts
-└── src/main/kotlin/petstore/client/
+└── src/main/kotlin/starbase/client/
     ├── Client.kt          # Client, errors and operations
-    ├── Pet.kt             # one file per schema
+    ├── Starship.kt        # one file per schema
     ├── ModelRuntime.kt
     └── TransportRuntime.kt
 ```
@@ -69,8 +69,8 @@ geirs owns these files. Do not edit them: the next run overwrites them.
 Include the directory as a module in `settings.gradle.kts`:
 
 ```kotlin
-include(":petstore")
-project(":petstore").projectDir = file("clients/petstore")
+include(":starbase")
+project(":starbase").projectDir = file("clients/starbase")
 ```
 
 A module build file has no versions, so your root `build.gradle.kts` declares
@@ -87,7 +87,7 @@ Then depend on it from your module:
 
 ```kotlin
 dependencies {
-    implementation(project(":petstore"))
+    implementation(project(":starbase"))
 }
 ```
 
@@ -101,9 +101,9 @@ Optional query parameters are arguments with defaults:
 ```kotlin
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
-import petstore.client.Client
-import petstore.client.NewPet
-import petstore.client.PetStatus
+import starbase.client.Client
+import starbase.client.NewStarship
+import starbase.client.StarshipStatus
 
 fun main(): Unit = runBlocking {
     val client = Client(
@@ -112,11 +112,11 @@ fun main(): Unit = runBlocking {
         timeout = 10.seconds,
     )
 
-    val pets = client.listPets(status = PetStatus.Available)
-    println("${pets.size} pets")
+    val ships = client.listStarships(status = StarshipStatus.Docked)
+    println("${ships.size} starships")
 
-    val pet = client.createPet(NewPet(name = "Rex", tag = "dog"))
-    println("created pet ${pet.id}")
+    val ship = client.dockStarship(NewStarship(name = "Aurora", bay = "B4"))
+    println("docked starship ${ship.id}")
 }
 ```
 
@@ -126,7 +126,7 @@ one call. Canceling the coroutine cancels the call.
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, the client takes `credentials`. For a bearer
 scheme `bearerAuth` and an API key scheme `apiKey`:
 
@@ -147,13 +147,13 @@ A documented error status throws `ApiException`, with the decoded body in
 `Error` means `kotlin.Error`.
 
 ```kotlin
-import petstore.client.ApiException
-import petstore.client.DecodeException
-import petstore.client.Error
-import petstore.client.UnexpectedStatusException
+import starbase.client.ApiException
+import starbase.client.DecodeException
+import starbase.client.Error
+import starbase.client.UnexpectedStatusException
 
 try {
-    client.getPet(999)
+    client.getStarship(999)
 } catch (e: ApiException) {
     val body = e.parsed
     if (body is Error) println("${e.statusCode}: ${body.message}")
@@ -174,25 +174,25 @@ raw body.
 | In the spec | In Kotlin |
 |---|---|
 | required | `val name: String` |
-| optional (`tag`) | `val tag: String? = null`, left out when `null` |
-| required and nullable (`nickname`) | `val nickname: String?`, sent as `null` |
+| optional (`bay`) | `val bay: String? = null`, left out when `null` |
+| required and nullable (`captain`) | `val captain: String?`, sent as `null` |
 | optional and nullable (`note`) | `val note: Nullable<String> = Nullable.Absent` |
 
 `Nullable` is `Absent`, `Null` or `Value`.
 
-`PetStatus` is an `enum class`, and `Owner` is a `sealed interface` whose
+`StarshipStatus` is an `enum class`, and `Owner` is a `sealed interface` whose
 variants hold their payload in `value`:
 
 ```kotlin
-fun describe(pet: Pet) {
-    when (val note = pet.note) {
+fun describe(ship: Starship) {
+    when (val note = ship.note) {
         Nullable.Absent -> println("note absent")
         Nullable.Null -> println("note is null")
         is Nullable.Value -> println(note.value)
     }
-    when (val owner = pet.owner) {
-        is Owner.Person -> println("owned by ${owner.value.name}")
-        is Owner.Shelter -> println("in ${owner.value.city}")
+    when (val owner = ship.owner) {
+        is Owner.Pilot -> println("owned by ${owner.value.name}")
+        is Owner.Fleet -> println("in ${owner.value.sector}")
         null -> println("no owner")
     }
 }
@@ -203,7 +203,7 @@ spec does not list. To keep unknown values instead, add `x-geirs-open: true`
 to the enum or the `oneOf` in the spec. An open enum is then a `sealed interface` with an `Unknown` case, and
 an open union gets `Owner.Unknown(tag, raw)`.
 
-The pet store has no dates. A `date-time` is a `java.time.OffsetDateTime`, which
+The starbase spec has no dates. A `date-time` is a `java.time.OffsetDateTime`, which
 needs Android API 26 or core library desugaring. Set `datetime = "string"` to
 keep strings. A `date` is always a `String`.
 
@@ -213,7 +213,7 @@ Kotlin has one model backend, `kotlinx-serialization`, and one transport,
 `okhttp`. For the types without a client, set `transport = "none"`:
 
 ```bash
-geirs generate openapi.yaml -l kotlin --transport none -o clients/petstore-models
+geirs generate openapi.yaml -l kotlin --transport none -o clients/starbase-models
 ```
 
 ## Next steps
