@@ -105,14 +105,20 @@
 }
 
 .vp-doc h2 {
+  margin-top: 32px;
+  padding-top: 20px;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 22px;
   border-top-color: var(--g-border-muted);
+}
+
+.vp-doc h2 .header-anchor {
+  top: 20px;
 }
 
 /* Each level below h2 is smaller, so it reads as a sub-part. */
 .vp-doc h3 {
-  font-weight: 700;
+  font-weight: 500;
   font-size: 17px;
 }
 
@@ -121,9 +127,46 @@
   font-size: 15px;
 }
 
+.vp-doc :is(h1, h2, h3, h4) code {
+  padding: 0;
+  background: none;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.625;
+  text-wrap: pretty;
+}
+
+.vp-doc :not(pre, h1, h2, h3, h4) > code {
+  padding: 1px 4px;
+}
+
+/* Prose stops at a readable line length; code and tables use the full width. */
+.docs .vp-doc :is(p, ul, ol) {
+  max-width: 760px;
+}
+
+/* A block sits closer to the text that introduces it than to what follows. */
+.vp-doc p:has(+ :is(div[class*='language-'], .lang-tabs, ul, ol, table, .table-wrap)) {
+  margin-bottom: 8px;
+}
+
+.vp-doc p + :is(.lang-tabs, ul, ol) {
+  margin-top: 8px;
+}
+
+.vp-doc p + :is(table, .table-wrap) {
+  margin-top: 12px;
+}
+
+.vp-doc :is(div[class*='language-'], .lang-tabs) + :is(p, ul, ol) {
+  margin-top: 24px;
+}
+
 /* An hr opens a section on its own; the h2 after it drops its rule. */
 .vp-doc hr {
-  margin: 56px 0 0;
+  margin: 40px 0 0;
   border-top: 1px solid var(--g-border);
 }
 
@@ -142,7 +185,7 @@
 }
 
 .vp-doc h3:has(> .lang-icon) {
-  margin-top: 56px;
+  margin-top: 40px;
 }
 
 .vp-doc h3 > .lang-icon {
@@ -442,6 +485,46 @@ html:not(.dark) .landing .when-dark {
 
 .vp-doc table.wide tbody tr:hover > :first-child {
   background-color: var(--g-surface);
+}
+
+.vp-doc th,
+.vp-doc td {
+  vertical-align: top;
+}
+
+/* Tables of three columns or more (tables.ts) show each row as a block on phones. */
+@media (max-width: 640px) {
+  .vp-doc table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vp-doc table.stack :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .vp-doc table.stack tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--g-border-muted);
+  }
+
+  .vp-doc table.stack td {
+    padding: 2px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vp-doc table.stack td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--g-muted);
+  }
+
+  .vp-doc table.stack td[data-blank] {
+    display: none;
+  }
 }
 
 /* Grouped rows (tables.ts): the merged cell sits at the top of its group,
