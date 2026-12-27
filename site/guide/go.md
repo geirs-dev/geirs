@@ -21,7 +21,8 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`module` is required: it is the import path of the generated module.
+`module` is the import path of the generated module. On the command line, it
+defaults to the spec title (`pet-store`). In `geirs.toml`, you have to set it.
 
 ```bash
 geirs generate openapi.yaml -l go -o clients/go --option module=example.com/petstore

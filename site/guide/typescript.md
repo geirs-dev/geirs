@@ -21,7 +21,8 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`package` is required: it is the npm package name.
+`package` is the npm package name. On the command line, it defaults to the spec
+title (`pet-store`). In `geirs.toml`, you have to set it.
 
 ```bash
 geirs generate openapi.yaml -l typescript -o clients/typescript --option package=petstore

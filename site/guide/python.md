@@ -21,7 +21,8 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`package` is required: it is the name you import.
+`package` is the name you import. On the command line, it defaults to the spec
+title (`pet_store`). In `geirs.toml`, you have to set it.
 
 ```bash
 geirs generate openapi.yaml -l python -o clients/python --option package=petstore
