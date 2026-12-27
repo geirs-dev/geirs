@@ -193,7 +193,7 @@ jobs:
       - name: ruff, ty and mypy
         if: matrix.lang == 'python'
         run: |
-          uv tool install ruff==0.16.9
+          uv tool install ruff==0.17.8
           uv tool install ty==1.2.0
           uv tool install mypy==2.4.1
           echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"

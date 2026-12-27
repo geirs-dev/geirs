@@ -12,7 +12,7 @@ Values are encoded and decoded by the models' codec; errors are `ClientError`s, 
 transport failures `httpx2.HTTPError`s.
 """
 
-import datetime
+import datetime as dt
 import typing
 from collections.abc import Mapping
 from types import TracebackType
@@ -144,7 +144,7 @@ class ListShipmentsParams(typing.TypedDict):
     """Query parameter."""
     status: typing.NotRequired[models.ShipmentStatus | None]
     """Query parameter."""
-    since: typing.NotRequired[datetime.date | None]
+    since: typing.NotRequired[dt.date | None]
     """Query parameter."""
 
 
@@ -727,8 +727,8 @@ class Client:
     def export_events(
         self,
         *,
-        from_: datetime.datetime | None = None,
-        to: datetime.datetime | None = None,
+        from_: dt.datetime | None = None,
+        to: dt.datetime | None = None,
         format_: models.ExportFormat | None = None,
         request_options: RequestOptions | None = None,
     ) -> str:
@@ -1396,8 +1396,8 @@ class AsyncClient:
     async def export_events(
         self,
         *,
-        from_: datetime.datetime | None = None,
-        to: datetime.datetime | None = None,
+        from_: dt.datetime | None = None,
+        to: dt.datetime | None = None,
         format_: models.ExportFormat | None = None,
         request_options: RequestOptions | None = None,
     ) -> str:

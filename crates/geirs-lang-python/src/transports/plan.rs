@@ -84,6 +84,7 @@ const RESERVED_ARGS: &[&str] = &[
     "body",
     "dataclasses",
     "datetime",
+    "dt",
     "form",
     "httpx2",
     "item",

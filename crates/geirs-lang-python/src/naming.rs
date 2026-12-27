@@ -128,11 +128,13 @@ pub const CLASS_BODY_BUILTINS: &[&str] = &[
     "tuple",
 ];
 
-/// Modules the generated code imports and refers to by their plain name.
+/// Modules the generated code refers to by name. A type from
+/// `[targets.types]` may still import `datetime` without the alias.
 pub const MODULES: &[&str] = &[
     "annotations",
     "dataclasses",
     "datetime",
+    "dt",
     "enum",
     "pydantic",
     "typing",

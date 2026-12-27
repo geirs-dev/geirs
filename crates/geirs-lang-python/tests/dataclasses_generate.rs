@@ -109,7 +109,7 @@ fn no_third_party_dependency() {
                     "base64",
                     "binascii",
                     "dataclasses",
-                    "datetime",
+                    "datetime as dt",
                     "enum",
                     "functools",
                     "importlib",
@@ -298,14 +298,14 @@ fn form_only_types_are_dataclasses_without_a_codec() {
 fn dates_and_uuids_follow_the_options() {
     let g = run(&fixture("acme"), &dataclasses(""));
     let m = models(&g);
-    assert!(m.contains("datetime.datetime"), "date-time");
+    assert!(m.contains("dt.datetime"), "date-time");
     assert!(m.contains("_model_runtime.decode_datetime"));
     let g = run(
         &fixture("acme"),
         &dataclasses("datetime = \"string\"\nuuid = \"string\""),
     );
     let m = models(&g);
-    assert!(!m.contains("datetime.datetime") && !m.contains("uuid.UUID"));
+    assert!(!m.contains("dt.datetime") && !m.contains("uuid.UUID"));
     assert!(
         !m.contains("_model_runtime.decode_datetime") && !m.contains("_model_runtime.decode_uuid")
     );

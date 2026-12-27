@@ -85,7 +85,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -148,7 +148,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -230,7 +230,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -242,10 +242,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -259,11 +259,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -553,16 +553,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -620,7 +620,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -1392,7 +1392,7 @@ def decode_carrier_credential(value: object, path: str = "$") -> CarrierCredenti
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -1404,7 +1404,7 @@ from .package_spec import PackageSpec, decode_package_spec
 @dataclasses.dataclass(slots=True, kw_only=True)
 class CreateShipmentPayload:
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
     package: PackageSpec
     contents: list[PackageContent]
 
@@ -2201,7 +2201,7 @@ class NearbyWarehouses:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -2215,7 +2215,7 @@ class OperatorAssignment:
     role: OperatorRole
     warehouse_id: str
     assigned_by: str
-    assigned_at: datetime.datetime
+    assigned_at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -2702,7 +2702,7 @@ def decode_route_operation(value: object, path: str = "$") -> RouteOperation:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 import uuid
 
@@ -2720,7 +2720,7 @@ class Shipment:
     tracking_code: str
     status: ShipmentStatus
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
 
     weight_grams: int
     """`weight_grams >= 0`."""
@@ -2734,7 +2734,7 @@ class Shipment:
     notes: str | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
-    created_at: datetime.datetime
+    created_at: dt.datetime
 
     metadata: dict[str, typing.Any] | None = None
     """Integration-defined values."""
@@ -3272,7 +3272,7 @@ def decode_tracker_message(value: object, path: str = "$") -> TrackerMessage:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3284,7 +3284,7 @@ from .geo_point import GeoPoint
 class TrackerMessageShipmentScan:
     shipment_id: str
     location: GeoPoint
-    at: datetime.datetime
+    at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -3321,7 +3321,7 @@ class TrackerMessageShipmentScan:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3334,10 +3334,10 @@ class TrackingInfo:
     code: str
     status: ShipmentStatus
 
-    last_scan_at: datetime.datetime | _model_runtime.Unset | None = _model_runtime.UNSET
+    last_scan_at: dt.datetime | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
-    eta: datetime.date | _model_runtime.Unset | None = _model_runtime.UNSET
+    eta: dt.date | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
     @classmethod
@@ -3452,7 +3452,7 @@ class UpdateWarehousePayload:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3484,8 +3484,8 @@ class Warehouse:
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
     attributes: Attributes | None = None
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: dt.datetime
+    updated_at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
