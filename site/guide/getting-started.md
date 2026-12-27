@@ -52,6 +52,13 @@ geirs generate
 it, so you can ship it under any terms
 (<a href="https://github.com/geirs-dev/geirs#generated-code" target="_blank" rel="noreferrer">details</a>).</span></p>
 
+### Use the client
+
+To add the generated package to a project and make a first call, follow the
+guide for your language: [Rust](./rust), [Python](./python), [Go](./go),
+[TypeScript](./typescript), [Swift](./swift), [Kotlin](./kotlin)
+or [Java](./java).
+
 ## Configure several clients
 
 Put `geirs.toml` next to your spec, with one `[[targets]]` entry for each

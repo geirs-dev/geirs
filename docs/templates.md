@@ -130,9 +130,9 @@ whole language is a Rust crate in this workspace. Register it in
 `crates/geirs-lang-python/src/transports/aiohttp`.
 
 Plugins never read OpenAPI. They receive the normalized intermediate
-representation ([`ir.md`](ir.md)). They talk to each other through the
+representation ([`ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md)). They talk to each other through the
 `CodecContract`. For the guide and the tests every plugin must pass, see
-[`writing-a-plugin.md`](writing-a-plugin.md).
+[`writing-a-plugin.md`](https://github.com/geirs-dev/geirs/blob/main/docs/writing-a-plugin.md).
 
 geirs does not support plugins outside the workspace, such as a plugin in a
 separate process.
