@@ -169,11 +169,31 @@ function demoteEmptyHeaders(table: HTMLTableElement) {
   }
 }
 
+// Prepares a labelled table for the stacked layout of narrow screens. The
+// roles are the elements' own: `display: block` drops them in some browsers.
+function markStackable(table: HTMLTableElement) {
+  const labels = [...(table.tHead?.rows[0]?.cells ?? [])].map((c) => c.textContent?.trim() ?? '')
+  if (labels.length < 3 || labels.includes('') || table.classList.contains('grouped')) return
+  table.classList.add('stack')
+  table.setAttribute('role', 'table')
+  for (const section of table.querySelectorAll('thead, tbody')) section.setAttribute('role', 'rowgroup')
+  for (const row of table.rows) {
+    row.setAttribute('role', 'row')
+    for (const [i, cell] of [...row.cells].entries()) {
+      cell.setAttribute('role', cell.tagName === 'TH' ? 'columnheader' : 'cell')
+      if (cell.tagName === 'TH' || i === 0) continue
+      if (labels[i] !== 'Description') cell.dataset.label = labels[i]
+      if (cell.textContent?.trim() === '—') cell.dataset.blank = ''
+    }
+  }
+}
+
 export function enhanceTables() {
   for (const table of document.querySelectorAll<HTMLTableElement>('.vp-doc table')) {
     demoteEmptyHeaders(table)
     mergeGroups(table)
     attachNotes(table)
+    markStackable(table)
   }
   markWideTables()
 }

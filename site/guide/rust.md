@@ -9,11 +9,15 @@ geirs generates a Rust crate with serde models and an async client on
 [reqwest](https://docs.rs/reqwest). The crate uses edition 2024 by default, so
 you need Rust 1.85 or later.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=rust). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 

@@ -9,11 +9,15 @@ geirs generates an ESM npm package with typed models and one function per
 operation on the standard `fetch`. With the default `plain` models, it has no
 runtime dependency. It targets ES2022 and Node 18 or later, or a browser.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=typescript). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 

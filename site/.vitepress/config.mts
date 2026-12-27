@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { createHighlighter, type BundledLanguage } from 'shiki'
 import type { Plugin } from 'vite'
 import { defineConfig, type HeadConfig } from 'vitepress'
+import { codeThemes } from './codeThemes'
 
 const siteImporter = fileURLToPath(new URL('../index.md', import.meta.url))
 const docsDir = fileURLToPath(new URL('../../docs/', import.meta.url))
@@ -36,13 +37,13 @@ function playground(): Plugin {
     return langs[name.split('.').pop() ?? ''] ?? 'text'
   }
   const highlighter = createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    themes: Object.values(codeThemes),
     langs: [...new Set(Object.values(langs))],
   })
   const html = async (path: string, content: string) =>
     (await highlighter).codeToHtml(content, {
       lang: langOf(path),
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: codeThemes,
       defaultColor: false,
     })
   const read = (name: string) => JSON.parse(readFileSync(`${playgroundDir}${name}.json`, 'utf8'))
@@ -216,8 +217,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0c0c0e' }],
   ],
   markdown: {
-    headers: { level: [2, 3] },
-    theme: { light: 'github-light', dark: 'github-dark' },
+    theme: codeThemes,
     config(md) {
       // The repository's docs/ are written for GitHub, where a stray
       // `<Module>` in a table is just text; Vue would read it as an
@@ -302,7 +302,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: repo }],
     search: { provider: 'local' },
-    outline: { level: [2, 3] },
     editLink: {
       pattern: `${repo}/edit/main/:path`,
       text: 'Edit this page',

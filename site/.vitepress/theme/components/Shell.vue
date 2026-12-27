@@ -27,8 +27,14 @@ const menus: Menu[] = [
   { text: 'Issues', link: `${repo}/issues` },
 ]
 
-const footer: { heading: string; items: Link[] }[] = [
+const groups = computed(() => (theme.value.sidebar ?? []) as { text: string; items: Link[] }[])
+const guides = computed(() =>
+  (groups.value.find((g) => g.text === 'Languages')?.items ?? []).filter((item) => item.link.startsWith('/guide/')),
+)
+
+const footer = computed<{ heading: string; items: Link[] }[]>(() => [
   { heading: 'Docs', items: menus[0].items ?? [] },
+  { heading: 'Language guides', items: guides.value },
   {
     heading: 'Source',
     items: [
@@ -37,7 +43,7 @@ const footer: { heading: string; items: Link[] }[] = [
       { text: 'License', link: `${repo}/blob/main/README.md#license` },
     ],
   },
-]
+])
 
 const isExternal = (link: string) => link.startsWith('http')
 const href = (link: string) => (isExternal(link) ? link : withBase(link))
@@ -46,7 +52,6 @@ const target = (link: string) => (isExternal(link) ? '_blank' : undefined)
 const route = useRoute()
 const clean = (p: string) => p.replace(/(\.html|\/)$/, '')
 const current = (link: string) => (!isExternal(link) && clean(route.path) === clean(withBase(link)) ? 'page' : undefined)
-const groups = computed(() => (theme.value.sidebar ?? []) as { text: string; items: Link[] }[])
 
 const mounted = ref(false)
 const main = ref<HTMLElement>()
@@ -230,6 +235,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 <style scoped>
 .landing {
   min-height: 100vh;
+  /* The marks on the frame's rules stick out of a window narrower than the frame. */
+  overflow-x: clip;
   background: var(--g-bg);
   color: var(--g-text);
   font-family: var(--g-sans);
@@ -566,7 +573,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
 .footer-cols {
   display: grid;
-  grid-template-columns: 2fr repeat(2, 1fr);
+  grid-template-columns: 2fr repeat(3, 1fr);
   gap: 32px;
 }
 

@@ -9,11 +9,15 @@ geirs generates a Gradle module with `kotlinx.serialization` models and a
 client of suspend functions on OkHttp, for Android and the JVM. It targets
 JVM 11 by default, and its standalone build uses Kotlin 2.4.21.
 
+<div class="page-note">
+
 Every example on this page comes from the small pet store spec of the
 [playground](/playground?lang=kotlin). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
 as `openapi.yaml`.
+
+</div>
 
 ## Generate the client
 
