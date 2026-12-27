@@ -1,3 +1,7 @@
+---
+description: "Generate TanStack Query v5 helpers for React, Vue or Solid from an OpenAPI spec with the geirs tanstack-query extension."
+---
+
 # TanStack Query
 
 The `tanstack-query` extension writes helpers for

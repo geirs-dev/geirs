@@ -38,7 +38,7 @@ models    = "plain"
 transport = "fetch"
 out       = "clients/typescript"
 [targets.options]
-package  = "@acme/client"  # required: the npm name
+package  = "@acme/client"  # the npm name; default: the spec title plus `-client`
 version  = "0.1.0"
 target   = "ES2022"        # ES2020 to ES2024, or ESNext
 datetime = "string"        # or "date"

@@ -7,7 +7,7 @@
 //! become `dependencies` (`zod` or `valibot` for the schema backends; the
 //! `plain` models and the `fetch` client have none).
 
-use geirs_plugin::{EmitCtx, Output, Result};
+use geirs_plugin::{EmitCtx, Output, Result, client_name};
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
@@ -31,6 +31,19 @@ struct IndexView {
 
 #[derive(Serialize)]
 struct EslintView {}
+
+/// The default of the option `package` for a spec titled `title`.
+pub fn default_package(title: &str) -> String {
+    client_name(title).kebab()
+}
+
+/// The npm package name: option `package`, else [`default_package`].
+pub fn package_name(cx: &EmitCtx, options: &TsOptions) -> String {
+    options
+        .package
+        .clone()
+        .unwrap_or_else(|| default_package(&cx.ir.info.title))
+}
 
 pub fn emit(cx: &EmitCtx, out: &mut Output) -> Result<()> {
     let options: TsOptions = cx.options()?;
@@ -75,7 +88,7 @@ pub fn emit(cx: &EmitCtx, out: &mut Output) -> Result<()> {
         dev.insert((*name).to_owned(), json!(version));
     }
     let mut pkg = Map::new();
-    pkg.insert("name".into(), json!(options.package));
+    pkg.insert("name".into(), json!(package_name(cx, &options)));
     pkg.insert("version".into(), json!(options.version));
     pkg.insert(
         "description".into(),

@@ -127,6 +127,9 @@ crates/geirs-lang-<lang>/
 - Keep these option names consistent across languages: `package`, `crate`
   or `module` for the package identity, then `version`, `datetime`, `map`
   and `validation`.
+- Make the package name optional. Default to the spec title plus `client` in
+  the language's convention, with `geirs_plugin::client_name` (§8.2, ADR
+  `plugin-default-package-names`).
 
 ### 3.1 Extension options
 
@@ -856,6 +859,7 @@ Before you write a planner or a doc-comment builder, use what
 | `geirs_plugin::docs` | `paragraphs(doc, extra, sanitize)` (summary, description unless repeated, extra paragraphs), `trimmed_lines`, `prefixed`, `markdown_code`, `constraints_line(c, wrap)` |
 | `geirs_plugin::client` | the planner of §8.1: `payload_of` / `Payload`, `documented_responses` / `Responses`, `plan_responses_with` / `ResponsePlan`, `param_shape` / `ParamShape`, `param_encoding` / `ParamEncoding`, `plan_schemes` / `SchemeKind`, `used_schemes`, `is_path_param`, `request_contents`, `MethodNames`, `content_words`, `FixedNames`, `unique_number`, `status_rank`, `StatusTest`, `status_label`, `ErrorValue`, `has_bytes`, `mentions_deprecated`, `is_form_only_with_files`, `part_item`, `plan_client` / `ClientSyntax`, streaming (§8.3): `stream_of`, `accept_header`, `accept_header_of`, `stream_alternative`, `op_stream_alternative`, `stream_method_name`, `plan_responses_with` / `Alternative`, `uses_event_stream`, `uses_json_lines` |
 | `geirs_plugin::layout` | `partition(ir, ids)`: the split plan (cycles stay in one unit, private hoisted children join their parent); every model backend but Java (one class per file) writes one file per unit (ADR `plugin-models-split-per-unit`) |
+| `geirs_plugin::client_name` / `api_name` | the default package name as words: the spec title with and without the suffix `client` (ADR `plugin-default-package-names`). The language applies its case and digit prefix |
 | `geirs_plugin::json_kinds` | `json_kinds(ir, ty, binary, overridden)` / `EmitCtx::json_kinds(ty, binary)` and `JsonKinds`: the JSON kinds a value of a type can have, which an untagged union checks before it tries a variant. Go only uses it to see whether a required key can be `null`. Each model backend spells the set in its runtime's words |
 | `geirs_plugin::untagged` | `EmitCtx::untagged_plan(u, options)`: the decode plan of an untagged union (each variant's kinds and shapes, and whether best fit applies), with `PlanOptions` for the binary kind, the key namespace and merged members. Every model backend spells it |
 | `geirs_plugin::with_emit_ctx` | the `EmitCtx` the pipeline would build, for harness generators; codec tests use `geirs_testkit::generate::with_codec` |

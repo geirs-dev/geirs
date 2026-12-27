@@ -29,7 +29,7 @@ From a checkout of geirs-dev/geirs: `cargo install --locked --path crates/geirs`
 ## Quickstart
 
 ```bash
-geirs init -y -l python --option package=pets_client   # writes geirs.toml (no prompts with -y; out = "clients")
+geirs init -y -l python         # writes geirs.toml (no prompts with -y; out = "clients")
 geirs init -y -l typescript,python   # one target per language (out = "clients/<language>")
 geirs generate                  # every [[targets]] entry of the nearest geirs.toml
 geirs generate -c path/geirs.toml -t python   # one target: index, `out`, language or lang/models[/transport]
@@ -58,18 +58,19 @@ package = "pets_client"
 
 ## Targets
 
-| Language | Models | Transports | Required option |
+| Language | Models | Transports | Name option (default for "Pet Store") |
 |---|---|---|---|
-| `rust` | `serde` | `reqwest` | — |
-| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` |
-| `go` | `encoding-json-v2` | `nethttp` | `module` |
-| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` |
-| `swift` | `codable` | `urlsession` | — |
-| `kotlin` | `kotlinx-serialization` | `okhttp` | — |
-| `java` | `jackson` | `httpclient` | — |
+| `rust` | `serde` | `reqwest` | `crate` (`pet-store-client`) |
+| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` (`pet_store_client`) |
+| `go` | `encoding-json-v2` | `nethttp` | `module` (`pet-store-client`) |
+| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` (`pet-store-client`) |
+| `swift` | `codable` | `urlsession` | `package` (`PetStoreClient`) |
+| `kotlin` | `kotlinx-serialization` | `okhttp` | `package` (`petstore.client`) |
+| `java` | `jackson` | `httpclient` | `package` (`petstore.client`) |
 
 `transport = "none"` generates models only. `geirs plugins` is the
-authoritative list. `docs/config.md` documents every key and option, and
+authoritative list. The [configuration reference](https://geirshq.dev/docs/config)
+documents every key and option, and
 `geirs config schema` prints the JSON Schema.
 
 ## Workflow
@@ -93,17 +94,19 @@ authoritative list. `docs/config.md` documents every key and option, and
   - `[filter]`
   - template overrides (`geirs templates eject`)
 
-  See `site/guide/configuration.md` and `docs/templates.md`.
+  See the [configuration guide](https://geirshq.dev/guide/configuration) and
+  [templates](https://geirshq.dev/docs/templates).
 - **Unsupported constructs are errors, not silent drops** (`E-CAPABILITY`
   and friends). geirs writes nothing. Read the diagnostic and change the
   spec or the backend. Never patch the output by hand.
 - **`minimum: 0` makes an integer unsigned** (`u32` in Rust), as utoipa
   marks Rust unsigned types. If the API means a signed value, set
   `[normalize] unsigned_from_minimum = false` in `geirs.toml`.
-- **Required options** are `package` for Python and TypeScript, and `module`
-  for Go. A `geirs.toml` target without them fails. The no-config form
-  (`geirs generate <spec> -l …`) only guesses one from the spec title, so
-  pass `--option` explicitly.
+- **The package name is optional.** It defaults to the spec title plus
+  `client`. Set the name option when the user wants another name, or when the
+  title may change: a new title renames the package. For Go, the default
+  `module` builds only through a `replace` directive. Set the repository path
+  if others `go get` the module.
 - **Python targets need Python 3.11 or later.** Python 3.10 reached its
   end of life in October 2026, and `python = "3.10"` is rejected.
 - **Manifest.** `out` holds a `.geirs-manifest.json`. geirs deletes files it
@@ -140,7 +143,7 @@ authoritative list. `docs/config.md` documents every key and option, and
   geirs reports this as `I-STREAM-ALTERNATIVE`. Stream handles expose status,
   headers, `last_event_id` and `retry`. Clients do not reconnect. To resume,
   send the `Last-Event-ID` request header (a per-request header option). See
-  `site/guide/streaming.md`.
+  the [streaming guide](https://geirshq.dev/guide/streaming).
 - **`allOf` inheritance.** A base schema with a `discriminator` and no
   `oneOf` becomes a tagged union of the components that `allOf` it, plus its
   `mapping` targets. Every `$ref` to the base then means any subtype.
@@ -149,8 +152,8 @@ authoritative list. `docs/config.md` documents every key and option, and
   - A base with an explicit `oneOf` keeps that list. Children it misses get
     `W-UNION-SUBTYPE-UNLISTED`.
 
-  See `docs/ir.md §7, Inherited unions`.
-- **Union member components know their tag** (`adr/normalize-fixed-tag-fields.md`).
+  See [`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md) §7, Inherited unions.
+- **Union member components know their tag** ([ADR](https://github.com/geirs-dev/geirs/blob/main/adr/normalize-fixed-tag-fields.md)).
   When every union gives a component the same tag value, the generated type
   fills the tag itself. Do not pass `petType` when you build a `Cat`. How
   each language handles the field:
@@ -158,7 +161,8 @@ authoritative list. `docs/config.md` documents every key and option, and
   - TypeScript makes it optional.
   - Swift, Kotlin and Java keep a read-only constant.
   - pydantic coerces any value you pass.
-- **Narrowing-only keywords warn** (`W-SCHEMA-NARROWING-IGNORED`, ADR `diagnostics-errors-not-drops`).
+- **Narrowing-only keywords warn** (`W-SCHEMA-NARROWING-IGNORED`,
+  [ADR](https://github.com/geirs-dev/geirs/blob/main/adr/diagnostics-errors-not-drops.md)).
   geirs accepts `not`, and `if`/`then`/`else` and `dependentSchemas` whose
   branches add no property, but the client does not check them. A branch that
   adds a property is `E-SCHEMA-UNSUPPORTED`.
@@ -182,10 +186,10 @@ authoritative list. `docs/config.md` documents every key and option, and
   the table (`framework`, `query_operations`, `pagination`, `[[paginate]]`).
   Per operation, geirs writes query and mutation options, keys and infinite
   queries to `src/tanstack-query/<op>.ts` (`<op>Options`, `<op>Mutation`,
-  `<op>InfiniteOptions`). See `site/extensions/`.
+  `<op>InfiniteOptions`). See [extensions](https://geirshq.dev/extensions/).
 - **`deprecated: true` operations are dropped by default.** Set
   `[filter] deprecated_operations = "keep"` to generate them.
 - **Unknown keys in `geirs.toml` are errors.** Each plugin's schema validates
   its options.
 - **Pre-1.0 instability.** The generated API can change between minor
-  versions. Read `CHANGELOG.md` when you upgrade geirs, then regenerate.
+  versions. Read the [changelog](https://geirshq.dev/changelog) when you upgrade geirs, then regenerate.

@@ -540,7 +540,7 @@ impl<'a> Gen<'a> {
         }
         self.add_fit_methods(&mut items)?;
         let info = &cx.ir.info;
-        let package = self.opts.package_name();
+        let package = crate::project::package_name(self.cx, &self.opts);
         let mut doc = vec![format!(
             "// Package {package} holds the models of {} {}.",
             info.title.replace('\n', " "),

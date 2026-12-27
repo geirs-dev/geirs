@@ -28,7 +28,7 @@ models    = "pydantic2"
 transport = "httpx2"
 out       = "clients/python"
 [targets.options]
-package  = "acme_client"   # required: the importable name
+package  = "acme_client"   # the importable name; default: the spec title plus `_client`
 version  = "0.1.0"
 python   = "3.11"          # minimum version: 3.11 to 3.13
 datetime = "datetime"      # or "string"

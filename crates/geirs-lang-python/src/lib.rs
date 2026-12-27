@@ -102,19 +102,7 @@ impl LanguagePlugin for PythonLanguage {
     }
 
     fn options_schema(&self) -> schemars::Schema {
-        let mut schema = schemars::schema_for!(PythonOptions);
-        // `package` has no sensible default: it is required.
-        if let Some(root) = schema.as_object_mut() {
-            root.insert("required".to_owned(), serde_json::json!(["package"]));
-            if let Some(package) = root
-                .get_mut("properties")
-                .and_then(|p| p.get_mut("package"))
-                .and_then(|p| p.as_object_mut())
-            {
-                package.remove("default");
-            }
-        }
-        schema
+        schemars::schema_for!(PythonOptions)
     }
 
     fn templates(&self) -> &'static [Template] {
@@ -142,7 +130,7 @@ impl LanguagePlugin for PythonLanguage {
         // output must not depend on a configuration found on the way.
         let first_party = format!(
             "lint.isort.known-first-party=[{}]",
-            serde_json::to_string(&options.package).unwrap_or_default()
+            serde_json::to_string(&project::package_name(cx, &options)).unwrap_or_default()
         );
         let check = [
             "check",

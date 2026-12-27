@@ -1,0 +1,20 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "geirs",
+  "description": "OpenAPI 3.0/3.1 client generator: typed models and API clients for Rust, Python, Go, TypeScript, Swift, Kotlin and Java, as plain source code with no runtime dependency.",
+  "folders": [
+    "docs",
+    "site/guide",
+    "site/extensions"
+  ],
+  "excludeFiles": [
+    "ir.md",
+    "writing-a-plugin.md",
+    "conformance.md"
+  ],
+  "rules": [
+    "Do not edit generated files: change geirs.toml, the spec or a template override, then run `geirs generate`.",
+    "Run `geirs check` in CI to detect generated clients that are out of date.",
+    "Python and TypeScript targets need the `package` option, and Go targets need `module`."
+  ]
+}

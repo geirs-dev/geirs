@@ -242,7 +242,7 @@ fn prepare_adhoc(
     let Some(out) = &adhoc.out else {
         fail!("--out is required with a spec");
     };
-    let mut target = adhoc_target(
+    let target = adhoc_target(
         registry,
         language,
         adhoc.models.as_deref(),
@@ -265,14 +265,6 @@ fn prepare_adhoc(
     let Some((ir, warned, document)) = normalize(spec, &Options::from_config(&config), ui) else {
         return Ok(None);
     };
-    for (key, value) in default_required_options(registry, &target, &ir.info.title) {
-        ui.note(format!(
-            "using {key} = \"{value}\" (set it with --option {key}=…)"
-        ));
-        if let toml::Value::Table(t) = &mut target.options {
-            t.insert(key, toml::Value::String(value));
-        }
-    }
     let outs = vec![out.display().to_string()];
     let selected = labels(std::slice::from_ref(&target), &outs, &[0]);
     let targets = vec![target];
@@ -356,44 +348,6 @@ pub fn parse_options(pairs: &[String]) -> Result<toml::Table> {
         table.insert(key.to_owned(), parsed);
     }
     Ok(table)
-}
-
-/// Required string options the target does not set, with a value derived
-/// from the API title (`snake_case` for Python packages, `kebab-case`
-/// otherwise).
-pub fn default_required_options(
-    registry: &Registry,
-    target: &Target,
-    title: &str,
-) -> Vec<(String, String)> {
-    let Ok(sel) = geirs_plugin::select(registry, target) else {
-        return Vec::new();
-    };
-    let Ok(schema) = sel.options_schema() else {
-        return Vec::new();
-    };
-    let name = geirs_core::Name::new(if title.trim().is_empty() {
-        "api client"
-    } else {
-        title
-    });
-    let set = target.options.as_table();
-    schema["required"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|k| k.as_str())
-        .filter(|k| set.is_none_or(|t| !t.contains_key(*k)))
-        .filter(|k| schema["properties"][*k]["type"] == "string")
-        .map(|k| {
-            let value = if target.language == "python" {
-                name.snake()
-            } else {
-                name.kebab()
-            };
-            (k.to_owned(), value)
-        })
-        .collect()
 }
 
 pub fn language_ids(registry: &Registry) -> String {

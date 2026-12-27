@@ -59,7 +59,7 @@
 //! | array / map / nullable | `z.array` / `z.record(z.string(), …)` / `z.nullable` | `v.array` / `v.record(v.string(), …)` / `v.nullable` |
 //! | `[targets.types]` override | `z.custom<T>()` | `v.custom<T>(isAny)` |
 //!
-//! With `validation = "off"` (the default) a schema accepts exactly what
+//! With `validation = "off"` a schema accepts exactly what
 //! the decoders produce (the round-trip runner checks every decoded value
 //! against its schema). With `validation = "on"` the schemas also carry the
 //! spec's constraints (`minimum`, `maxLength`, `pattern`, `minItems`,
@@ -161,17 +161,11 @@ pub const VALIDATION: &str = "runtime/validation";
 /// Options of `models = "zod"` and `models = "valibot"`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct SchemaOptions {
-    /// How schemas are named.
-    ///
-    /// `unified` (default): the schema of `Pet` is also named `Pet`.
-    /// `src/schemas/` re-exports each type and its codecs next to its
-    /// schema, and enum schemas carry the enum's members (`Color.Red`). The
-    /// package root re-exports the schemas, so one import gives the type,
-    /// the schema and the codecs. `./models` is not exported.
-    ///
-    /// `prefixed`: the schemas are named `zPet` or `vPet` (hey-api's names)
-    /// and sit next to the models. The root and `./models` export them as
-    /// they do with the `plain` models.
+    /// How schemas are named. With `unified`, the schema of `Pet` is also
+    /// named `Pet`: one import gives the type, the schema and the codecs, and
+    /// enum schemas carry the members (`Color.Red`). `./models` is not
+    /// exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the
+    /// models, and `./models` is exported.
     #[serde(default)]
     pub schema_names: SchemaNames,
 }
@@ -276,7 +270,7 @@ impl ModelBackend for ZodBackend {
     }
 
     fn description(&self) -> &'static str {
-        "The plain models plus a Zod 4 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+        "The plain models plus a Zod 4 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = \"off\""
     }
 
     fn provides(&self) -> &'static [ModelCap] {
@@ -310,7 +304,7 @@ impl ModelBackend for ValibotBackend {
     }
 
     fn description(&self) -> &'static str {
-        "The plain models plus a Valibot 1 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+        "The plain models plus a Valibot 1 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = \"off\""
     }
 
     fn provides(&self) -> &'static [ModelCap] {

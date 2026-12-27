@@ -1,28 +1,56 @@
+---
+description: "Install geirs and generate a typed API client from an OpenAPI 3.0 or 3.1 spec, from a single command or a geirs.toml file."
+---
+
 # Getting started
 
 geirs turns an OpenAPI 3.0 or 3.1 spec into typed models and API clients.
-To generate a client, run `geirs generate`. To generate several clients, or to
-regenerate them when the spec changes, describe them in a `geirs.toml` file.
+Each client you generate is a *target*, made of three choices:
+
+- a **language**, such as Python
+- a **model backend**: the library for the types, such as pydantic
+- a **transport**: the HTTP library, such as httpx2, or `none` for types only.
 
 ## Install geirs
 
 geirs is a single binary. Each release ships prebuilt binaries, and the crate is on crates.io:
 
+<GLangTabs kind="install">
+<template #cargo>
+
 ```bash
-# Prebuilt binary, macOS and Linux
-curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
-# Prebuilt binary, Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
-# From crates.io, with Rust 1.97 or later
 cargo install --locked geirs
 ```
+
+Any platform, with Rust 1.97 or later.
+
+</template>
+<template #powershell>
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+```
+
+Windows, prebuilt binary.
+
+</template>
+<template #binary>
+
+```bash
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
+```
+
+macOS and Linux.
+
+</template>
+</GLangTabs>
 
 ## Generate a client
 
 ### Quick start
 
-To generate one client from a spec, pass the spec, a language and an output
-directory:
+To generate one client, pass the spec, a language and an output directory.
+geirs picks the default model backend and transport:
 
 ```bash
 geirs generate openapi.json -l rust -o clients/rust
@@ -30,9 +58,9 @@ geirs generate openapi.json -l rust -o clients/rust
 
 ### From configuration
 
-To regenerate clients when the spec changes, create a `geirs.toml` with
-`geirs init`. It asks for the spec and the languages. For each language, it
-asks for the backends, the options and the output directory:
+To generate several clients, or to regenerate them when the spec changes,
+describe them in a `geirs.toml` file. `geirs init` asks a few questions and
+writes it:
 
 ```bash
 geirs init
@@ -48,10 +76,17 @@ geirs generate
 it, so you can ship it under any terms
 (<a href="https://github.com/geirs-dev/geirs#generated-code" target="_blank" rel="noreferrer">details</a>).</span></p>
 
-## Configure several clients
+### Use the client
 
-Put `geirs.toml` next to your spec, with one `[[targets]]` entry for each
-client:
+To add the generated package to a project and make a first call, follow the
+guide for your language: [TypeScript](./typescript), [Python](./python),
+[Go](./go), [Swift](./swift), [Kotlin](./kotlin), [Java](./java)
+or [Rust](./rust).
+
+## Edit `geirs.toml`
+
+You can also write the file by hand. Put it next to your spec, with one
+`[[targets]]` entry for each client:
 
 ```toml
 input = "openapi.json"
@@ -73,11 +108,12 @@ out       = "clients/python"
 package = "acme_client"
 ```
 
-Paths are relative to `geirs.toml`. geirs writes a `.geirs-manifest.json`
-file in each output directory to track its files. On the next run, it deletes
-the files it wrote earlier and no longer writes, and keeps the files you
-added. The same
-inputs always give the same output, byte for byte.
+Paths are relative to `geirs.toml`.
+
+Each output directory gets a `.geirs-manifest.json` file, which lists the files
+geirs wrote. On the next run, geirs deletes the listed files it no longer
+writes, and keeps the files you added. The same inputs always give the same
+output, byte for byte.
 
 To set up filters, renames, type overrides and language options, see
 [Configuration](./configuration). For every language and backend, see

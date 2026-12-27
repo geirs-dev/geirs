@@ -3,8 +3,14 @@
 
 # Languages
 
-A target is a language, a model backend and a transport (`none`
-generates models only).
+Each client you generate is a target, made of three choices:
+
+- a language
+- a model backend: the library for the types, such as pydantic
+- a transport: the HTTP library, or `none` for models only.
+
+The tables below compare them. `✓` means supported, and `—` not
+supported.
 
 ## Plugins
 
@@ -38,8 +44,8 @@ generates models only).
 | |  | `none` | No client: models only |
 | `typescript` | language | | TypeScript npm package with ESM, tree-shakeable modules, a strict tsconfig, and ESLint and Biome configs, formatted with Biome |
 | | models | `plain` | TypeScript interfaces and types with decode and encode functions per type, one module per unit, no dependency |
-| |  | `zod` | The plain models plus a Zod 4 schema per type, in ./schemas. Set validation = "on" to add the spec's constraints and check request bodies |
-| |  | `valibot` | The plain models plus a Valibot 1 schema per type, in ./schemas. Set validation = "on" to add the spec's constraints and check request bodies |
+| |  | `zod` | The plain models plus a Zod 4 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = "off" |
+| |  | `valibot` | The plain models plus a Valibot 1 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = "off" |
 | | transport | `fetch` (default) | Standard fetch (browsers, Node >= 18) with no dependency: one module per operation, typed errors, per-call options and an opt-in aggregate client |
 | |  | `none` | No client: models only |
 
@@ -47,7 +53,12 @@ Every model backend of a language works with each of its transports.
 
 ## Model backend capabilities
 
-What a model backend provides to transports and users.
+What a model backend provides beyond the types.
+
+All of them support everything in this table, except:
+
+- `tri_state_null`: not in `go/encoding-json-v2`
+- `validation`: not in `go/encoding-json-v2`, `java/jackson`, `kotlin/kotlinx-serialization`, `swift/codable`, `typescript/plain`
 
 | | `go/encoding-json-v2` | `java/jackson` | `kotlin/kotlinx-serialization` | `python/pydantic2` | `python/dataclasses` | `rust/serde` | `swift/codable` | `typescript/plain` | `typescript/zod` | `typescript/valibot` |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -58,13 +69,15 @@ What a model backend provides to transports and users.
 | `open_enums` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `validation` | — | — | — | ✓ | ✓ | ✓ | — | — | ✓ | ✓ |
 
-- `tri_state_null`: an optional nullable field keeps *absent* and `null` apart.
+- `tri_state_null`: an optional nullable field keeps *absent* and `null` apart. In Go, set `nullable = "generic"`.
 - `open_enums`: unknown enum values and union variants are kept and re-encoded.
 - `validation`: `validation = "on"` checks the spec's constraints.
 
 ## Type features (models)
 
 Constructs in schemas.
+
+All of them support everything in this table.
 
 | | `go/encoding-json-v2` | `java/jackson` | `kotlin/kotlinx-serialization` | `python/pydantic2` | `python/dataclasses` | `rust/serde` | `swift/codable` | `typescript/plain` | `typescript/zod` | `typescript/valibot` |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -103,6 +116,10 @@ Constructs in schemas.
 
 Constructs in operations: bodies, responses, parameters and security.
 With `transport = "none"` they are not checked.
+
+All of them support everything in this table, except:
+
+- `mutual_tls`: not in `typescript/fetch`
 
 | | `go/nethttp` | `java/httpclient` | `kotlin/okhttp` | `python/httpx2` | `python/aiohttp` | `rust/reqwest` | `swift/urlsession` | `typescript/fetch` |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|

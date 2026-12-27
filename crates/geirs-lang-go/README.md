@@ -26,7 +26,7 @@ models    = "encoding-json-v2"
 transport = "nethttp"
 out       = "clients/go"
 [targets.options]
-module   = "github.com/acme/acme-go"  # required: the import path is the identity
+module   = "github.com/acme/acme-go"  # default: the spec title, `acme-client`; `go get` needs a real path
 package  = "acme"        # default: last element of module
 go       = "1.27"        # at least 1.27 (encoding/json/v2)
 nullable = "pointer"     # or "generic" (Nullable[T])

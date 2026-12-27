@@ -30,12 +30,12 @@ To generate one client without a config file:
 
 ```sh
 geirs generate openapi.yaml --language rust --out client
-geirs generate openapi.yaml -l go -o client --transport none --option module=example.com/api
+geirs generate openapi.yaml -l go -o client --transport none
 ```
 
-`--models` and `--transport` default to the language's first backend. If you
-omit a required option (`package`, `module`), geirs derives it from the API
-title and prints it.
+`--models` and `--transport` default to the language's first backend. The
+package name defaults to the spec title plus `client` (`pet-store-client`). Set
+it with `--option package=…` (`module` for Go, `crate` for Rust).
 
 ## Configure
 

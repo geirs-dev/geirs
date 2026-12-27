@@ -45,7 +45,7 @@
   --vp-button-brand-hover-border: #000;
   --vp-button-brand-hover-text: var(--g-bg);
 
-  --vp-code-block-bg: var(--g-surface);
+  --vp-code-block-bg: #fafafa;
   --g-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='8' height='8' rx='1.5'/%3E%3Cpath d='M10.5 3.5v-.5A1 1 0 0 0 9.5 2h-6A1 1 0 0 0 2.5 3v6a1 1 0 0 0 1 1h.5'/%3E%3C/svg%3E");
   --g-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
   --vp-code-color: var(--g-text);
@@ -69,6 +69,21 @@
   --vp-button-brand-hover-bg: #fff;
   --vp-button-brand-hover-border: #fff;
   --vp-c-bg-elv: #161618;
+  --vp-code-block-bg: #232136;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.landing select:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
 }
 
 /* Docs pages: monospace headings and navigation, square corners. */
@@ -90,14 +105,21 @@
 }
 
 .vp-doc h2 {
+  margin-top: 42px;
+  padding-top: 34px;
   font-weight: 500;
-  font-size: 20px;
+  font-size: 22px;
   border-top-color: var(--g-border-muted);
+}
+
+.vp-doc h2 .header-anchor {
+  top: 34px;
 }
 
 /* Each level below h2 is smaller, so it reads as a sub-part. */
 .vp-doc h3 {
-  font-weight: 700;
+  margin-top: 44px;
+  font-weight: 500;
   font-size: 17px;
 }
 
@@ -106,14 +128,70 @@
   font-size: 15px;
 }
 
+.vp-doc :is(h1, h2, h3, h4) code {
+  padding: 0;
+  background: none;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.625;
+  text-wrap: pretty;
+}
+
+.vp-doc :not(pre, h1, h2, h3, h4) > code {
+  padding: 1px 4px;
+}
+
+/* Prose stops at a readable line length; code and tables use the full width. */
+.docs .vp-doc :is(p, ul, ol) {
+  max-width: 760px;
+}
+
+/* A block sits closer to the text that introduces it than to what follows. */
+.vp-doc p:has(+ :is(div[class*='language-'], .lang-tabs, ul, ol, table, .table-wrap)) {
+  margin-bottom: 8px;
+}
+
+.vp-doc p + :is(.lang-tabs, ul, ol) {
+  margin-top: 8px;
+}
+
+.vp-doc p + :is(table, .table-wrap) {
+  margin-top: 12px;
+}
+
+.vp-doc :is(div[class*='language-'], .lang-tabs) + :is(p, ul, ol) {
+  margin-top: 24px;
+}
+
+/* Text after a code block that introduces no other block is a note on that code. */
+.vp-doc
+  div[class*='language-']
+  + p:not(.license-note, :has(+ :is(div[class*='language-'], .lang-tabs, ul, ol, table, .table-wrap))) {
+  margin-top: 8px;
+}
+
+.vp-doc div[class*='language-'] + p + p {
+  margin-top: 24px;
+}
+
+.vp-doc h2 + h3 {
+  margin-top: 24px;
+}
+
+.vp-doc h3 + p {
+  margin-top: 8px;
+}
+
 /* An hr opens a section on its own; the h2 after it drops its rule. */
 .vp-doc hr {
-  margin: 56px 0 0;
+  margin: 42px 0 0;
   border-top: 1px solid var(--g-border);
 }
 
 .vp-doc hr + h2 {
-  margin-top: 24px;
+  margin-top: 34px;
   padding-top: 0;
   border-top: none;
 }
@@ -124,10 +202,6 @@
   height: 20px;
   margin-right: 10px;
   vertical-align: -3px;
-}
-
-.vp-doc h3:has(> .lang-icon) {
-  margin-top: 56px;
 }
 
 .vp-doc h3 > .lang-icon {
@@ -214,8 +288,7 @@
   position: relative;
   margin: 8px 0 0;
   padding-right: 46px;
-  background: var(--g-surface);
-  border: 1px solid var(--g-border-muted);
+  background: var(--vp-code-block-bg);
   border-radius: 2px;
 }
 
@@ -229,6 +302,7 @@
 }
 
 .landing div[class*='language-'] code {
+  padding: 0;
   font-family: var(--g-mono);
   font-size: 13px;
   line-height: 1.6;
@@ -250,8 +324,8 @@
   width: 30px;
   height: 30px;
   color: var(--g-muted);
-  background: var(--g-surface);
-  border: 1px solid var(--g-border);
+  background: none;
+  border: 0;
   border-radius: 2px;
   opacity: 1;
   cursor: pointer;
@@ -266,12 +340,15 @@
   mask: var(--g-icon-copy) center / contain no-repeat;
 }
 
+.landing div[class*='language-'] > button.copy.copied {
+  color: var(--g-text);
+  background: none;
+}
+
 .landing div[class*='language-'] > button.copy:hover,
-.landing div[class*='language-'] > button.copy.copied,
 .landing div[class*='language-'] > button.copy:hover.copied {
   color: var(--g-text);
-  background: var(--g-surface);
-  border-color: var(--g-text-2);
+  background: color-mix(in srgb, currentColor 12%, transparent);
   border-radius: 2px;
 }
 
@@ -291,6 +368,13 @@
   background: currentColor;
   -webkit-mask-image: var(--g-icon-check);
   mask-image: var(--g-icon-check);
+}
+
+/* Touch screens have no hover, so the button stays visible there. */
+@media (hover: hover) {
+  .landing div[class*='language-']:not(:hover) > button.copy:not(:focus-visible, .copied) {
+    opacity: 0;
+  }
 }
 
 body:has(.landing) .VPLocalNav {
@@ -410,12 +494,53 @@ html:not(.dark) .landing .when-dark {
   background-color: var(--g-bg);
 }
 
+.vp-doc table thead td,
 .vp-doc table.wide thead tr > :first-child {
   background-color: var(--vp-c-bg-soft);
 }
 
 .vp-doc table.wide tbody tr:hover > :first-child {
   background-color: var(--g-surface);
+}
+
+.vp-doc th,
+.vp-doc td {
+  vertical-align: top;
+}
+
+/* Tables of three columns or more (tables.ts) show each row as a block on phones. */
+@media (max-width: 640px) {
+  .vp-doc table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .vp-doc table.stack :is(tbody, tr, td) {
+    display: block;
+  }
+
+  .vp-doc table.stack tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--g-border-muted);
+  }
+
+  .vp-doc table.stack td {
+    padding: 2px 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vp-doc table.stack td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--g-muted);
+  }
+
+  .vp-doc table.stack td[data-blank] {
+    display: none;
+  }
 }
 
 /* Grouped rows (tables.ts): the merged cell sits at the top of its group,
@@ -437,7 +562,8 @@ html:not(.dark) .landing .when-dark {
 
 .vp-doc .cell-info {
   display: inline-flex;
-  margin-left: 6px;
+  padding: 5px;
+  margin: -5px -5px -5px 1px;
   vertical-align: middle;
   color: var(--g-muted);
   cursor: help;
@@ -473,8 +599,15 @@ html:not(.dark) .landing .when-dark {
 }
 
 .cell-tip.open {
+  pointer-events: auto;
   opacity: 1;
   transform: translate(-50%, -100%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-tip {
+    transition: opacity 120ms;
+  }
 }
 
 .cell-tip-name {
@@ -527,4 +660,28 @@ html:not(.dark) .landing .when-dark {
 
 .vp-doc .collapsible-tip[open] summary::after {
   transform: rotate(45deg);
+}
+
+/* The narrow changelog's sticky version picker would cover a focused link. */
+@media (max-width: 860px) {
+  html:has(.changelog) {
+    scroll-padding-top: 88px;
+  }
+}
+
+.vp-doc .page-note p,
+.vp-doc .page-note a {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--g-muted);
+}
+
+.vp-doc .page-note a:hover {
+  color: var(--g-text);
+}
+
+.vp-doc .page-note code {
+  padding: 0;
+  color: inherit;
+  background: none;
 }

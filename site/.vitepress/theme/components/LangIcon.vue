@@ -12,8 +12,7 @@ defineProps<{ name: string; size?: number }>()
     viewBox="0 0 24 24"
     :width="size ?? 16"
     :height="size ?? 16"
-    role="img"
-    :aria-label="name"
+    aria-hidden="true"
   >
     <path fill="currentColor" :d="icons[name]" />
   </svg>

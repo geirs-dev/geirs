@@ -210,6 +210,7 @@ impl Flags {
 pub(crate) struct Gen<'a> {
     cx: &'a EmitCtx<'a>,
     opts: PythonOptions,
+    package: String,
     plan: DcPlan,
     /// `validation = "on"`.
     validation: bool,
@@ -241,9 +242,11 @@ struct ModelsView {
 impl<'a> Gen<'a> {
     fn new(cx: &'a EmitCtx<'a>) -> Result<Self> {
         let opts = PythonOptions::resolve(cx)?;
+        let package = crate::project::package_name(cx, &opts);
         Ok(Self {
             cx,
             opts,
+            package,
             plan: DcPlan::new(cx),
             validation: cx.common_options().validation == geirs_plugin::Validation::On,
             imports: RefCell::new(BTreeSet::new()),
@@ -339,7 +342,7 @@ impl<'a> Gen<'a> {
     fn emit(&self, out: &mut Output) -> Result<()> {
         let cx = self.cx;
         let layout = layout(cx);
-        let dir = format!("src/{}", self.opts.package);
+        let dir = format!("src/{}", self.package);
         let mut defined = Vec::new();
         let mut all_flags = Flags::default();
         for unit in &layout.units {
@@ -508,9 +511,9 @@ impl<'a> Gen<'a> {
         };
         let flags = std::mem::take(&mut *self.flags.borrow_mut());
         let runtime_deprecated = flags.deprecated && self.opts.python < PythonVersion::V313;
-        let lines = for_unit(&self.imports.borrow(), &self.opts.package, &body);
+        let lines = for_unit(&self.imports.borrow(), &self.package, &body);
         let alias_scope = names_in_strings(&lines, &self.strings.borrow());
-        let imports = group_imports_of(&lines, Some(&self.opts.package));
+        let imports = group_imports_of(&lines, Some(&self.package));
         let module = cx.render(
             "dataclasses/models.py.jinja",
             &ModelsView {
@@ -519,7 +522,7 @@ impl<'a> Gen<'a> {
                 imports,
                 alias_scope,
                 checking,
-                package: self.opts.package.clone(),
+                package: self.package.clone(),
                 runtime_deprecated,
                 items,
             },

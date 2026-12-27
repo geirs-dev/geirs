@@ -492,7 +492,7 @@ impl Init<'_, '_> {
         p.multiselect("Languages", &choices, &[], true)
     }
 
-    /// One language's target: its backends, extensions, required options
+    /// One language's target: its backends, extensions, package name
     /// and output directory. `outs` are the directories already taken.
     fn target(
         &mut self,
@@ -571,16 +571,19 @@ impl Init<'_, '_> {
         let schema = geirs_plugin::select(registry, &target)?
             .options_schema()
             .map_err(anyhow::Error::msg)?;
-        for (key, value) in project::default_required_options(registry, &target, title) {
+        let unset = |key: &str| target.options.get(key).is_none();
+        if let Some((key, value)) =
+            geirs_registry::naming_option(language, title).filter(|(key, _)| unset(key))
+        {
             let value = if self.asking() {
-                let question = format!("{} (`{key}`)", option_question(&schema, &key));
-                let check = option_validator(&schema, &target.options, &key);
+                let question = format!("{} (`{key}`)", option_question(&schema, key));
+                let check = option_validator(&schema, &target.options, key);
                 self.p()?.input(&question, &value, check)?
             } else {
                 value
             };
             if let toml::Value::Table(t) = &mut target.options {
-                t.insert(key, toml::Value::String(value));
+                t.insert(key.to_owned(), toml::Value::String(value));
             }
         }
 
@@ -694,7 +697,7 @@ fn lint_note(spec: &Path, errors: usize) -> String {
     )
 }
 
-/// The question for a required option: its description's first sentence.
+/// The question for an option: its description's first sentence.
 fn option_question(schema: &serde_json::Value, key: &str) -> String {
     let description = schema["properties"][key]["description"]
         .as_str()

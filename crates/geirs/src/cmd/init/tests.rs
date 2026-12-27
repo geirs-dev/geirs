@@ -81,7 +81,7 @@ fn several_languages_ask_per_language() {
             "zod",               // typescript: Models
             "",                  // HTTP client → fetch
             "tanstack-query",    // Extensions
-            "",                  // package → filters
+            "",                  // package → filters-client
             "",                  // Output directory → clients/typescript
             "",                  // python: Models → pydantic2
             "",                  // HTTP client → httpx2
@@ -110,7 +110,7 @@ fn several_languages_ask_per_language() {
         "[filter]\ninclude_tags = [\"public\", \"admin\"]",
         "language = \"typescript\"\nmodels = \"zod\"\ntransport = \"fetch\"\nout = \"clients/typescript\"",
         "[targets.extensions.tanstack-query]",
-        "package = \"filters\"",
+        "package = \"filters-client\"",
         "language = \"python\"\nmodels = \"pydantic2\"\ntransport = \"httpx2\"\nout = \"clients/python\"",
         "package = \"filters_api\"",
     ] {
@@ -230,7 +230,7 @@ fn without_a_terminal_several_languages_take_the_defaults() {
 fn option_questions_come_from_the_schema() {
     let schema = serde_json::json!({
         "properties": {
-            "package": {"description": "The npm package name (`acme-client`). Required. Importers use it."},
+            "package": {"description": "The npm package name (`acme-client`), which importers use. Default: the title."},
             "x": {},
         }
     });
@@ -261,7 +261,7 @@ fn a_spec_that_does_not_exist_yet_is_kept_once_confirmed() {
         text.contains("input = \"specs/billing/openapi.yaml\""),
         "{text}"
     );
-    assert!(text.contains("package = \"billing\""), "{text}");
+    assert!(text.contains("package = \"billing_client\""), "{text}");
 }
 
 #[test]

@@ -40,17 +40,6 @@ fn formatter(language: &str) -> Option<Toolchain> {
     }
 }
 
-/// The options a language requires; the others keep their defaults (names
-/// derived from the spec title).
-fn options(language: &str) -> &'static str {
-    match language {
-        "go" => "module = \"example.com/petstore\"",
-        "python" => "package = \"petstore\"",
-        "typescript" => "package = \"petstore\"",
-        _ => "",
-    }
-}
-
 /// An id and the first line of its description.
 fn brief(id: &str, description: &str) -> Value {
     json!({"id": id, "description": description.lines().next().unwrap_or_default()})
@@ -92,8 +81,7 @@ fn render() -> (BTreeMap<String, String>, Vec<String>) {
         let transport = sel
             .transport
             .map_or(geirs_plugin::TRANSPORT_NONE, |t| t.id());
-        let target =
-            geirs_testkit::generate::target(lang, sel.model.id(), transport, options(lang));
+        let target = geirs_testkit::generate::target(lang, sel.model.id(), transport, "");
         let generated = geirs_plugin::generate(&ir, &target, &registry)
             .unwrap_or_else(|e| panic!("{sel:?}: {e}"));
         let diags = &generated.diagnostics;

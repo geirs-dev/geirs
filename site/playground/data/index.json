@@ -143,11 +143,11 @@
         },
         {
           "id": "zod",
-          "description": "The plain models plus a Zod 4 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+          "description": "The plain models plus a Zod 4 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = \"off\""
         },
         {
           "id": "valibot",
-          "description": "The plain models plus a Valibot 1 schema per type, in ./schemas. Set validation = \"on\" to add the spec's constraints and check request bodies"
+          "description": "The plain models plus a Valibot 1 schema per type, in ./schemas. Schemas check the spec's constraints and request bodies, unless validation = \"off\""
         }
       ],
       "transports": [

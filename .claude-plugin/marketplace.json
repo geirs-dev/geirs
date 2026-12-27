@@ -1,0 +1,16 @@
+{
+  "name": "geirs",
+  "description": "The geirs OpenAPI client generator, for coding agents",
+  "owner": {
+    "name": "geirs",
+    "url": "https://github.com/geirs-dev"
+  },
+  "plugins": [
+    {
+      "name": "geirs",
+      "source": "./plugins/geirs",
+      "description": "Generate typed API clients from OpenAPI specs with geirs, in Rust, Python, Go, TypeScript, Swift, Kotlin and Java.",
+      "category": "development"
+    }
+  ]
+}

@@ -166,17 +166,21 @@ impl<'a> Schema<'a> {
             .get("oneOf")
             .or_else(|| target.get("anyOf"))
             .and_then(Value::as_array);
-        let values: Vec<String> = alts
+        let documented: Vec<(&Value, &str)> = alts
             .into_iter()
             .flatten()
             .map(|a| self.resolve(a))
-            .filter_map(|a| {
-                let c = a.get("const")?;
-                let d = a.get("description")?.as_str()?;
-                Some(format!("{}: {}", code(c), d))
-            })
+            .filter_map(|a| Some((a.get("const")?, a.get("description")?.as_str()?)))
             .collect();
-        if !values.is_empty() {
+        // A description that names every value already explains them.
+        let explained = documented.iter().all(|(c, _)| {
+            text.contains(&code(c)) || c.as_str().is_some_and(|c| text.contains(&format!("`{c}`")))
+        });
+        let values: Vec<String> = documented
+            .iter()
+            .map(|(c, d)| format!("{}: {d}", code(c)))
+            .collect();
+        if !explained {
             if !text.is_empty() {
                 text.push_str("\n\n");
             }
@@ -337,8 +341,12 @@ fn render_support_matrix() -> String {
     let mut out = String::from(HEADER);
     out.push_str(
         "# Languages\n\n\
-         A target is a language, a model backend and a transport (`none`\n\
-         generates models only).\n\n",
+         Each client you generate is a target, made of three choices:\n\n\
+         - a language\n\
+         - a model backend: the library for the types, such as pydantic\n\
+         - a transport: the HTTP library, or `none` for models only.\n\n\
+         The tables below compare them. `✓` means supported, and `—` not\n\
+         supported.\n\n",
     );
 
     out.push_str("## Plugins\n\n| Language | Role | Id | Description |\n|---|---|---|---|\n");
@@ -425,7 +433,7 @@ fn render_support_matrix() -> String {
         .collect();
     out.push_str(
         "\n## Model backend capabilities\n\n\
-         What a model backend provides to transports and users.\n\n",
+         What a model backend provides beyond the types.\n\n",
     );
     out.push_str(&matrix(
         &models.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>(),
@@ -437,7 +445,7 @@ fn render_support_matrix() -> String {
     // A list right after a table annotates its first column: the site turns
     // it into a tooltip per row (site/.vitepress/theme/tables.ts).
     out.push_str(
-        "\n- `tri_state_null`: an optional nullable field keeps *absent* and `null` apart.\n\
+        "\n- `tri_state_null`: an optional nullable field keeps *absent* and `null` apart. In Go, set `nullable = \"generic\"`.\n\
          - `open_enums`: unknown enum values and union variants are kept and re-encoded.\n\
          - `validation`: `validation = \"on\"` checks the spec's constraints.\n",
     );
@@ -492,8 +500,34 @@ fn render_support_matrix() -> String {
     out
 }
 
+/// The answer most readers want from a matrix: what is missing, and where.
+fn gaps(columns: &[String], rows: &[(String, Vec<bool>)]) -> String {
+    let missing: Vec<String> = rows
+        .iter()
+        .filter(|(_, row)| row.contains(&false))
+        .map(|(name, row)| {
+            let without: Vec<String> = columns
+                .iter()
+                .zip(row)
+                .filter(|(_, yes)| !**yes)
+                .map(|(c, _)| format!("`{c}`"))
+                .collect();
+            format!("- `{name}`: not in {}\n", without.join(", "))
+        })
+        .collect();
+    if missing.is_empty() {
+        return "All of them support everything in this table.\n\n".to_owned();
+    }
+    format!(
+        "All of them support everything in this table, except:\n\n{}\n",
+        missing.concat()
+    )
+}
+
 fn matrix(columns: &[String], rows: impl Iterator<Item = (String, Vec<bool>)>) -> String {
-    let mut out = String::from("| |");
+    let rows: Vec<(String, Vec<bool>)> = rows.collect();
+    let mut out = gaps(columns, &rows);
+    out.push_str("| |");
     for c in columns {
         write!(out, " `{c}` |").unwrap();
     }

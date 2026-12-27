@@ -273,6 +273,7 @@ struct Flags {
 
 pub(super) fn emit(cx: &EmitCtx, flavor: &Flavor, out: &mut Output) -> Result<()> {
     let py = PythonOptions::resolve(cx)?;
+    let package = crate::project::package_name(cx, &py);
     let plans = plan_all(cx.ir, cx.naming());
     let mut g = Gen {
         cx,
@@ -486,9 +487,9 @@ pub(super) fn emit(cx: &EmitCtx, flavor: &Flavor, out: &mut Output) -> Result<()
         classes,
     };
     let client = cx.render(&format!("{}/client.py.jinja", flavor.templates), &view)?;
-    out.add(format!("src/{}/client.py", py.package), client)?;
+    out.add(format!("src/{package}/client.py"), client)?;
     out.add(
-        format!("src/{}/_transport_runtime.py", py.package),
+        format!("src/{package}/_transport_runtime.py"),
         cx.render(
             &format!("{}/_transport_runtime.py.jinja", flavor.templates),
             &view,

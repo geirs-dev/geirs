@@ -14,7 +14,7 @@
 #   - push runs on `main` only; branches are covered by their pull request,
 #     so a commit is never built twice. workflow_dispatch runs everything.
 #   - Changes that cannot affect the build (root *.md, adr,
-#     site, LICENSE-*, .claude) skip the workflow. docs/*.md is NOT ignored:
+#     site, LICENSE-*, the agent plugin, context7.json) skip the workflow. docs/*.md is NOT ignored:
 #     tests check the generated docs/config.md, docs/support-matrix.md and
 #     docs/ir.md.
 #   - On a pull request the `changes` job lists the touched files and runs
@@ -37,6 +37,10 @@ on:
       - "site/**"
       - "LICENSE-*"
       - ".claude/**"
+      - ".claude-plugin/**"
+      - ".agents/**"
+      - "plugins/**"
+      - "context7.json"
   pull_request:
     paths-ignore:
       - "*.md"
@@ -44,6 +48,10 @@ on:
       - "site/**"
       - "LICENSE-*"
       - ".claude/**"
+      - ".claude-plugin/**"
+      - ".agents/**"
+      - "plugins/**"
+      - "context7.json"
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "geirs",
+  "description": "Generate typed API clients from OpenAPI specs with geirs, in Rust, Python, Go, TypeScript, Swift, Kotlin and Java.",
+  "author": {
+    "name": "geirs",
+    "url": "https://github.com/geirs-dev"
+  },
+  "homepage": "https://geirshq.dev/guide/agents",
+  "repository": "https://github.com/geirs-dev/geirs",
+  "license": "MIT OR Apache-2.0",
+  "keywords": [
+    "openapi",
+    "api-client",
+    "codegen",
+    "sdk"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "geirs",
+        "shortDescription": "Typed API clients from OpenAPI specs",
+        "developerName": "geirs",
+        "category": "Developer Tools",
+        "websiteURL": "https://geirshq.dev",
+        "defaultPrompt": [
+          "Generate a typed client from openapi.yaml with geirs."
+        ]
+      }
+    }
+  }
+}

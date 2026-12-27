@@ -22,6 +22,14 @@ With Cargo (Rust 1.97 or later):
 
     cargo install --locked geirs
 
+## Agent skill
+
+The geirs skill holds the quickstart and the common pitfalls. Install it once per user or project:
+
+    claude plugin install geirs --marketplace geirs-dev/geirs   # Claude Code 2.1.275 or later
+    codex plugin marketplace add geirs-dev/geirs && codex plugin add geirs@geirs   # Codex
+    npx skills add geirs-dev/geirs                              # any agent that reads Agent Skills
+
 ## Use
 
     geirs init                                   # writes geirs.toml (asks for spec, languages, backends, output)
@@ -42,7 +50,7 @@ Minimal `geirs.toml`, next to the spec (one `[[targets]]` entry per client):
     models = "pydantic2"
     transport = "httpx2"
     out = "clients/python"
-    options = { package = "pets_client" }
+    options = { package = "pets_client" }   # optional: the default is the spec title plus `client`
 
 ## Supported targets
 
@@ -69,17 +77,33 @@ A spec may be split over several files: `$ref`s to local files (`schemas/pet.yam
 
 TypeScript targets with the `fetch` transport can add TanStack Query (react, vue, solid) or Pinia Colada helpers: a `[targets.extensions.tanstack-query]` or `[targets.extensions.pinia-colada]` table on the target (its presence enables the extension and it holds the options); they write query and mutation options, query keys and infinite queries per operation.
 
+## Language guides
+
+From spec to first call: generated files, project setup, calls, errors and types.
+
+- [TypeScript](https://geirshq.dev/guide/typescript)
+- [Python](https://geirshq.dev/guide/python)
+- [Go](https://geirshq.dev/guide/go)
+- [Swift](https://geirshq.dev/guide/swift)
+- [Kotlin](https://geirshq.dev/guide/kotlin)
+- [Java](https://geirshq.dev/guide/java)
+- [Rust](https://geirshq.dev/guide/rust)
+
 ## Docs
 
 - [README](https://github.com/geirs-dev/geirs/blob/main/README.md): install and quickstart
-- [Configuration](https://github.com/geirs-dev/geirs/blob/main/docs/config.md): every `geirs.toml` key and plugin option
-- [Configuration guide](https://github.com/geirs-dev/geirs/blob/main/site/guide/configuration.md): filters, renames, type overrides, each language's options
-- [Templates](https://github.com/geirs-dev/geirs/blob/main/docs/templates.md): template overrides, custom plugins
-- [Extensions](https://github.com/geirs-dev/geirs/blob/main/site/extensions/index.md): enabling extensions; query keys, errors and pagination of the query extensions
-- [TanStack Query extension](https://github.com/geirs-dev/geirs/blob/main/site/extensions/tanstack-query.md): `tanstack-query` options and usage
-- [Pinia Colada extension](https://github.com/geirs-dev/geirs/blob/main/site/extensions/pinia-colada.md): `pinia-colada` options and usage
-- [Streaming guide](https://github.com/geirs-dev/geirs/blob/main/site/guide/streaming.md): SSE and JSON lines responses, return types, limits
-- [Languages](https://github.com/geirs-dev/geirs/blob/main/docs/support-matrix.md): plugins and supported spec constructs
+- [Getting started](https://geirshq.dev/guide/getting-started): install, generate, check clients in CI
+- [Commands](https://geirshq.dev/guide/commands): every command and flag
+- [Coding agents](https://geirshq.dev/guide/agents): install the geirs skill in Claude Code, Codex and other agents
+- [Playground](https://geirshq.dev/playground): real output for every language and backend
+- [Configuration](https://geirshq.dev/docs/config): every `geirs.toml` key and plugin option
+- [Configuration guide](https://geirshq.dev/guide/configuration): filters, renames, type overrides, each language's options
+- [Templates](https://geirshq.dev/docs/templates): template overrides, custom plugins
+- [Extensions](https://geirshq.dev/extensions/): enabling extensions; query keys, errors and pagination of the query extensions
+- [TanStack Query extension](https://geirshq.dev/extensions/tanstack-query): `tanstack-query` options and usage
+- [Pinia Colada extension](https://geirshq.dev/extensions/pinia-colada): `pinia-colada` options and usage
+- [Streaming guide](https://geirshq.dev/guide/streaming): SSE and JSON lines responses, return types, limits
+- [Languages](https://geirshq.dev/docs/languages): plugins and supported spec constructs
 - [Writing a plugin](https://github.com/geirs-dev/geirs/blob/main/docs/writing-a-plugin.md): for plugin authors
 - [AGENTS.md](https://github.com/geirs-dev/geirs/blob/main/AGENTS.md): guide for agents working on this repository
 

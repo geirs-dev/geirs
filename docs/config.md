@@ -33,7 +33,7 @@ Which operations and types every target keeps. An empty list doesn't filter anyt
 | `include_paths` | array of string | — | Keep only operations whose path template matches one of these globs. `*` matches within one segment. `**` matches across segments (`/documents/**`). |
 | `standalone` | `"keep"` \| `"drop"` \| array of string | `"keep"` | What to do with component schemas that no operation reaches. |
 | `keep_types` | array of string | — | Types, by ID, to keep even when nothing reaches them. |
-| `deprecated_operations` | `"drop"` \| `"keep"` | — | What to do with operations marked `deprecated: true`. `"drop"` leaves them out of every client, so calls to them fail to type-check. `"keep"` generates them, marked deprecated. An operation named in `include_operations` is always kept. Default: `"drop"`.<br><br>`"drop"`: Leave deprecated operations out.<br><br>`"keep"`: Generate them. |
+| `deprecated_operations` | `"drop"` \| `"keep"` | — | Operations marked `deprecated: true`. `"drop"` (default) leaves them out of every client. `"keep"` generates them, marked deprecated. An operation named in `include_operations` is always kept. |
 
 ## `[[targets]]`
 
@@ -50,7 +50,7 @@ One `[[targets]]` entry.
 | `types` | table of table (TypeOverride) | — | Type overrides. The key is `"<type>:<format>"`, `"<TypeId>"` or a JSON pointer. The value is the type to use instead. |
 | `names` | table of string | — | Renames for this target only. The keys are the same as in top-level `[names]`. They apply after the top-level renames. |
 | `extensions` | table of table | — | Extensions to run for this target. The key is the extension ID (`tanstack-query`, `pinia-colada`; `geirs plugins` lists them) and the value is its options, so `[targets.extensions.tanstack-query]` enables it, with an empty table for the defaults. Extensions run in ID order. |
-| `streaming` | `"warn"` \| `"skip"` \| `"error"` | — | What to do with streaming responses (`text/event-stream`, JSON lines) when the transport can't stream them. `"warn"` skips those operations and logs `W-STREAM-UNSUPPORTED` for each. `"skip"` skips them without a warning. `"error"` fails with `E-CAPABILITY-MISSING`. An operation that offers JSON next to a stream keeps its JSON method in every mode. Default: `"warn"`.<br><br>`"warn"`: Skip operations the transport can't stream and warn about each.<br><br>`"skip"`: Skip them without a warning.<br><br>`"error"`: Fail with `E-CAPABILITY-MISSING`. |
+| `streaming` | `"warn"` \| `"skip"` \| `"error"` | — | What to do with streaming operations when the transport can't stream. Every built-in transport can. `"warn"` (default) skips them and logs `W-STREAM-UNSUPPORTED` for each. `"skip"` skips them without a warning. `"error"` fails with `E-CAPABILITY-MISSING`. An operation that also offers JSON keeps its JSON method. |
 
 ### `[targets.types]` values
 
@@ -77,15 +77,15 @@ its transport. Backends without options aren't listed.
 
 ## Go options
 
-Options of `language = "go"`.
+Options of `language = "go"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `module` | string | **required** | The module path in `go.mod` (`github.com/acme/acme-go`). Required. Go has no publish step, so the import path identifies the package.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._~/-]*$`. |
+| `module` | string | — | The module path in `go.mod` (`github.com/acme/acme-go`). Default: the spec title in kebab case plus `-client` (`Acme API` becomes `acme-api-client`). The default builds through a `replace` directive. `go get` needs the path of the repository that holds the module.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._~/-]*$`. |
 | `package` | string | — | The package name. Default: the last element of `module`, without a trailing `/vN`, in lowercase and without separators.<br><br>Pattern: `^[a-z][a-z0-9_]*$`. |
 | `go` | string | `"1.27"` | The `go` directive in `go.mod`. The minimum is 1.27, because the generated code uses `encoding/json/v2`. Default: `1.27`.<br><br>Pattern: `^1\.(2[7-9]\|[3-9][0-9])(\.[0-9]+)?$`. |
-| `nullable` | `"pointer"` \| `"generic"` | `"pointer"` | How an optional and nullable field tells "absent" from `null`. `pointer` uses `*T` with `omitzero`. Absent and `null` both become `nil`. `generic` uses `Nullable[T]`, which keeps absent, `null` and a value apart. Default: `pointer`.<br><br>`"pointer"`: `*T` with `omitzero`. Absent and `null` both become `nil`.<br><br>`"generic"`: `Nullable[T]`. Absent, `null` and a value stay apart. |
-| `uuid` | `"string"` \| `"google"` | `"string"` | Type of `format: uuid` strings: `string`, or `google` for `github.com/google/uuid`. With `google`, run `go mod tidy` to fetch the module. Default: `string`.<br><br>`"string"`: `string`.<br><br>`"google"`: `uuid.UUID` from `github.com/google/uuid`. |
+| `nullable` | `"pointer"` \| `"generic"` | `"pointer"` | How an optional and nullable field tells "absent" from `null`. `pointer` uses `*T` with `omitzero`. Absent and `null` both become `nil`. `generic` uses `Nullable[T]`, which keeps absent, `null` and a value apart. Default: `pointer`. |
+| `uuid` | `"string"` \| `"google"` | `"string"` | Type of `format: uuid` strings: `string`, or `google` for `github.com/google/uuid`. With `google`, run `go mod tidy` to fetch the module. Default: `string`. |
 
 ---
 
@@ -101,8 +101,8 @@ Options of `language = "java"`. Every key is optional.
 | `version` | string | `"0.1.0"` | Maven `version` of the generated project. Default: `0.1.0`.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9_.+-]*$`. |
 | `java` | `"17"` \| `"21"` | `"17"` | Java release the sources target, set as `maven.compiler.release`. `17` has records and sealed interfaces. Default: `17`. |
 | `build` | `"maven"` \| `"none"` | `"maven"` | Build file to write. `maven` writes a `pom.xml`. `none` writes sources only, to add to an existing build. Default: `maven`. |
-| `datetime` | `"offset"` \| `"string"` | `"offset"` | Types of `format: date-time` and `format: date` strings. `offset` is `java.time.OffsetDateTime`, which keeps the UTC offset it was sent with, and `java.time.LocalDate`. `string` is `String`. Default: `offset`.<br><br>`"offset"`: `java.time.OffsetDateTime` / `java.time.LocalDate`.<br><br>`"string"`: `String`. |
-| `uuid` | `"java"` \| `"string"` | `"java"` | Type of `format: uuid` strings. `java` is `java.util.UUID`, written in lower case. `string` is `String`. Default: `java`.<br><br>`"java"`: `java.util.UUID`.<br><br>`"string"`: `String`. |
+| `datetime` | `"offset"` \| `"string"` | `"offset"` | Types of `format: date-time` and `format: date` strings. `offset` is `java.time.OffsetDateTime`, which keeps the UTC offset it was sent with, and `java.time.LocalDate`. `string` is `String`. Default: `offset`. |
+| `uuid` | `"java"` \| `"string"` | `"java"` | Type of `format: uuid` strings. `java` is `java.util.UUID`, written in lower case. `string` is `String`. Default: `java`. |
 
 ### `models = "jackson"`
 
@@ -110,9 +110,9 @@ Options of `models = "jackson"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `jackson` | `"3"` \| `"2"` | `"3"` | Jackson major version. `3` uses `tools.jackson`. `2` uses `com.fasterxml.jackson` and needs 2.15 or later. Both use the annotations in `com.fasterxml.jackson.annotation`. Default: `3`.<br><br>`"3"`: Jackson 3, with `tools.jackson.core` and `tools.jackson.databind`.<br><br>`"2"`: Jackson 2, with `com.fasterxml.jackson.core` and `com.fasterxml.jackson.databind`. |
+| `jackson` | `"3"` \| `"2"` | `"3"` | Jackson major version. `3` uses `tools.jackson`. `2` uses `com.fasterxml.jackson` and needs 2.15 or later. Both use the annotations in `com.fasterxml.jackson.annotation`. Default: `3`. |
 | `jackson_version` | string | — | Version of `jackson-databind` in the build file. Overrides the default of the major version: 3.2.4 for Jackson 3, 2.22.4 for Jackson 2.<br><br>Pattern: `^[23]\.\d+\.\d+([.-][A-Za-z0-9.-]+)?$`. |
-| `builders` | `"all"` \| `"optional"` \| `"none"` | `"optional"` | Records that get a nested `Builder`. `optional` covers records with an optional property or extra properties. Records whose properties are all required use their constructor. `all` and `none` cover every record or no record. Default: `optional`.<br><br>`"all"`: Every record.<br><br>`"optional"`: Records with an optional property or extra properties.<br><br>`"none"`: No record. |
+| `builders` | `"all"` \| `"optional"` \| `"none"` | `"optional"` | Records that get a nested `Builder`. `optional` covers records with an optional property or extra properties. Records whose properties are all required use their constructor. `all` and `none` cover every record or no record. Default: `optional`. |
 
 ### `transport = "httpclient"`
 
@@ -120,7 +120,7 @@ Options of `transport = "httpclient"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `async` | `"both"` \| `"sync"` \| `"async"` | `"both"` | Methods each operation gets. `both` gives `op(…)` and `opAsync(…)`, which returns a `CompletableFuture`. `sync` and `async` give one of the two. Default: `both`.<br><br>`"both"`: Synchronous and asynchronous methods.<br><br>`"sync"`: Synchronous methods only (`HttpClient.send`).<br><br>`"async"`: Asynchronous methods only (`HttpClient.sendAsync`). |
+| `async` | `"both"` \| `"sync"` \| `"async"` | `"both"` | Methods each operation gets. `both` gives `op(…)` and `opAsync(…)`, which returns a `CompletableFuture`. `sync` and `async` give one of the two. Default: `both`. |
 
 ---
 
@@ -133,8 +133,8 @@ Options of `language = "kotlin"`. Every key is optional.
 | `package` | string | — | Kotlin package of the generated files, such as `com.example.pets`. The sources go to `src/main/kotlin/<package as a path>`. Default: the spec title's words in lower case, joined, plus `.client` (`Acme API` → `acmeapi.client`).<br><br>Pattern: `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`. |
 | `project` | string | — | Gradle project name, the `rootProject.name` of the standalone `settings.gradle.kts`. Default: the spec title in kebab case plus `-client` (`acme-api-client`).<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._-]*$`. |
 | `access` | `"public"` \| `"internal"` | `"public"` | Visibility of the generated declarations. `public` builds in explicit API mode. Default: `public`. |
-| `datetime` | `"offset"` \| `"string"` | `"offset"` | Type of `format: date-time` strings. `offset` is `java.time.OffsetDateTime`, which keeps the UTC offset it was sent with. It needs Android API 26+, or core library desugaring below that. `string` is `String`. `format: date` is always `String`. Default: `offset`.<br><br>`"offset"`: `java.time.OffsetDateTime`.<br><br>`"string"`: `String`. |
-| `uuid` | `"java"` \| `"string"` | `"java"` | Type of `format: uuid` strings. `java` is `java.util.UUID`, written in lower case. `string` is `String`. Default: `java`.<br><br>`"java"`: `java.util.UUID`.<br><br>`"string"`: `String`. |
+| `datetime` | `"offset"` \| `"string"` | `"offset"` | Type of `format: date-time` strings. `offset` is `java.time.OffsetDateTime`, which keeps the UTC offset it was sent with. It needs Android API 26+, or core library desugaring below that. `string` is `String`. `format: date` is always `String`. Default: `offset`. |
+| `uuid` | `"java"` \| `"string"` | `"java"` | Type of `format: uuid` strings. `java` is `java.util.UUID`, written in lower case. `string` is `String`. Default: `java`. |
 | `gradle` | `"standalone"` \| `"module"` \| `"none"` | `"standalone"` | Build files to write. `standalone` writes `settings.gradle.kts` and a `build.gradle.kts` with plugin versions and repositories, so the project builds on its own. `module` writes only a `build.gradle.kts` without versions, to `include` in an existing build, such as an Android app's. The root of that build must declare the Kotlin plugins and repositories. `none` writes sources only. Default: `standalone`. |
 | `kotlin` | string | `"2.4.21"` | Version of the Kotlin Gradle plugin, for `standalone` build files.<br><br>Pattern: `^\d+\.\d+\.\d+([.-][A-Za-z0-9.-]+)?$`. |
 | `serialization` | string | `"1.12.0"` | Version of `org.jetbrains.kotlinx:kotlinx-serialization-json`. Use 1.8 or later, because the models use `@JsonIgnoreUnknownKeys`.<br><br>Pattern: `^\d+\.\d+\.\d+([.-][A-Za-z0-9.-]+)?$`. |
@@ -153,11 +153,11 @@ Options of `transport = "okhttp"`.
 
 ## Python options
 
-Options of `language = "python"`. Only `package` is required.
+Options of `language = "python"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | **required** | Importable name of the generated package (`src/<package>/`). Required. The distribution name in `pyproject.toml` is the same name with `_` replaced by `-`.<br><br>Pattern: `^[A-Za-z_][A-Za-z0-9_]*$`. |
+| `package` | string | — | Importable name of the generated package (`src/<package>/`). Default: the spec title in snake case plus `_client` (`Acme API` becomes `acme_api_client`). The distribution name in `pyproject.toml` is the same name with `_` replaced by `-`.<br><br>Pattern: `^[A-Za-z_][A-Za-z0-9_]*$`. |
 | `version` | string | `"0.1.0"` | Version written to `pyproject.toml`. Publishing is up to you.<br><br>Pattern: `^\d+\.\d+\.\d+([-+.].*)?$`. |
 | `python` | `"3.11"` \| `"3.12"` \| `"3.13"` | `"3.11"` | Minimum Python version of the generated package. Python 3.10 reached its end of life in October 2026, so the oldest is `3.11`. |
 | `datetime` | `"datetime"` \| `"string"` | `"datetime"` | Type of `format: date-time` strings. `datetime` is a timezone-aware `datetime.datetime`. It keeps the offset a value was sent with and rejects values without one. `string` is `str`. `format: date` maps to `datetime.date` or `str` the same way. |
@@ -207,22 +207,22 @@ Options of `language = "swift"`. Every key is optional.
 | `package` | string | — | SwiftPM package name and module name (`import <package>`). Default: the spec title in `UpperCamelCase` plus `Client` (`Acme API` becomes `AcmeApiClient`).<br><br>Pattern: `^[A-Za-z][A-Za-z0-9_]*$`. |
 | `swift` | string | `"6.0"` | Swift tools version of `Package.swift`, which also sets the language mode. Version 6.x builds in the Swift 6 language mode with complete strict concurrency checking. An older version turns on the `StrictConcurrency` feature.<br><br>Pattern: `^\d+\.\d+(\.\d+)?$`. |
 | `access` | `"public"` \| `"internal"` | `"public"` | Access level of the generated declarations. |
-| `datetime` | `"offset"` \| `"string"` | `"offset"` | Type of `format: date-time` strings. `offset` (default) is the runtime's `DateTime`, an instant that keeps the UTC offset it was sent with and has a `date` property for Foundation's `Date`. `string` is `String`. `format: date` is always `String`.<br><br>`"offset"`: The runtime's `DateTime`, which keeps the offset.<br><br>`"string"`: `String`. |
+| `datetime` | `"offset"` \| `"string"` | `"offset"` | Type of `format: date-time` strings. `offset` (default) is the runtime's `DateTime`, an instant that keeps the UTC offset it was sent with and has a `date` property for Foundation's `Date`. `string` is `String`. `format: date` is always `String`. |
 | `uuid` | `"foundation"` \| `"string"` | `"foundation"` | Type of `format: uuid` strings. `foundation` is Foundation's `UUID`, which writes upper-case hexadecimal digits. `string` is `String`. |
 
 ---
 
 ## TypeScript options
 
-Options of `language = "typescript"`.
+Options of `language = "typescript"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | **required** | The npm package name (`acme-client`, `@acme/acme-client`). Required. Importers use this name.<br><br>Pattern: `^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$`. |
+| `package` | string | — | The npm package name (`acme-client`, `@acme/acme-client`), which importers use. Default: the spec title in kebab case plus `-client` (`Acme API` becomes `acme-api-client`).<br><br>Pattern: `^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$`. |
 | `version` | string | `"0.1.0"` | Package version written to `package.json`. Publishing is up to you.<br><br>Pattern: `^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$`. |
-| `module` | `"esm"` | `"esm"` | Module format. `esm` is the only one (`"type": "module"`).<br><br>`"esm"`: ES modules only. |
+| `module` | `"esm"` | `"esm"` | Module format. `esm` is the only one (`"type": "module"`). |
 | `target` | `"ES2020"` \| `"ES2021"` \| `"ES2022"` \| `"ES2023"` \| `"ES2024"` \| `"ESNext"` | `"ES2022"` | The `target` and `lib` of `tsconfig.json`. |
-| `datetime` | `"string"` \| `"date"` | `"string"` | Type of `format: date-time` strings. `string` (default) is the text as received. It keeps the offset, and decoding checks it against RFC 3339. `date` is a `Date`. Encoding uses `toISOString()`, so the result is in UTC.<br><br>`"string"`: `string`, as received.<br><br>`"date"`: `Date`. |
+| `datetime` | `"string"` \| `"date"` | `"string"` | Type of `format: date-time` strings. `string` (default) is the text as received. It keeps the offset, and decoding checks it against RFC 3339. `date` is a `Date`. Encoding uses `toISOString()`, so the result is in UTC. |
 
 ### `models = "zod"`
 
@@ -230,7 +230,7 @@ Options of `models = "zod"` and `models = "valibot"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named.<br><br>`unified` (default): the schema of `Pet` is also named `Pet`. `src/schemas/` re-exports each type and its codecs next to its schema, and enum schemas carry the enum's members (`Color.Red`). The package root re-exports the schemas, so one import gives the type, the schema and the codecs. `./models` is not exported.<br><br>`prefixed`: the schemas are named `zPet` or `vPet` (hey-api's names) and sit next to the models. The root and `./models` export them as they do with the `plain` models.<br><br>`"unified"`: `Pet`: one name for the type, its schema and, for enums, its members.<br><br>`"prefixed"`: `zPet` / `vPet`. |
+| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Pet` is also named `Pet`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the models, and `./models` is exported. |
 
 ### `models = "valibot"`
 
@@ -238,7 +238,7 @@ Options of `models = "zod"` and `models = "valibot"`.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named.<br><br>`unified` (default): the schema of `Pet` is also named `Pet`. `src/schemas/` re-exports each type and its codecs next to its schema, and enum schemas carry the enum's members (`Color.Red`). The package root re-exports the schemas, so one import gives the type, the schema and the codecs. `./models` is not exported.<br><br>`prefixed`: the schemas are named `zPet` or `vPet` (hey-api's names) and sit next to the models. The root and `./models` export them as they do with the `plain` models.<br><br>`"unified"`: `Pet`: one name for the type, its schema and, for enums, its members.<br><br>`"prefixed"`: `zPet` / `vPet`. |
+| `schema_names` | `"unified"` \| `"prefixed"` | `"unified"` | How schemas are named. With `unified`, the schema of `Pet` is also named `Pet`: one import gives the type, the schema and the codecs, and enum schemas carry the members (`Color.Red`). `./models` is not exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the models, and `./models` is exported. |
 
 ---
 
@@ -251,7 +251,7 @@ Enable it with a `[targets.extensions.pinia-colada]` table on the target; the ta
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `query_operations` | array of string | `[]` | Operation ids that get query helpers although their method is not `GET` or `HEAD` (a search with a body). Default: none. |
-| `pagination` | `"auto"` \| `"off"` | `"auto"` | Infinite query helpers: `auto` (default) finds the page parameter of a query operation by name; `off` writes none except for the operations in `paginate`.<br><br>`"auto"`: By the names of the query parameters and of the response fields.<br><br>`"off"`: Only the declared operations. |
+| `pagination` | `"auto"` \| `"off"` | `"auto"` | Infinite query helpers: `auto` (default) finds the page parameter of a query operation by name; `off` writes none except for the operations in `paginate`. |
 | `paginate` | array of table (PaginateEntry) | `[]` | Operations whose paging is declared. Wins over `pagination` and applies even when it is `off`. |
 
 ---
@@ -266,5 +266,5 @@ Enable it with a `[targets.extensions.tanstack-query]` table on the target; the 
 |---|---|---|---|
 | `framework` | `"react"` \| `"vue"` \| `"solid"` | `"react"` | The framework package the helpers import from: `@tanstack/<framework>-query`. The helpers are the same for every framework. |
 | `query_operations` | array of string | `[]` | Operation ids that get query helpers although their method is not `GET` or `HEAD` (a search with a body). Default: none. |
-| `pagination` | `"auto"` \| `"off"` | `"auto"` | Infinite query helpers: `auto` (default) finds the page parameter of a query operation by name; `off` writes none except for the operations in `paginate`.<br><br>`"auto"`: By the names of the query parameters and of the response fields.<br><br>`"off"`: Only the declared operations. |
+| `pagination` | `"auto"` \| `"off"` | `"auto"` | Infinite query helpers: `auto` (default) finds the page parameter of a query operation by name; `off` writes none except for the operations in `paginate`. |
 | `paginate` | array of table (PaginateEntry) | `[]` | Operations whose paging is declared. Wins over `pagination` and applies even when it is `off`. |

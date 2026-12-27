@@ -4,13 +4,15 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Options of `language = "typescript"`.
+/// Options of `language = "typescript"`. Every key is optional.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct TsOptions {
-    /// The npm package name (`acme-client`, `@acme/acme-client`). Required.
-    /// Importers use this name.
+    /// The npm package name (`acme-client`, `@acme/acme-client`), which
+    /// importers use. Default: the spec title in kebab case plus `-client`
+    /// (`Acme API` becomes `acme-api-client`).
+    #[serde(default)]
     #[schemars(regex(pattern = r"^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$"))]
-    pub package: String,
+    pub package: Option<String>,
     /// Package version written to `package.json`. Publishing is up to you.
     #[serde(default = "default_version")]
     #[schemars(regex(pattern = r"^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$"))]
@@ -36,7 +38,7 @@ fn default_version() -> String {
 impl Default for TsOptions {
     fn default() -> Self {
         Self {
-            package: String::new(),
+            package: None,
             version: default_version(),
             module: ModuleFormat::Esm,
             target: EsTarget::Es2022,

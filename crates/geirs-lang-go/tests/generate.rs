@@ -134,7 +134,6 @@ fn options_are_validated() {
             other => panic!("expected an options error for `{options}`, got {other:?}"),
         }
     };
-    assert!(fail("").contains("module"), "module is required");
     assert!(fail("module = \"a b\"").contains("module"));
     assert!(fail("module = \"x.com/m\"\ngo = \"1.17\"").contains("go"));
     assert!(fail("module = \"x.com/m\"\nnullable = \"double\"").contains("nullable"));

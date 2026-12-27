@@ -5,23 +5,23 @@ Try the configuration first. Options, type overrides and renames
 ([`geirs.toml` reference](config.md)) keep working when you upgrade geirs.
 Check your template overrides after each upgrade.
 
-Plugins render their output with [minijinja](https://docs.rs/minijinja)
-templates. geirs makes the decisions (names, types, nullability, imports) in
-Rust. It passes them to the template as a small *view*. The template only
-lays them out. [plugin-minijinja-templates](https://github.com/geirs-dev/geirs/blob/main/adr/plugin-minijinja-templates.md) gives the reason for this
-split.
+Templates use the [minijinja](https://docs.rs/minijinja) syntax. A template
+changes the layout of the code, not the decisions behind it: geirs chooses the
+names, types, nullability and imports, and passes them to the template as a
+small *view*. The
+[design record](https://github.com/geirs-dev/geirs/blob/main/adr/plugin-minijinja-templates.md)
+gives the reason.
 
 ## Ejecting the default templates
 
-To customize a template, copy the defaults of a language and its backends
-into a directory. A backend is the plugin that writes models or the
-transport code.
+To customize a template, copy the defaults of a language, its model backend
+and its transport into a directory:
 
 ```bash
 geirs templates eject python overrides --models pydantic2 --transport httpx2
 ```
 
-The command writes one directory per plugin:
+The command writes one directory for the language and one for each backend:
 
 ```text
 overrides/python/pyproject.toml.jinja
@@ -44,11 +44,6 @@ templates = "overrides"
 ```
 
 Keep only the files you change. geirs uses the defaults for the rest.
-
-The Python, Rust, Go, Kotlin and Swift transports emit their helpers in a
-transport runtime file, beside the model backend's model runtime file. If you have
-an older client template override, re-eject the transport templates and port
-any helper changes to the transport runtime template.
 
 ## Reading a template's view
 
@@ -81,33 +76,24 @@ The pydantic backend splits a struct in two templates:
 
 To change how geirs writes a field, override only the macro file. Each field
 arrives as flags (`optional`, `nullable`, `read_only` and so on) and
-finished strings (`ty`, `alias`, `doc`). The decisions behind them stay in
-Rust: names, types, escaping and which constraints apply.
+finished strings (`ty`, `alias`, `doc`).
 
-When a template's text moves into another template, geirs marks the old one
-`min`. For example, `class.py.jinja` no longer writes structs. geirs reports
-an older copy of it as an error, so your copy cannot stop working without you
-noticing.
-
-TypeScript works differently. Biome's layout depends on line width, and
-geirs applies that layout itself. `struct.ts.jinja` has one copy per model
-backend (`plain`, `zod`, `valibot`). It receives each property as finished
-text (`doc`, `decl`) and only frames the `interface`. geirs builds the codecs
-and the `zod` and `valibot` schemas in Rust.
+In TypeScript, you can change less. `struct.ts.jinja` receives each property as
+finished text (`doc`, `decl`) and only frames the `interface`. Templates don't
+control the codec functions or the `zod` and `valibot` schemas of each type.
 
 ## Upgrading your templates
 
 The language's formatter (ruff, rustfmt, gofmt, Biome) formats the output of
 your templates too.
 
-When an upgrade changes a template's view, the version in its first line goes
-up, and geirs warns `W-TEMPLATE-STALE` for your copy. Eject the new default and
-port your change to it.
+An upgrade of geirs can change a template's view. The version in its first line
+then goes up, and your copy is out of date:
 
-A template that other generated files depend on, such as a runtime that the
-models call, can also declare `min vN` on its first line. geirs reports a
-copy older than `vN` as an error, not a warning, because the output would not
-work with it.
+- geirs warns `W-TEMPLATE-STALE` when your copy may still work.
+- geirs stops with an error when the output would not work.
+
+In both cases, eject the new default and port your change to it.
 
 ## Using template helpers
 
@@ -119,20 +105,10 @@ Besides minijinja's built-in filters, templates use two helpers:
 
 To share macros, import a macro file with
 `{% import "<dir>/_macros.<ext>.jinja" as m %}`. Eject and override macro
-files like any other template. For details, see
-`docs/writing-a-plugin.md` §10.
+files like any other template.
 
-## Writing a custom backend or language
+## Adding a backend or a language
 
-A model backend (for example `msgspec` next to `pydantic2`), a transport or a
-whole language is a Rust crate in this workspace. Register it in
-`crates/geirs-registry`. For an example transport, see
-`crates/geirs-lang-python/src/transports/aiohttp`.
-
-Plugins never read OpenAPI. They receive the normalized intermediate
-representation ([`ir.md`](ir.md)). They talk to each other through the
-`CodecContract`. For the guide and the tests every plugin must pass, see
-[`writing-a-plugin.md`](writing-a-plugin.md).
-
-geirs does not support plugins outside the workspace, such as a plugin in a
-separate process.
+Templates can't add a backend or a language. Those are Rust crates in the geirs
+repository, and geirs does not load plugins from outside it. To write one, see
+[Writing a plugin](https://github.com/geirs-dev/geirs/blob/main/docs/writing-a-plugin.md).

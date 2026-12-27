@@ -15,9 +15,6 @@ const hasSidebar = computed(() => frontmatter.value.sidebar !== false && groups.
 const clean = (p: string) => p.replace(/(\.html|\/)$/, '').replace(/\/index$/, '') || '/'
 const isActive = (link: string) => clean(route.path) === clean(withBase(link))
 
-const outline = computed(() =>
-  (page.value.headers ?? []).flatMap((h) => [h, ...(h.children ?? [])]).filter((h) => h.level <= 3),
-)
 const edit = computed(() => {
   const e = theme.value.editLink as DefaultTheme.EditLink | undefined
   return e ? { href: e.pattern.replace(':path', page.value.relativePath), text: e.text ?? 'Edit this page' } : null
@@ -26,8 +23,8 @@ const edit = computed(() => {
 
 <template>
   <Shell>
-    <div class="docs" :class="{ 'no-sidebar': !hasSidebar, 'no-toc': !outline.length }">
-      <aside v-if="hasSidebar" class="side" aria-label="Sidebar">
+    <div class="docs" :class="{ 'no-sidebar': !hasSidebar }">
+      <nav v-if="hasSidebar" class="side" aria-label="Documentation">
         <div v-for="g in groups" :key="g.text" class="side-group">
           <div class="side-heading">{{ g.text }}</div>
           <a
@@ -35,18 +32,15 @@ const edit = computed(() => {
             :key="i.link"
             :href="withBase(i.link)"
             :class="{ active: isActive(i.link) }"
+            :aria-current="isActive(i.link) ? 'page' : undefined"
             >{{ i.text }}</a
           >
         </div>
-      </aside>
+      </nav>
       <article class="doc">
         <Content class="vp-doc" />
         <a v-if="edit" class="edit" :href="edit.href" target="_blank" rel="noreferrer">{{ edit.text }}</a>
       </article>
-      <aside v-if="outline.length" class="toc" aria-label="On this page">
-        <div class="side-heading">On this page</div>
-        <a v-for="h in outline" :key="h.link" :href="h.link" :class="'l' + h.level">{{ h.title }}</a>
-      </aside>
     </div>
   </Shell>
 </template>
@@ -54,25 +48,16 @@ const edit = computed(() => {
 <style scoped>
 .docs {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) 180px;
+  grid-template-columns: 200px minmax(0, 1fr);
   gap: 48px;
   align-items: start;
 }
 
 .docs.no-sidebar {
-  grid-template-columns: minmax(0, 1fr) 180px;
-}
-
-.docs.no-toc {
-  grid-template-columns: 200px minmax(0, 1fr);
-}
-
-.docs.no-sidebar.no-toc {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.side,
-.toc {
+.side {
   position: sticky;
   top: 24px;
   display: flex;
@@ -99,28 +84,18 @@ const edit = computed(() => {
   color: var(--g-muted);
 }
 
-.side a,
-.toc a {
+.side a {
   color: var(--g-text-2);
   text-decoration: none;
 }
 
-.side a:hover,
-.toc a:hover {
+.side a:hover {
   color: var(--g-text);
 }
 
 .side a.active {
   color: var(--g-text);
   font-weight: 600;
-}
-
-.toc a {
-  font-size: 13px;
-}
-
-.toc a.l3 {
-  padding-left: 12px;
 }
 
 .doc {
@@ -140,25 +115,8 @@ const edit = computed(() => {
   color: var(--g-muted);
 }
 
-@media (max-width: 1100px) {
-  .docs,
-  .docs.no-sidebar {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-
-  .docs.no-sidebar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .toc {
-    display: none;
-  }
-}
-
 @media (max-width: 860px) {
-  .docs,
-  .docs.no-sidebar,
-  .docs.no-toc {
+  .docs {
     grid-template-columns: minmax(0, 1fr);
   }
 

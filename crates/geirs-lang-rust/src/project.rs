@@ -4,10 +4,10 @@
 //! `pub mod <name>;`, and every dependency they required
 //! ([`Output::require_dependency`]) goes into `[dependencies]`.
 
-use geirs_core::Name;
-use geirs_plugin::{EmitCtx, Output, Result};
+use geirs_plugin::{EmitCtx, Output, Result, client_name};
 use serde::Serialize;
 
+use crate::naming::digit_prefixed;
 use crate::options::RustOptions;
 
 #[derive(Serialize)]
@@ -36,16 +36,13 @@ struct ModView {
     name: String,
 }
 
-/// The crate name: option `crate`, else `<title in kebab case>-client`.
+/// The crate name: option `crate`, else `<title in kebab case>-client`
+/// (cargo refuses a leading digit, so it gets a `v`).
 pub fn crate_name(cx: &EmitCtx, options: &RustOptions) -> String {
-    options.crate_name.clone().unwrap_or_else(|| {
-        let n = Name::new(cx.ir.info.title.as_str());
-        if n.words.is_empty() {
-            "api-client".to_owned()
-        } else {
-            format!("{}-client", n.kebab())
-        }
-    })
+    options
+        .crate_name
+        .clone()
+        .unwrap_or_else(|| digit_prefixed(&client_name(&cx.ir.info.title)).kebab())
 }
 
 pub fn emit(cx: &EmitCtx, out: &mut Output) -> Result<()> {

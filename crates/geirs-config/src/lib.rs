@@ -107,10 +107,9 @@ pub struct Filter {
     /// Types, by ID, to keep even when nothing reaches them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub keep_types: Vec<String>,
-    /// What to do with operations marked `deprecated: true`. `"drop"` leaves
-    /// them out of every client, so calls to them fail to type-check.
-    /// `"keep"` generates them, marked deprecated. An operation named in
-    /// `include_operations` is always kept. Default: `"drop"`.
+    /// Operations marked `deprecated: true`. `"drop"` (default) leaves them
+    /// out of every client. `"keep"` generates them, marked deprecated. An
+    /// operation named in `include_operations` is always kept.
     #[serde(default, skip_serializing_if = "DeprecatedOperations::is_default")]
     pub deprecated_operations: DeprecatedOperations,
 }
@@ -201,12 +200,11 @@ pub struct Target {
         with = "std::collections::BTreeMap<String, serde_json::Map<String, serde_json::Value>>"
     )]
     pub extensions: std::collections::BTreeMap<String, toml::Table>,
-    /// What to do with streaming responses (`text/event-stream`, JSON lines)
-    /// when the transport can't stream them. `"warn"` skips those operations
-    /// and logs `W-STREAM-UNSUPPORTED` for each. `"skip"` skips them without
-    /// a warning. `"error"` fails with `E-CAPABILITY-MISSING`. An operation
-    /// that offers JSON next to a stream keeps its JSON method in every mode.
-    /// Default: `"warn"`.
+    /// What to do with streaming operations when the transport can't stream.
+    /// Every built-in transport can. `"warn"` (default) skips them and logs
+    /// `W-STREAM-UNSUPPORTED` for each. `"skip"` skips them without a warning.
+    /// `"error"` fails with `E-CAPABILITY-MISSING`. An operation that also
+    /// offers JSON keeps its JSON method.
     #[serde(default, skip_serializing_if = "StreamingMode::is_default")]
     pub streaming: StreamingMode,
 }

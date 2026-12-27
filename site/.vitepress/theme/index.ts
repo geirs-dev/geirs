@@ -15,6 +15,8 @@ import FanOut from './components/FanOut.vue'
 import LangTabs from './components/LangTabs.vue'
 import { enhanceTables } from './tables'
 import { addHeadingIcons } from './headingIcons'
+import { noteNewTabs } from './externalLinks'
+import { fixSearchDialog } from './searchDialog'
 
 export default {
   extends: DefaultTheme,
@@ -23,13 +25,20 @@ export default {
     onContentUpdated(() => {
       enhanceTables()
       addHeadingIcons()
+      noteNewTabs()
     })
+    let unfixSearch: (() => void) | undefined
     onMounted(() => {
+      unfixSearch = fixSearchDialog()
       enhanceTables()
       addHeadingIcons()
+      noteNewTabs()
       window.addEventListener('resize', enhanceTables)
     })
-    onUnmounted(() => window.removeEventListener('resize', enhanceTables))
+    onUnmounted(() => {
+      window.removeEventListener('resize', enhanceTables)
+      unfixSearch?.()
+    })
   },
   enhanceApp({ app }) {
     // The landing page's own components are prefixed: a global `Section`

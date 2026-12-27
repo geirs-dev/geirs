@@ -2,7 +2,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createHighlighter, type BundledLanguage } from 'shiki'
 import type { Plugin } from 'vite'
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
+import { codeThemes } from './codeThemes'
 
 const siteImporter = fileURLToPath(new URL('../index.md', import.meta.url))
 const docsDir = fileURLToPath(new URL('../../docs/', import.meta.url))
@@ -36,13 +37,13 @@ function playground(): Plugin {
     return langs[name.split('.').pop() ?? ''] ?? 'text'
   }
   const highlighter = createHighlighter({
-    themes: ['github-light', 'github-dark'],
+    themes: Object.values(codeThemes),
     langs: [...new Set(Object.values(langs))],
   })
   const html = async (path: string, content: string) =>
     (await highlighter).codeToHtml(content, {
       lang: langOf(path),
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: codeThemes,
       defaultColor: false,
     })
   const read = (name: string) => JSON.parse(readFileSync(`${playgroundDir}${name}.json`, 'utf8'))
@@ -87,9 +88,42 @@ function playground(): Plugin {
 
 const base = process.env.SITE_BASE ?? '/'
 const repo = 'https://github.com/geirs-dev/geirs'
+const origin = 'https://geirshq.dev'
+
+// GitHub shows frontmatter as a table, so the repository's own files carry none.
+const descriptions: Record<string, string> = {
+  'changelog.md': 'What changed in each version of geirs, the OpenAPI client generator, newest first.',
+  'docs/config.md':
+    'Reference for every geirs.toml key, with its type and default: the spec, filters, renames, targets and plugin options.',
+  'docs/languages.md':
+    'The languages, model backends and transports geirs generates API clients for, and the OpenAPI features each one supports.',
+  'docs/templates.md':
+    'Customize the code geirs generates: eject the default minijinja templates of a language and override the ones you need.',
+}
+
+// Google reads the site name from WebSite, on the home page only.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'geirs', url: `${origin}/` },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'geirs',
+      url: `${origin}/`,
+      description: 'Generates typed models and API clients from OpenAPI 3.0 and 3.1 specs.',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'macOS, Linux, Windows',
+      softwareVersion: version,
+      license: ['https://spdx.org/licenses/MIT', 'https://spdx.org/licenses/Apache-2.0'],
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      sameAs: [repo, 'https://crates.io/crates/geirs'],
+    },
+  ],
+}
 
 export default defineConfig({
   title: 'geirs',
+  titleTemplate: ':title | geirs OpenAPI generator',
   description:
     'OpenAPI 3.0/3.1 client generator: typed models and API clients for Rust, Python, Go, TypeScript, Swift, Kotlin and Java.',
   lang: 'en-US',
@@ -101,6 +135,7 @@ export default defineConfig({
     'crates/**',
     'fixtures/**',
     'conformance/**',
+    'plugins/**',
     '.github/**',
     'docs/ir.md',
     'docs/writing-a-plugin.md',
@@ -125,10 +160,7 @@ export default defineConfig({
     'site/playground.md': 'playground.md',
   },
   cleanUrls: true,
-  sitemap: { hostname: 'https://geirshq.dev' },
-  // docs/templates.md links to the internals pages, which the site omits
-  // but GitHub still serves.
-  ignoreDeadLinks: [/^\.\/(ir|writing-a-plugin)$/],
+  sitemap: { hostname: origin },
   vite: {
     publicDir: 'site/public',
     plugins: [
@@ -148,17 +180,44 @@ export default defineConfig({
       },
     ],
   },
-  lastUpdated: false,
-  // CHANGELOG.md carries no frontmatter of its own: it stays a plain repository file.
+  // The sitemap's <lastmod> comes from git, so the deploy checks out the full history.
+  lastUpdated: true,
   transformPageData(pageData) {
-    if (pageData.relativePath === 'changelog.md') pageData.frontmatter.layout = 'changelog'
+    const { relativePath, frontmatter } = pageData
+    if (relativePath === 'changelog.md') frontmatter.layout = 'changelog'
+    const path = relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    frontmatter.head = [...(frontmatter.head ?? []), ['link', { rel: 'canonical', href: `${origin}/${path}` }]]
+    if (descriptions[relativePath]) pageData.description = descriptions[relativePath]
+  },
+  transformHead({ page, title, description, pageData }) {
+    if (page === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]]
+    const canonical = pageData.frontmatter.head.find(([tag, attrs]: [string, Record<string, string>]) => tag === 'link' && attrs.rel === 'canonical')
+    const image = `${origin}/social-card.png`
+    const og: Record<string, string> = {
+      'og:type': 'website',
+      'og:site_name': 'geirs',
+      'og:title': title,
+      'og:description': description,
+      'og:url': canonical[1].href,
+      'og:image': image,
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'og:image:alt': 'geirs: OpenAPI to typed clients',
+    }
+    return [
+      ...Object.entries(og).map(([property, content]): HeadConfig => ['meta', { property, content }]),
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ...(page === 'index.md'
+        ? [['script', { type: 'application/ld+json' }, JSON.stringify(structuredData)] satisfies HeadConfig]
+        : []),
+    ]
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
     ['meta', { name: 'theme-color', content: '#0c0c0e' }],
   ],
   markdown: {
-    theme: { light: 'github-light', dark: 'github-dark' },
+    theme: codeThemes,
     config(md) {
       // The repository's docs/ are written for GitHub, where a stray
       // `<Module>` in a table is just text; Vue would read it as an
@@ -203,7 +262,20 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Commands', link: '/guide/commands' },
-          { text: 'Languages', link: '/docs/languages' },
+          { text: 'Coding agents', link: '/guide/agents' },
+        ],
+      },
+      {
+        text: 'Languages',
+        items: [
+          { text: 'Overview', link: '/docs/languages' },
+          { text: 'TypeScript', link: '/guide/typescript' },
+          { text: 'Python', link: '/guide/python' },
+          { text: 'Go', link: '/guide/go' },
+          { text: 'Swift', link: '/guide/swift' },
+          { text: 'Kotlin', link: '/guide/kotlin' },
+          { text: 'Java', link: '/guide/java' },
+          { text: 'Rust', link: '/guide/rust' },
         ],
       },
       {
@@ -230,7 +302,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: repo }],
     search: { provider: 'local' },
-    outline: { level: [2, 3] },
     editLink: {
       pattern: `${repo}/edit/main/:path`,
       text: 'Edit this page',

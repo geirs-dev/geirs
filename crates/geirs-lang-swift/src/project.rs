@@ -4,8 +4,7 @@
 //! name) is the option `package`, else the spec title in `UpperCamelCase`
 //! plus `Client`.
 
-use geirs_core::Name;
-use geirs_plugin::{EmitCtx, Output, Result};
+use geirs_plugin::{EmitCtx, Output, Result, api_name};
 use serde::Serialize;
 
 use crate::options::SwiftOptions;
@@ -23,12 +22,8 @@ struct PackageView {
 /// `<Title>Client` (`Api` + `Client` when the title has no usable word).
 pub fn module_name(cx: &EmitCtx, options: &SwiftOptions) -> String {
     options.package.clone().unwrap_or_else(|| {
-        let n = Name::new(cx.ir.info.title.as_str());
-        if n.words.is_empty() {
-            "ApiClient".to_owned()
-        } else {
-            format!("{}Client", cx.naming().module_name(&n))
-        }
+        let name = api_name(&cx.ir.info.title);
+        format!("{}Client", cx.naming().module_name(&name))
     })
 }
 

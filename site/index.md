@@ -6,6 +6,7 @@ aside: false
 footer: false
 title: geirs
 titleTemplate: OpenAPI client generator
+description: Generate typed models and API clients from an OpenAPI 3.0 or 3.1 spec, in Rust, Python, Go, TypeScript, Swift, Kotlin or Java. Plain source code, no runtime to install.
 ---
 
 <div class="hero">
@@ -54,12 +55,37 @@ Install the CLI, then give it your spec and a language. You don't need a configu
 
 <GStep n="01" title="Install">
 
-geirs is one binary. Install a prebuilt one, or build it with Cargo (Rust 1.97 or later).
+geirs is one binary. Build it with Cargo, or install a prebuilt one.
+
+<GLangTabs kind="install">
+<template #cargo>
+
+```bash
+cargo install --locked geirs
+```
+
+Any platform, with Rust 1.97 or later.
+
+</template>
+<template #powershell>
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
+```
+
+Windows, prebuilt binary.
+
+</template>
+<template #binary>
 
 ```bash
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
-cargo install --locked geirs
 ```
+
+macOS and Linux.
+
+</template>
+</GLangTabs>
 
 </GStep>
 

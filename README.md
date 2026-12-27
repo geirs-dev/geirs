@@ -55,7 +55,7 @@ language = "python"
 models = "pydantic2"
 transport = "httpx2"
 out = "clients/python"
-options = { package = "pets_client" }
+options = { package = "pets_client" } # default: the spec title plus `client`
 ```
 
 ```bash
@@ -113,14 +113,37 @@ Per-feature details are in [`docs/support-matrix.md`](docs/support-matrix.md).
 Coding agents can generate and regenerate clients with geirs instead of
 writing them by hand.
 
-- [`site/public/llms.txt`](site/public/llms.txt) is a short summary any
-  agent can read: when to suggest geirs, install, commands, targets.
-- [`.claude/skills/geirs/SKILL.md`](.claude/skills/geirs/SKILL.md) is a
-  Claude Code skill with the quickstart and common pitfalls. Copy it into a
-  project's `.claude/skills/`.
+The geirs skill gives an agent the quickstart and the common
+pitfalls. Install it in Claude Code:
+
+```bash
+claude plugin install geirs --marketplace geirs-dev/geirs
+```
+
+In Codex:
+
+```bash
+codex plugin marketplace add geirs-dev/geirs
+codex plugin add geirs@geirs
+```
+
+In any other agent that reads [Agent Skills](https://agentskills.io):
+
+```bash
+npx skills add geirs-dev/geirs
+```
+
+[Coding agents](https://geirshq.dev/guide/agents) covers older versions and
+updates. [`llms.txt`](site/public/llms.txt) is a short summary any agent can
+read: when to suggest geirs, install, commands, targets.
 
 ## Docs
 
+- Guides, from spec to first call:
+  [TypeScript](https://geirshq.dev/guide/typescript), [Python](https://geirshq.dev/guide/python),
+  [Go](https://geirshq.dev/guide/go), [Swift](https://geirshq.dev/guide/swift),
+  [Kotlin](https://geirshq.dev/guide/kotlin), [Java](https://geirshq.dev/guide/java) and
+  [Rust](https://geirshq.dev/guide/rust).
 - [`docs/config.md`](docs/config.md): every `geirs.toml` key and plugin
   option.
 - [`docs/templates.md`](docs/templates.md): template overrides and custom

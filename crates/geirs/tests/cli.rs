@@ -527,14 +527,14 @@ fn init_writes_a_config_that_generates() {
         "{}",
         stderr(&out)
     );
-    // The only spec in the directory is found; required options get a default.
+    // The only spec in the directory is found; the package name is written out.
     let out = geirs_in(&dir, &["init", "-l", "python", "--transport", "none"]);
     assert!(out.status.success(), "{}", stderr(&out));
     let text = std::fs::read_to_string(dir.join("geirs.toml")).unwrap();
     assert!(text.contains("input = \"openapi.yaml\""), "{text}");
     assert!(text.contains("models = \"pydantic2\""), "{text}");
     assert!(text.contains("out = \"clients\""), "{text}");
-    assert!(text.contains("package = "), "{text}");
+    assert!(text.contains("package = \"enums_client\""), "{text}");
     // Never overwritten without --force.
     let out = geirs_in(&dir, &["init", "-l", "rust"]);
     assert_eq!(out.status.code(), Some(1));
@@ -738,10 +738,6 @@ fn generate_without_a_config() {
         Some(1),
         "edition differs, so the output is stale"
     );
-    // A required option is derived from the API title.
-    let out = geirs_in(&dir, &["generate", &s, "-l", "go", "-o", "g"]);
-    assert!(out.status.success(), "{}", stderr(&out));
-    assert!(stderr(&out).contains("using module = "), "{}", stderr(&out));
 }
 
 #[test]
@@ -777,7 +773,6 @@ fn plugins_shows_one_language_in_detail() {
     assert!(out.status.success());
     let text = stdout(&out);
     assert!(text.contains("module"), "{text}");
-    assert!(text.contains("required"), "{text}");
     assert!(!geirs(&["plugins", "cobol"]).status.success());
 }
 
