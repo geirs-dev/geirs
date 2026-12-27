@@ -3,7 +3,8 @@
 //! precomputed here, since generation runs external formatters, into
 //! `site/playground/data/`: one `<lang>.<models>.<transport>.json` per
 //! selection, `{"files": [{"path", "content"}]}`, and an `index.json` with
-//! the spec and the plugins. This test fails when the committed data is
+//! the spec and the plugins. The data holds no geirs version: a release bumps
+//! it without regenerating the data. This test fails when the committed data is
 //! stale; `GEIRS_UPDATE_PLAYGROUND=1` rewrites it:
 //!
 //! ```text
@@ -116,7 +117,6 @@ fn render() -> (BTreeMap<String, String>, Vec<String>) {
         })
         .collect();
     let index = json!({
-        "generator": report.generator,
         "spec": {"path": "openapi.yaml", "content": spec},
         "languages": languages,
     });
