@@ -105,15 +105,15 @@
 }
 
 .vp-doc h2 {
-  margin-top: 32px;
-  padding-top: 20px;
+  margin-top: 42px;
+  padding-top: 34px;
   font-weight: 500;
   font-size: 22px;
   border-top-color: var(--g-border-muted);
 }
 
 .vp-doc h2 .header-anchor {
-  top: 20px;
+  top: 34px;
 }
 
 /* Each level below h2 is smaller, so it reads as a sub-part. */
@@ -182,12 +182,12 @@
 
 /* An hr opens a section on its own; the h2 after it drops its rule. */
 .vp-doc hr {
-  margin: 40px 0 0;
+  margin: 42px 0 0;
   border-top: 1px solid var(--g-border);
 }
 
 .vp-doc hr + h2 {
-  margin-top: 24px;
+  margin-top: 34px;
   padding-top: 0;
   border-top: none;
 }
