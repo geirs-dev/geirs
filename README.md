@@ -55,7 +55,7 @@ language = "python"
 models = "pydantic2"
 transport = "httpx2"
 out = "clients/python"
-options = { package = "pets_client" } # default: the spec title plus `client`
+options = { package = "starbase_client" } # default: the spec title plus `client`
 ```
 
 ```bash
@@ -66,10 +66,10 @@ geirs check      # in CI: exits 1 when clients/python is out of date
 Then use the client:
 
 ```python
-from pets_client.client import Client
+from starbase_client.client import Client
 
 with Client("https://api.example.com") as client:
-    pets = client.list_pets(limit=10)  # list[pets_client.models.Pet]
+    ships = client.list_starships(limit=10)  # list[starbase_client.models.Starship]
 ```
 
 Add one `[[targets]]` entry per client.

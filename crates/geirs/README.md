@@ -34,7 +34,7 @@ geirs generate openapi.yaml -l go -o client --transport none
 ```
 
 `--models` and `--transport` default to the language's first backend. The
-package name defaults to the spec title plus `client` (`pet-store-client`). Set
+package name defaults to the spec title plus `client` (`starbase-client`). Set
 it with `--option package=…` (`module` for Go, `crate` for Rust).
 
 ## Configure

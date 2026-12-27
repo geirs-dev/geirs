@@ -53,20 +53,20 @@ transport = "httpx2"
 out = "clients/python"
 
 [targets.options]
-package = "pets_client"
+package = "starbase_client"
 ```
 
 ## Targets
 
-| Language | Models | Transports | Name option (default for "Pet Store") |
+| Language | Models | Transports | Name option (default for "Starbase") |
 |---|---|---|---|
-| `rust` | `serde` | `reqwest` | `crate` (`pet-store-client`) |
-| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` (`pet_store_client`) |
-| `go` | `encoding-json-v2` | `nethttp` | `module` (`pet-store-client`) |
-| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` (`pet-store-client`) |
-| `swift` | `codable` | `urlsession` | `package` (`PetStoreClient`) |
-| `kotlin` | `kotlinx-serialization` | `okhttp` | `package` (`petstore.client`) |
-| `java` | `jackson` | `httpclient` | `package` (`petstore.client`) |
+| `rust` | `serde` | `reqwest` | `crate` (`starbase-client`) |
+| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` (`starbase_client`) |
+| `go` | `encoding-json-v2` | `nethttp` | `module` (`starbase-client`) |
+| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` (`starbase-client`) |
+| `swift` | `codable` | `urlsession` | `package` (`StarbaseClient`) |
+| `kotlin` | `kotlinx-serialization` | `okhttp` | `package` (`starbase.client`) |
+| `java` | `jackson` | `httpclient` | `package` (`starbase.client`) |
 
 `transport = "none"` generates models only. `geirs plugins` is the
 authoritative list. The [configuration reference](https://geirshq.dev/docs/config)
@@ -112,7 +112,7 @@ documents every key and option, and
 - **Manifest.** `out` holds a `.geirs-manifest.json`. geirs deletes files it
   wrote earlier and no longer produces, and keeps files you added. Point
   `out` at a directory that geirs owns, not at hand-written source.
-- **Multi-file specs.** `$ref`s to local files (`schemas/pet.yaml`,
+- **Multi-file specs.** `$ref`s to local files (`schemas/starship.yaml`,
   `common.yaml#/components/schemas/Error`) work when you give geirs the spec
   path.
   - geirs reads only files under the root spec's directory.
@@ -155,7 +155,7 @@ documents every key and option, and
   See [`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md) §7, Inherited unions.
 - **Union member components know their tag** ([ADR](https://github.com/geirs-dev/geirs/blob/main/adr/normalize-fixed-tag-fields.md)).
   When every union gives a component the same tag value, the generated type
-  fills the tag itself. Do not pass `petType` when you build a `Cat`. How
+  fills the tag itself. Do not pass `shipClass` when you build a `Cruiser`. How
   each language handles the field:
   - Rust and Go drop it.
   - TypeScript makes it optional.

@@ -11,7 +11,7 @@ by default. The code needs Java 17 or later.
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=java). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -38,7 +38,7 @@ transport = "httpclient"
 out       = "clients/java"
 
 [targets.options]
-package = "petstore.client"    # the default, from the spec title
+package = "starbase.client"    # the default, from the spec title
 jackson = "3"                  # or "2"
 build   = "maven"              # or "none": sources only
 ```
@@ -51,11 +51,11 @@ build   = "maven"              # or "none": sources only
 ```text
 clients/java/
 ├── pom.xml
-└── src/main/java/petstore/client/
+└── src/main/java/starbase/client/
     ├── ApiClient.java     # one method per operation
     ├── ApiException.java  # and its subclasses
     ├── RequestOptions.java
-    ├── Pet.java           # one file per type
+    ├── Starship.java      # one file per type
     └── GeirsJson.java     # codecs
 ```
 
@@ -74,8 +74,8 @@ spec title plus `-client`:
 
 ```xml
 <dependency>
-  <groupId>petstore.client</groupId>
-  <artifactId>pet-store-client</artifactId>
+  <groupId>starbase.client</groupId>
+  <artifactId>starbase-client</artifactId>
   <version>0.1.0</version>
 </dependency>
 ```
@@ -93,11 +93,11 @@ params object, and records with optional properties have a builder:
 import java.time.Duration;
 import java.util.List;
 
-import petstore.client.ApiClient;
-import petstore.client.ListPetsParams;
-import petstore.client.NewPet;
-import petstore.client.Pet;
-import petstore.client.PetStatus;
+import starbase.client.ApiClient;
+import starbase.client.ListStarshipsParams;
+import starbase.client.NewStarship;
+import starbase.client.Starship;
+import starbase.client.StarshipStatus;
 
 public class Main {
     public static void main(String[] args) {
@@ -106,24 +106,25 @@ public class Main {
                 .timeout(Duration.ofSeconds(10))
                 .build();
 
-        List<Pet> pets = client.listPets(new ListPetsParams().status(PetStatus.AVAILABLE));
-        System.out.println(pets.size() + " pets");
+        List<Starship> ships =
+                client.listStarships(new ListStarshipsParams().status(StarshipStatus.DOCKED));
+        System.out.println(ships.size() + " starships");
 
-        Pet pet = client.createPet(NewPet.builder().name("Rex").tag("dog").build());
-        System.out.println("created pet " + pet.id());
+        Starship ship = client.dockStarship(NewStarship.builder().name("Aurora").bay("B4").build());
+        System.out.println("docked starship " + ship.id());
     }
 }
 ```
 
 Each operation also has an `Async` method that returns a `CompletableFuture`,
-such as `getPetAsync`. Set `async = "sync"` or `"async"` to keep one of the two.
+such as `getStarshipAsync`. Set `async = "sync"` or `"async"` to keep one of the two.
 Pass your own `HttpClient` to `httpClient(...)` on the builder. To set headers
 or the timeout of one call, pass
 `RequestOptions.none().timeout(Duration.ofSeconds(1))` as the last argument.
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, the builder takes their credentials. For a bearer
 scheme `bearerAuth` and an API key scheme `apiKey`:
 
@@ -145,7 +146,7 @@ spec's `Error` schema is `Error_`, because `Error` is taken by Java:
 
 ```java
 try {
-    client.getPet(999);
+    client.getStarship(999);
 } catch (ApiStatusException e) {
     if (e.parsed() instanceof Error_ body) {
         System.out.println(e.statusCode() + ": " + body.message());
@@ -164,21 +165,21 @@ try {
 | In the spec | In Java |
 |---|---|
 | required | `String name` (never `null`) |
-| optional (`tag`) | `String tag`, `null` when absent |
-| required and nullable (`nickname`) | `String nickname`, may be `null` |
+| optional (`bay`) | `String bay`, `null` when absent |
+| required and nullable (`captain`) | `String captain`, may be `null` |
 | optional and nullable (`note`) | `Nullable<String> note` |
 
 `Nullable` is absent, `null` or a value: check `isAbsent()`, `isNull()` or
 `isPresent()`, and read it with `get()` or `orElse(...)`.
 
-`PetStatus` is an `enum`, and `Owner` is a sealed interface of records:
+`StarshipStatus` is an `enum`, and `Owner` is a sealed interface of records:
 
 ```java
-static void describe(Pet pet) {
-    if (pet.owner() instanceof Owner.Person person) {
-        System.out.println("owned by " + person.value().name());
-    } else if (pet.owner() instanceof Owner.Shelter shelter) {
-        System.out.println("in " + shelter.value().city());
+static void describe(Starship ship) {
+    if (ship.owner() instanceof Owner.Pilot pilot) {
+        System.out.println("owned by " + pilot.value().name());
+    } else if (ship.owner() instanceof Owner.Fleet fleet) {
+        System.out.println("in " + fleet.value().sector());
     } else {
         System.out.println("no owner");
     }
@@ -192,7 +193,7 @@ spec does not list. To keep unknown values instead, add `x-geirs-open: true`
 to the enum or the `oneOf` in the spec. An open enum is then a sealed interface with an `Unknown` record, and
 an open union gets `Owner.Unknown`, with the tag and the raw JSON.
 
-The pet store has no dates. A `date-time` is a `java.time.OffsetDateTime` and a
+The starbase spec has no dates. A `date-time` is a `java.time.OffsetDateTime` and a
 `date` is a `java.time.LocalDate`. Set `datetime = "string"` to keep strings.
 
 ## Generate models only

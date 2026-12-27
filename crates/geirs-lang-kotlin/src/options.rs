@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct KotlinOptions {
-    /// Kotlin package of the generated files, such as `com.example.pets`.
+    /// Kotlin package of the generated files, such as `com.example.starbase`.
     /// The sources go to `src/main/kotlin/<package as a path>`. Default: the
     /// spec title's words in lower case, joined, plus `.client` (`Acme API`
     /// → `acmeapi.client`).

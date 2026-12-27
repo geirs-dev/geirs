@@ -161,11 +161,11 @@ pub const VALIDATION: &str = "runtime/validation";
 /// Options of `models = "zod"` and `models = "valibot"`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct SchemaOptions {
-    /// How schemas are named. With `unified`, the schema of `Pet` is also
-    /// named `Pet`: one import gives the type, the schema and the codecs, and
-    /// enum schemas carry the members (`Color.Red`). `./models` is not
-    /// exported. With `prefixed`, the schema is `zPet` or `vPet`, next to the
-    /// models, and `./models` is exported.
+    /// How schemas are named. With `unified`, the schema of `Starship` is also
+    /// named `Starship`: one import gives the type, the schema and the codecs,
+    /// and enum schemas carry the members (`Color.Red`). `./models` is not
+    /// exported. With `prefixed`, the schema is `zStarship` or `vStarship`,
+    /// next to the models, and `./models` is exported.
     #[serde(default)]
     pub schema_names: SchemaNames,
 }

@@ -11,7 +11,7 @@ async client on httpx2. The package needs Python 3.11 or later, and ships
 
 <div class="page-note">
 
-Every example on this page comes from the small pet store spec of the
+Every example on this page comes from the small starbase spec of the
 [playground](/playground?lang=python). To follow along,
 [install geirs](./getting-started#install-geirs) and save
 [the spec](https://github.com/geirs-dev/geirs/blob/main/fixtures/specs/playground/openapi.yaml)
@@ -25,8 +25,8 @@ as `openapi.yaml`.
 geirs generate openapi.yaml -l python -o clients/python
 ```
 
-The package is named after the title of the spec, `Pet Store`, plus `client`:
-you import `pet_store_client`. To choose another name, add
+The package is named after the title of the spec, `Starbase`, plus `client`:
+you import `starbase_client`. To choose another name, add
 `--option package=<name>`.
 
 To regenerate it when the spec changes, describe the target in `geirs.toml`
@@ -42,7 +42,7 @@ transport = "httpx2"
 out       = "clients/python"
 
 [targets.options]
-package = "pet_store_client"   # the default, from the spec title
+package = "starbase_client"   # the default, from the spec title
 python  = "3.11"               # the minimum version: 3.11 to 3.13
 ```
 
@@ -54,7 +54,7 @@ python  = "3.11"               # the minimum version: 3.11 to 3.13
 ```text
 clients/python/
 ├── pyproject.toml
-└── src/pet_store_client/
+└── src/starbase_client/
     ├── client.py          # Client, AsyncClient and errors
     ├── models/            # one module per schema, enums in enums.py
     ├── _model_runtime.py
@@ -87,19 +87,19 @@ operation is a method. Query parameters are keyword arguments, and a request
 body is a model:
 
 ```python
-from pet_store_client import models
-from pet_store_client.client import Client
+from starbase_client import models
+from starbase_client.client import Client
 
 with Client(
     "https://api.example.com",
     headers={"Authorization": "Bearer my-token"},
     timeout=10.0,
 ) as client:
-    pets = client.list_pets(status=models.PetStatus.AVAILABLE)
-    print(f"{len(pets)} pets")
+    ships = client.list_starships(status=models.StarshipStatus.DOCKED)
+    print(f"{len(ships)} starships")
 
-    pet = client.create_pet(models.NewPet(name="Rex", tag="dog"))
-    print(f"created pet {pet.id_}")
+    ship = client.dock_starship(models.NewStarship(name="Aurora", bay="B4"))
+    print(f"docked starship {ship.id_}")
 ```
 
 The `id` field is `id_` in Python, and still `id` in the JSON.
@@ -109,13 +109,13 @@ The `id` field is `id_` in Python, and still `id` in the JSON.
 ```python
 import asyncio
 
-from pet_store_client.client import AsyncClient
+from starbase_client.client import AsyncClient
 
 
 async def main() -> None:
     async with AsyncClient("https://api.example.com") as client:
-        pet = await client.get_pet(1)
-        print(pet.name)
+        ship = await client.get_starship(1)
+        print(ship.name)
 
 
 asyncio.run(main())
@@ -127,7 +127,7 @@ call.
 
 ### Authentication
 
-The pet store spec declares no security scheme, so the example sends a header.
+The starbase spec declares no security scheme, so the example sends a header.
 When a spec declares schemes, the clients take one keyword argument per scheme.
 For a bearer scheme `bearerAuth` and an API key scheme `apiKey`:
 
@@ -147,11 +147,11 @@ An undocumented status raises `UnexpectedStatusError`, a subclass of
 ```python
 import httpx2
 
-from pet_store_client import models
-from pet_store_client.client import ApiError, DecodeError, UnexpectedStatusError
+from starbase_client import models
+from starbase_client.client import ApiError, DecodeError, UnexpectedStatusError
 
 try:
-    client.get_pet(999)
+    client.get_starship(999)
 except UnexpectedStatusError as e:
     print(f"undocumented status {e.status}")
 except ApiError as e:
@@ -168,24 +168,24 @@ except httpx2.HTTPError as e:
 | In the spec | In Python |
 |---|---|
 | required | `name: str` |
-| optional (`tag`) | `tag: str \| None = None` |
-| required and nullable (`nickname`) | `nickname: str \| None`, no default |
+| optional (`bay`) | `bay: str \| None = None` |
+| required and nullable (`captain`) | `captain: str \| None`, no default |
 | optional and nullable (`note`) | `note: str \| None = None` |
 
 With pydantic, `model_fields_set` tells an absent `note` from a `null` one. A
 field you never set is left out of the request. A field you set to `None` is
-sent as `null`, so leave out `tag` instead of passing `tag=None`.
+sent as `null`, so leave out `bay` instead of passing `bay=None`.
 
-`PetStatus` is an `enum.StrEnum`. `Owner` is a union of `OwnerPerson` and
-`OwnerShelter`, told apart by `kind`:
+`StarshipStatus` is an `enum.StrEnum`. `Owner` is a union of `OwnerPilot` and
+`OwnerFleet`, told apart by `kind`:
 
 ```python
-def owner(pet: models.Pet) -> None:
-    match pet.owner:
-        case models.OwnerPerson(name=name):
+def owner(ship: models.Starship) -> None:
+    match ship.owner:
+        case models.OwnerPilot(name=name):
             print(f"owned by {name}")
-        case models.OwnerShelter(city=city):
-            print(f"in {city}")
+        case models.OwnerFleet(sector=sector):
+            print(f"in {sector}")
         case None:
             print("no owner")
 ```
@@ -195,7 +195,7 @@ spec does not list. To keep unknown values instead, add `x-geirs-open: true`
 to the enum or the `oneOf` in the spec. An unknown enum value then has the name `UNKNOWN`, and an unknown
 union tag decodes to `models.OwnerUnknown`.
 
-The pet store has no dates. By default, `date-time` is a timezone-aware
+The starbase spec has no dates. By default, `date-time` is a timezone-aware
 `datetime.datetime` and `date` is a `datetime.date`. Set `datetime = "string"`
 to keep strings.
 

@@ -10,7 +10,7 @@ type Row = { depth: number; name: string; dir?: string; file?: string }
 const collapsed = ref(new Set<string>())
 
 // A directory with a single subdirectory and no file shares its row
-// (`src/main/kotlin/petstore`), as in an editor's compact folders.
+// (`src/main/kotlin/starbase`), as in an editor's compact folders.
 const rows = computed(() => {
   const root: Dir = { dirs: new Map(), files: [] }
   for (const path of props.paths) {

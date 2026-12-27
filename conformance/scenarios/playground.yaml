@@ -1,59 +1,59 @@
 spec: playground
 scenarios:
-  - name: list_pets_with_filters
+  - name: list_starships_with_filters
     description: An optional int32 and an enum in the query; the union owner decodes by its `kind` tag.
-    operation: listPets
+    operation: listStarships
     input:
-      params: {limit: 2, status: available}
+      params: {limit: 2, status: docked}
     request:
       method: GET
-      path: /pets
-      query: [[limit, "2"], [status, available]]
+      path: /starships
+      query: [[limit, "2"], [status, docked]]
     response:
       status: 200
       body:
         json:
-          - {id: 1, name: Rex, status: available, nickname: null, owner: {kind: person, name: Ana}}
-          - {id: 2, name: Tom, status: available, nickname: Tommy, note: null, owner: {kind: shelter, name: Paws, city: Lyon}}
+          - {id: 1, name: Aurora, status: docked, captain: null, owner: {kind: pilot, name: Ada}}
+          - {id: 2, name: Meridian, status: docked, captain: Vega, note: null, owner: {kind: fleet, name: Third Fleet, sector: Orion}}
     expect:
       ok:
         json:
-          - {id: 1, name: Rex, status: available, nickname: null, owner: {kind: person, name: Ana}}
-          - {id: 2, name: Tom, status: available, nickname: Tommy, note: null, owner: {kind: shelter, name: Paws, city: Lyon}}
+          - {id: 1, name: Aurora, status: docked, captain: null, owner: {kind: pilot, name: Ada}}
+          - {id: 2, name: Meridian, status: docked, captain: Vega, note: null, owner: {kind: fleet, name: Third Fleet, sector: Orion}}
 
-  - name: create_pet
-    description: A JSON body; the 201 returns the created pet with a tag and a note.
-    operation: createPet
+  - name: dock_starship
+    description: A JSON body; the 201 returns the docked starship with a bay and a note.
+    operation: dockStarship
     input:
-      body: {json: {name: Rex, status: pending}}
+      body: {json: {name: Aurora, status: under_repair}}
     request:
       method: POST
-      path: /pets
-      body: {json: {name: Rex, status: pending}}
+      path: /starships
+      body: {json: {name: Aurora, status: under_repair}}
     response:
       status: 201
-      body: {json: {id: 7, name: Rex, status: pending, tag: dog, nickname: null, note: friendly}}
+      body: {json: {id: 7, name: Aurora, status: under_repair, bay: B4, captain: null, note: refueling}}
     expect:
-      ok: {json: {id: 7, name: Rex, status: pending, tag: dog, nickname: null, note: friendly}}
+      ok: {json: {id: 7, name: Aurora, status: under_repair, bay: B4, captain: null, note: refueling}}
 
-  - name: get_pet
-    operation: getPet
+  - name: get_starship
+    operation: getStarship
     input:
-      params: {petId: 7}
-    request: {method: GET, path: /pets/7}
+      params: {starshipId: 7}
+    request: {method: GET, path: /starships/7}
     response:
       status: 200
-      body: {json: {id: 7, name: Rex, status: adopted, nickname: Rexy}}
+      body: {json: {id: 7, name: Aurora, status: in_transit, captain: Dawn}}
     expect:
-      ok: {json: {id: 7, name: Rex, status: adopted, nickname: Rexy}}
+      ok: {json: {id: 7, name: Aurora, status: in_transit, captain: Dawn}}
 
-  - name: get_pet_not_found
+  - name: get_starship_not_found
     description: The documented 404 decodes into `Error`.
-    operation: getPet
+    operation: getStarship
     input:
-      params: {petId: 9}
-    request: {method: GET, path: /pets/9}
+      params: {starshipId: 9}
+    request: {method: GET, path: /starships/9}
     response:
       status: 404
-      body: {json: {code: 404, message: no pet 9}}
-    expect: {error: {kind: status, status: 404, body: {json: {code: 404, message: no pet 9}}}}
+      body: {json: {code: 404, message: no starship 9}}
+    expect: {error: {kind: status, status: 404, body: {json: {code: 404, message: no starship 9}}}}

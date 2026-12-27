@@ -7,47 +7,47 @@ expression: text
     {
       "code": "I-UNION-TAG-FIELD-STRIPPED",
       "severity": "info",
-      "message": "`#/components/schemas/Person` declares the tag property `kind`; the variant payload is a copy without it",
+      "message": "`#/components/schemas/Pilot` declares the tag property `kind`; the variant payload is a copy without it",
       "location": "#/components/schemas/Owner/oneOf/0"
     },
     {
       "code": "I-NAME-COLLISION",
       "severity": "info",
-      "message": "name `Person` is already taken by `Person`; using `PersonPayload`",
-      "location": "#/components/schemas/Person"
+      "message": "name `Pilot` is already taken by `Pilot`; using `PilotPayload`",
+      "location": "#/components/schemas/Pilot"
     },
     {
       "code": "I-UNION-TAG-FIELD-STRIPPED",
       "severity": "info",
-      "message": "`#/components/schemas/Shelter` declares the tag property `kind`; the variant payload is a copy without it",
+      "message": "`#/components/schemas/Fleet` declares the tag property `kind`; the variant payload is a copy without it",
       "location": "#/components/schemas/Owner/oneOf/1"
     },
     {
       "code": "I-NAME-COLLISION",
       "severity": "info",
-      "message": "name `Shelter` is already taken by `Shelter`; using `ShelterPayload`",
-      "location": "#/components/schemas/Shelter"
+      "message": "name `Fleet` is already taken by `Fleet`; using `FleetPayload`",
+      "location": "#/components/schemas/Fleet"
     }
   ],
   "ir": {
     "ir_version": 6,
     "info": {
-      "title": "Pet Store",
+      "title": "Starbase",
       "version": "1.0.0",
       "openapi_version": "3.1.0"
     },
     "types": {
-      "Pet": {
+      "Starship": {
         "name": {
-          "original": "Pet",
+          "original": "Starship",
           "words": [
-            "pet"
+            "starship"
           ]
         },
         "origin": {
           "kind": "component"
         },
-        "source": "#/components/schemas/Pet",
+        "source": "#/components/schemas/Starship",
         "usage": {
           "json": true,
           "form": false,
@@ -71,7 +71,7 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Pet/properties/id"
+            "source": "#/components/schemas/Starship/properties/id"
           },
           {
             "wire_name": "name",
@@ -87,7 +87,7 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Pet/properties/name"
+            "source": "#/components/schemas/Starship/properties/name"
           },
           {
             "wire_name": "status",
@@ -99,18 +99,18 @@ expression: text
             },
             "ty": {
               "kind": "named",
-              "id": "PetStatus"
+              "id": "StarshipStatus"
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Pet/properties/status"
+            "source": "#/components/schemas/Starship/properties/status"
           },
           {
-            "wire_name": "tag",
+            "wire_name": "bay",
             "name": {
-              "original": "tag",
+              "original": "bay",
               "words": [
-                "tag"
+                "bay"
               ]
             },
             "ty": {
@@ -120,16 +120,16 @@ expression: text
             "presence": "optional",
             "nullable": false,
             "doc": {
-              "description": "Optional: absent when the pet has none."
+              "description": "Optional: absent when the starship is not docked."
             },
-            "source": "#/components/schemas/Pet/properties/tag"
+            "source": "#/components/schemas/Starship/properties/bay"
           },
           {
-            "wire_name": "nickname",
+            "wire_name": "captain",
             "name": {
-              "original": "nickname",
+              "original": "captain",
               "words": [
-                "nickname"
+                "captain"
               ]
             },
             "ty": {
@@ -139,9 +139,9 @@ expression: text
             "presence": "required",
             "nullable": true,
             "doc": {
-              "description": "Always sent: null when unknown."
+              "description": "Always sent: null when unassigned."
             },
-            "source": "#/components/schemas/Pet/properties/nickname"
+            "source": "#/components/schemas/Starship/properties/captain"
           },
           {
             "wire_name": "note",
@@ -160,7 +160,7 @@ expression: text
             "doc": {
               "description": "Absent, null or a string."
             },
-            "source": "#/components/schemas/Pet/properties/note"
+            "source": "#/components/schemas/Starship/properties/note"
           },
           {
             "wire_name": "owner",
@@ -176,22 +176,22 @@ expression: text
             },
             "presence": "optional",
             "nullable": false,
-            "source": "#/components/schemas/Pet/properties/owner"
+            "source": "#/components/schemas/Starship/properties/owner"
           }
         ]
       },
-      "PetStatus": {
+      "StarshipStatus": {
         "name": {
-          "original": "PetStatus",
+          "original": "StarshipStatus",
           "words": [
-            "pet",
+            "starship",
             "status"
           ]
         },
         "origin": {
           "kind": "component"
         },
-        "source": "#/components/schemas/PetStatus",
+        "source": "#/components/schemas/StarshipStatus",
         "usage": {
           "json": true,
           "form": false,
@@ -203,29 +203,31 @@ expression: text
         },
         "variants": [
           {
-            "value": "available",
+            "value": "docked",
             "name": {
-              "original": "available",
+              "original": "docked",
               "words": [
-                "available"
+                "docked"
               ]
             }
           },
           {
-            "value": "pending",
+            "value": "in_transit",
             "name": {
-              "original": "pending",
+              "original": "in_transit",
               "words": [
-                "pending"
+                "in",
+                "transit"
               ]
             }
           },
           {
-            "value": "adopted",
+            "value": "under_repair",
             "name": {
-              "original": "adopted",
+              "original": "under_repair",
               "words": [
-                "adopted"
+                "under",
+                "repair"
               ]
             }
           }
@@ -255,45 +257,45 @@ expression: text
         },
         "variants": [
           {
-            "tag_value": "person",
+            "tag_value": "pilot",
             "name": {
-              "original": "person",
+              "original": "pilot",
               "words": [
-                "person"
+                "pilot"
               ]
             },
             "payload": {
               "kind": "struct",
-              "id": "PersonPayload"
+              "id": "PilotPayload"
             }
           },
           {
-            "tag_value": "shelter",
+            "tag_value": "fleet",
             "name": {
-              "original": "shelter",
+              "original": "fleet",
               "words": [
-                "shelter"
+                "fleet"
               ]
             },
             "payload": {
               "kind": "struct",
-              "id": "ShelterPayload"
+              "id": "FleetPayload"
             }
           }
         ],
         "open": false
       },
-      "Person": {
+      "Pilot": {
         "name": {
-          "original": "Person",
+          "original": "Pilot",
           "words": [
-            "person"
+            "pilot"
           ]
         },
         "origin": {
           "kind": "component"
         },
-        "source": "#/components/schemas/Person",
+        "source": "#/components/schemas/Pilot",
         "usage": {
           "json": true,
           "form": false,
@@ -315,8 +317,8 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "fixed": "person",
-            "source": "#/components/schemas/Person/properties/kind"
+            "fixed": "pilot",
+            "source": "#/components/schemas/Pilot/properties/kind"
           },
           {
             "wire_name": "name",
@@ -332,21 +334,21 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Person/properties/name"
+            "source": "#/components/schemas/Pilot/properties/name"
           }
         ]
       },
-      "Shelter": {
+      "Fleet": {
         "name": {
-          "original": "Shelter",
+          "original": "Fleet",
           "words": [
-            "shelter"
+            "fleet"
           ]
         },
         "origin": {
           "kind": "component"
         },
-        "source": "#/components/schemas/Shelter",
+        "source": "#/components/schemas/Fleet",
         "usage": {
           "json": true,
           "form": false,
@@ -368,8 +370,8 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "fixed": "shelter",
-            "source": "#/components/schemas/Shelter/properties/kind"
+            "fixed": "fleet",
+            "source": "#/components/schemas/Fleet/properties/kind"
           },
           {
             "wire_name": "name",
@@ -385,14 +387,14 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Shelter/properties/name"
+            "source": "#/components/schemas/Fleet/properties/name"
           },
           {
-            "wire_name": "city",
+            "wire_name": "sector",
             "name": {
-              "original": "city",
+              "original": "sector",
               "words": [
-                "city"
+                "sector"
               ]
             },
             "ty": {
@@ -401,22 +403,22 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Shelter/properties/city"
+            "source": "#/components/schemas/Fleet/properties/sector"
           }
         ]
       },
-      "NewPet": {
+      "NewStarship": {
         "name": {
-          "original": "NewPet",
+          "original": "NewStarship",
           "words": [
             "new",
-            "pet"
+            "starship"
           ]
         },
         "origin": {
           "kind": "component"
         },
-        "source": "#/components/schemas/NewPet",
+        "source": "#/components/schemas/NewStarship",
         "usage": {
           "json": true,
           "form": false,
@@ -438,7 +440,7 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/NewPet/properties/name"
+            "source": "#/components/schemas/NewStarship/properties/name"
           },
           {
             "wire_name": "status",
@@ -450,18 +452,18 @@ expression: text
             },
             "ty": {
               "kind": "named",
-              "id": "PetStatus"
+              "id": "StarshipStatus"
             },
             "presence": "optional",
             "nullable": false,
-            "source": "#/components/schemas/NewPet/properties/status"
+            "source": "#/components/schemas/NewStarship/properties/status"
           },
           {
-            "wire_name": "tag",
+            "wire_name": "bay",
             "name": {
-              "original": "tag",
+              "original": "bay",
               "words": [
-                "tag"
+                "bay"
               ]
             },
             "ty": {
@@ -470,7 +472,7 @@ expression: text
             },
             "presence": "optional",
             "nullable": false,
-            "source": "#/components/schemas/NewPet/properties/tag"
+            "source": "#/components/schemas/NewStarship/properties/bay"
           }
         ]
       },
@@ -528,18 +530,18 @@ expression: text
           }
         ]
       },
-      "PersonPayload": {
+      "PilotPayload": {
         "name": {
-          "original": "PersonPayload",
+          "original": "PilotPayload",
           "words": [
-            "person",
+            "pilot",
             "payload"
           ]
         },
         "origin": {
           "kind": "derived"
         },
-        "source": "#/components/schemas/Person",
+        "source": "#/components/schemas/Pilot",
         "usage": {
           "json": true,
           "form": false,
@@ -561,22 +563,22 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Person/properties/name"
+            "source": "#/components/schemas/Pilot/properties/name"
           }
         ]
       },
-      "ShelterPayload": {
+      "FleetPayload": {
         "name": {
-          "original": "ShelterPayload",
+          "original": "FleetPayload",
           "words": [
-            "shelter",
+            "fleet",
             "payload"
           ]
         },
         "origin": {
           "kind": "derived"
         },
-        "source": "#/components/schemas/Shelter",
+        "source": "#/components/schemas/Fleet",
         "usage": {
           "json": true,
           "form": false,
@@ -598,14 +600,14 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Shelter/properties/name"
+            "source": "#/components/schemas/Fleet/properties/name"
           },
           {
-            "wire_name": "city",
+            "wire_name": "sector",
             "name": {
-              "original": "city",
+              "original": "sector",
               "words": [
-                "city"
+                "sector"
               ]
             },
             "ty": {
@@ -614,28 +616,28 @@ expression: text
             },
             "presence": "required",
             "nullable": false,
-            "source": "#/components/schemas/Shelter/properties/city"
+            "source": "#/components/schemas/Fleet/properties/sector"
           }
         ]
       }
     },
     "operations": [
       {
-        "id": "listPets",
+        "id": "listStarships",
         "name": {
-          "original": "listPets",
+          "original": "listStarships",
           "words": [
             "list",
-            "pets"
+            "starships"
           ]
         },
         "method": "get",
         "path": {
-          "template": "/pets",
+          "template": "/starships",
           "segments": [
             {
               "kind": "literal",
-              "value": "/pets"
+              "value": "/starships"
             }
           ]
         },
@@ -661,7 +663,7 @@ expression: text
             "constraints": {
               "minimum": 1
             },
-            "source": "#/paths/~1pets/get/parameters/0"
+            "source": "#/paths/~1starships/get/parameters/0"
           },
           {
             "wire_name": "status",
@@ -677,9 +679,9 @@ expression: text
             "explode": true,
             "ty": {
               "kind": "named",
-              "id": "PetStatus"
+              "id": "StarshipStatus"
             },
-            "source": "#/paths/~1pets/get/parameters/1"
+            "source": "#/paths/~1starships/get/parameters/1"
           }
         ],
         "responses": [
@@ -697,38 +699,38 @@ expression: text
                     "kind": "array",
                     "items": {
                       "kind": "named",
-                      "id": "Pet"
+                      "id": "Starship"
                     }
                   }
                 }
               }
             ],
             "doc": {
-              "description": "The pets."
+              "description": "The starships."
             }
           }
         ],
         "doc": {
-          "summary": "List pets."
+          "summary": "List starships."
         },
-        "source": "#/paths/~1pets/get"
+        "source": "#/paths/~1starships/get"
       },
       {
-        "id": "createPet",
+        "id": "dockStarship",
         "name": {
-          "original": "createPet",
+          "original": "dockStarship",
           "words": [
-            "create",
-            "pet"
+            "dock",
+            "starship"
           ]
         },
         "method": "post",
         "path": {
-          "template": "/pets",
+          "template": "/starships",
           "segments": [
             {
               "kind": "literal",
-              "value": "/pets"
+              "value": "/starships"
             }
           ]
         },
@@ -741,7 +743,7 @@ expression: text
                 "kind": "json",
                 "ty": {
                   "kind": "named",
-                  "id": "NewPet"
+                  "id": "NewStarship"
                 }
               }
             }
@@ -760,51 +762,51 @@ expression: text
                   "kind": "json",
                   "ty": {
                     "kind": "named",
-                    "id": "Pet"
+                    "id": "Starship"
                   }
                 }
               }
             ],
             "doc": {
-              "description": "The created pet."
+              "description": "The docked starship."
             }
           }
         ],
         "doc": {
-          "summary": "Add a pet."
+          "summary": "Dock a starship."
         },
-        "source": "#/paths/~1pets/post"
+        "source": "#/paths/~1starships/post"
       },
       {
-        "id": "getPet",
+        "id": "getStarship",
         "name": {
-          "original": "getPet",
+          "original": "getStarship",
           "words": [
             "get",
-            "pet"
+            "starship"
           ]
         },
         "method": "get",
         "path": {
-          "template": "/pets/{petId}",
+          "template": "/starships/{starshipId}",
           "segments": [
             {
               "kind": "literal",
-              "value": "/pets/"
+              "value": "/starships/"
             },
             {
               "kind": "param",
-              "wire_name": "petId"
+              "wire_name": "starshipId"
             }
           ]
         },
         "params": [
           {
-            "wire_name": "petId",
+            "wire_name": "starshipId",
             "name": {
-              "original": "petId",
+              "original": "starshipId",
               "words": [
-                "pet",
+                "starship",
                 "id"
               ]
             },
@@ -818,7 +820,7 @@ expression: text
               "bits": 64,
               "signed": true
             },
-            "source": "#/paths/~1pets~1{petId}/get/parameters/0"
+            "source": "#/paths/~1starships~1{starshipId}/get/parameters/0"
           }
         ],
         "responses": [
@@ -834,13 +836,13 @@ expression: text
                   "kind": "json",
                   "ty": {
                     "kind": "named",
-                    "id": "Pet"
+                    "id": "Starship"
                   }
                 }
               }
             ],
             "doc": {
-              "description": "The pet."
+              "description": "The starship."
             }
           },
           {
@@ -861,19 +863,19 @@ expression: text
               }
             ],
             "doc": {
-              "description": "No pet has this id."
+              "description": "No starship has this id."
             }
           }
         ],
         "doc": {
-          "summary": "Find a pet by id."
+          "summary": "Find a starship by id."
         },
-        "source": "#/paths/~1pets~1{petId}/get"
+        "source": "#/paths/~1starships~1{starshipId}/get"
       }
     ],
     "unreached_components": [
-      "Person",
-      "Shelter"
+      "Pilot",
+      "Fleet"
     ],
     "security_schemes": []
   },
@@ -882,38 +884,38 @@ expression: text
       "feature": "json_request_body",
       "count": 1,
       "sources": [
-        "#/paths/~1pets/post"
+        "#/paths/~1starships/post"
       ]
     },
     {
       "feature": "json_response",
       "count": 4,
       "sources": [
-        "#/paths/~1pets/get",
-        "#/paths/~1pets/post",
-        "#/paths/~1pets~1{petId}/get"
+        "#/paths/~1starships/get",
+        "#/paths/~1starships/post",
+        "#/paths/~1starships~1{starshipId}/get"
       ]
     },
     {
       "feature": "path_params",
       "count": 1,
       "sources": [
-        "#/paths/~1pets~1{petId}/get/parameters/0"
+        "#/paths/~1starships~1{starshipId}/get/parameters/0"
       ]
     },
     {
       "feature": "query_params",
       "count": 2,
       "sources": [
-        "#/paths/~1pets/get/parameters/0",
-        "#/paths/~1pets/get/parameters/1"
+        "#/paths/~1starships/get/parameters/0",
+        "#/paths/~1starships/get/parameters/1"
       ]
     },
     {
       "feature": "string_enum",
       "count": 1,
       "sources": [
-        "#/components/schemas/PetStatus"
+        "#/components/schemas/StarshipStatus"
       ]
     },
     {
@@ -927,36 +929,36 @@ expression: text
       "feature": "required_nullable",
       "count": 1,
       "sources": [
-        "#/components/schemas/Pet/properties/nickname"
+        "#/components/schemas/Starship/properties/captain"
       ]
     },
     {
       "feature": "optional_nullable",
       "count": 1,
       "sources": [
-        "#/components/schemas/Pet/properties/note"
+        "#/components/schemas/Starship/properties/note"
       ]
     },
     {
       "feature": "int64",
       "count": 2,
       "sources": [
-        "#/components/schemas/Pet/properties/id",
-        "#/paths/~1pets~1{petId}/get"
+        "#/components/schemas/Starship/properties/id",
+        "#/paths/~1starships~1{starshipId}/get"
       ]
     },
     {
       "feature": "unsigned_integers",
       "count": 1,
       "sources": [
-        "#/paths/~1pets/get"
+        "#/paths/~1starships/get"
       ]
     },
     {
       "feature": "constraints",
       "count": 1,
       "sources": [
-        "#/paths/~1pets/get/parameters/0"
+        "#/paths/~1starships/get/parameters/0"
       ]
     }
   ]

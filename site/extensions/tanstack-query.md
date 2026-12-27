@@ -18,9 +18,9 @@ out = "src/api"
 package = "@acme/client"
 
 [targets.extensions.tanstack-query]
-framework = "vue"                  # "react" (default), "vue" or "solid"
-query_operations = ["searchPets"]  # POST operations to treat as queries
-pagination = "auto"                # or "off"
+framework = "vue"                       # "react" (default), "vue" or "solid"
+query_operations = ["searchStarships"]  # POST operations to treat as queries
+pagination = "auto"                     # or "off"
 ```
 
 The package declares `@tanstack/<framework>-query` as an optional peer
@@ -55,30 +55,30 @@ from a function, so the query follows its reactive inputs.
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { createClient } from "@acme/client";
 import {
-  createPetMutation,
-  listOrdersInfiniteOptions,
-  listPetsInfiniteOptions,
-  listPetsOptions,
+  dockStarshipMutation,
+  listMissionsInfiniteOptions,
+  listStarshipsInfiniteOptions,
+  listStarshipsOptions,
 } from "@acme/client/tanstack-query";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
 const page = ref(1);
 
-const pets = useQuery(() => listPetsOptions(client, { page: page.value }));
+const ships = useQuery(() => listStarshipsOptions(client, { page: page.value }));
 
 const queryClient = useQueryClient();
-const create = useMutation({
-  ...createPetMutation(client),
-  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listPets"] }),
+const dock = useMutation({
+  ...dockStarshipMutation(client),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listStarships"] }),
 });
-create.mutate({ body: { name: "Rex" } });
+dock.mutate({ body: { name: "Aurora" } });
 
 // The next cursor is in the body (`nextCursor`), so nothing more is needed.
-const all = useInfiniteQuery(() => listPetsInfiniteOptions(client, { limit: 20 }));
+const all = useInfiniteQuery(() => listStarshipsInfiniteOptions(client, { limit: 20 }));
 
 // The next page is not in the body, so say how to find it.
-const orders = useInfiniteQuery(() =>
-  listOrdersInfiniteOptions(client, {}, {
+const missions = useInfiniteQuery(() =>
+  listMissionsInfiniteOptions(client, {}, {
     getNextPageParam: (last, _all, page) => (last.length > 0 ? (page ?? 1) + 1 : undefined),
   }),
 );
@@ -91,34 +91,34 @@ const orders = useInfiniteQuery(() =>
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createClient } from "@acme/client";
 import {
-  createPetMutation,
-  listOrdersInfiniteOptions,
-  listPetsInfiniteOptions,
-  listPetsOptions,
+  dockStarshipMutation,
+  listMissionsInfiniteOptions,
+  listStarshipsInfiniteOptions,
+  listStarshipsOptions,
 } from "@acme/client/tanstack-query";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
 
-function Pets({ page }: { page: number }) {
-  const pets = useQuery(listPetsOptions(client, { page }));
+function Starships({ page }: { page: number }) {
+  const ships = useQuery(listStarshipsOptions(client, { page }));
 
   const queryClient = useQueryClient();
-  const create = useMutation({
-    ...createPetMutation(client),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listPets"] }),
+  const dock = useMutation({
+    ...dockStarshipMutation(client),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listStarships"] }),
   });
 
   // The next cursor is in the body (`nextCursor`), so nothing more is needed.
-  const all = useInfiniteQuery(listPetsInfiniteOptions(client, { limit: 20 }));
+  const all = useInfiniteQuery(listStarshipsInfiniteOptions(client, { limit: 20 }));
 
   // The next page is not in the body, so say how to find it.
-  const orders = useInfiniteQuery(
-    listOrdersInfiniteOptions(client, {}, {
+  const missions = useInfiniteQuery(
+    listMissionsInfiniteOptions(client, {}, {
       getNextPageParam: (last, _all, page) => (last.length > 0 ? (page ?? 1) + 1 : undefined),
     }),
   );
 
-  return <button onClick={() => create.mutate({ body: { name: "Rex" } })}>Add</button>;
+  return <button onClick={() => dock.mutate({ body: { name: "Aurora" } })}>Dock</button>;
 }
 ```
 
@@ -130,30 +130,30 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { createSignal } from "solid-js";
 import { createClient } from "@acme/client";
 import {
-  createPetMutation,
-  listOrdersInfiniteOptions,
-  listPetsInfiniteOptions,
-  listPetsOptions,
+  dockStarshipMutation,
+  listMissionsInfiniteOptions,
+  listStarshipsInfiniteOptions,
+  listStarshipsOptions,
 } from "@acme/client/tanstack-query";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
 const [page, setPage] = createSignal(1);
 
-const pets = useQuery(() => listPetsOptions(client, { page: page() }));
+const ships = useQuery(() => listStarshipsOptions(client, { page: page() }));
 
 const queryClient = useQueryClient();
-const create = useMutation(() => ({
-  ...createPetMutation(client),
-  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listPets"] }),
+const dock = useMutation(() => ({
+  ...dockStarshipMutation(client),
+  onSuccess: () => queryClient.invalidateQueries({ queryKey: ["listStarships"] }),
 }));
-create.mutate({ body: { name: "Rex" } });
+dock.mutate({ body: { name: "Aurora" } });
 
 // The next cursor is in the body (`nextCursor`), so nothing more is needed.
-const all = useInfiniteQuery(() => listPetsInfiniteOptions(client, { limit: 20 }));
+const all = useInfiniteQuery(() => listStarshipsInfiniteOptions(client, { limit: 20 }));
 
 // The next page is not in the body, so say how to find it.
-const orders = useInfiniteQuery(() =>
-  listOrdersInfiniteOptions(client, {}, {
+const missions = useInfiniteQuery(() =>
+  listMissionsInfiniteOptions(client, {}, {
     getNextPageParam: (last, _all, page) => (last.length > 0 ? (page ?? 1) + 1 : undefined),
   }),
 );
