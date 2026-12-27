@@ -64,7 +64,7 @@ function playground(): Plugin {
         const spec = { path: index.spec.path, html: await html(index.spec.path, index.spec.content) }
         const loaders = targets.map((t) => `${JSON.stringify(t)}: () => import(${JSON.stringify(`${id}/${t}`)})`)
         return [
-          `export const generator = ${JSON.stringify(index.generator)}`,
+          `export const generator = ${JSON.stringify(`geirs ${version}`)}`,
           `export const spec = ${JSON.stringify(spec)}`,
           `export const languages = ${JSON.stringify(index.languages)}`,
           `export const targets = {${loaders.join(',')}}`,
