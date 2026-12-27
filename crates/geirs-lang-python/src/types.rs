@@ -6,8 +6,8 @@
 //! | `number` | `float` |
 //! | `boolean` | `bool` |
 //! | `string` (no format, or `uri`, `email`, `byte`, `decimal`, `time`, `duration`, …) | `str` (`byte` stays base64 text) |
-//! | `string:date-time` | `pydantic.AwareDatetime` with `pydantic2` / `datetime.datetime` with `dataclasses` (default: keeps the offset, rejects values without one) / `str` (option `datetime`) |
-//! | `string:date` | `datetime.date` / `str` |
+//! | `string:date-time` | `pydantic.AwareDatetime` with `pydantic2` / `dt.datetime` with `dataclasses` (default: keeps the offset, rejects values without one) / `str` (option `datetime`) |
+//! | `string:date` | `dt.date` / `str` |
 //! | `string:uuid` | `uuid.UUID` / `str` (option `uuid`) |
 //! | `bytes` | `bytes` (`_model_runtime.FileInput` in form-only models, chosen by the backend) |
 //! | `any` | `typing.Any` |
@@ -20,7 +20,7 @@
 //! pydantic, its decoder checks the offset itself.
 //!
 //! Standard-library and pydantic names are qualified (`typing.Any`,
-//! `datetime.date`) so a field called `date` or a type called `Any` cannot
+//! `dt.date`) so a field called `date` or a type called `Any` cannot
 //! shadow them.
 
 use geirs_core::{Primitive, StringFormat, TypeRef};
@@ -38,7 +38,7 @@ impl PythonTypes {
     }
 
     /// Expression and import of a primitive; `plain_datetime` maps
-    /// `date-time` to `datetime.datetime` (the `dataclasses` backend).
+    /// `date-time` to `dt.datetime` (the `dataclasses` backend).
     pub fn primitive_for(options: &PythonOptions, p: &Primitive, plain_datetime: bool) -> TypeExpr {
         let (code, import): (&str, Option<&str>) = match p {
             Primitive::Integer { .. } => ("int", None),
@@ -48,13 +48,13 @@ impl PythonTypes {
             Primitive::JsonValue => ("typing.Any", Some("import typing")),
             Primitive::String { format } => match (format, options.datetime, options.uuid) {
                 (Some(StringFormat::DateTime), DateTimeLib::Datetime, _) if plain_datetime => {
-                    ("datetime.datetime", Some("import datetime"))
+                    ("dt.datetime", Some("import datetime as dt"))
                 }
                 (Some(StringFormat::DateTime), DateTimeLib::Datetime, _) => {
                     ("pydantic.AwareDatetime", Some("import pydantic"))
                 }
                 (Some(StringFormat::Date), DateTimeLib::Datetime, _) => {
-                    ("datetime.date", Some("import datetime"))
+                    ("dt.date", Some("import datetime as dt"))
                 }
                 (Some(StringFormat::Uuid), _, UuidLib::Uuid) => ("uuid.UUID", Some("import uuid")),
                 _ => ("str", None),

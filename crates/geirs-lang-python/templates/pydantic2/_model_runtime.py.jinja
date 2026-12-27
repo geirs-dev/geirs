@@ -10,7 +10,7 @@ from __future__ import annotations
 {% if file or best_fit %}
 import dataclasses
 {% endif %}
-import datetime
+import datetime as dt
 import enum
 {% if file or tag or external or nested or best_fit %}
 from collections.abc import Mapping
@@ -365,7 +365,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)

@@ -269,7 +269,7 @@ fn imports_that_only_string_aliases_name_are_used_at_run_time() {
     for (module, scope) in [
         ("tree", "(Summary, _model_runtime)"),
         ("colors", "(Shade,)"),
-        ("dates", "(datetime,)"),
+        ("dates", "(dt,)"),
         ("times", "(pydantic,)"),
         ("bounded", "(_model_runtime, pydantic)"),
     ] {

@@ -78,7 +78,7 @@ A synthetic warehouse and shipping API: the acceptance spec of the corpus.
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import re
@@ -207,7 +207,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -642,7 +642,7 @@ CarrierCredentialOauthVariant.model_rebuild()
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 
 import pydantic
 
@@ -659,7 +659,7 @@ class CreateShipmentPayload(pydantic.BaseModel):
     )
 
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
     package: PackageSpec
     contents: list[PackageContent]
     notes: str | None = None
@@ -1472,7 +1472,7 @@ RouteOperationLeg.model_rebuild()
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import typing
 import uuid
 
@@ -1496,7 +1496,7 @@ class Shipment(pydantic.BaseModel):
     tracking_code: str
     status: ShipmentStatus
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
 
     weight_grams: int = pydantic.Field(ge=0)
     """`weight_grams >= 0`."""
@@ -1844,7 +1844,7 @@ TrackerMessageShipmentScan.model_rebuild()
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 
 import pydantic
 
@@ -1862,7 +1862,7 @@ class TrackingInfo(pydantic.BaseModel):
     code: str
     status: ShipmentStatus
     last_scan_at: pydantic.AwareDatetime | None = None
-    eta: datetime.date | None = None
+    eta: dt.date | None = None
 
 
 TrackingInfo.model_rebuild()
