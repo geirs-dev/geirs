@@ -73,13 +73,13 @@ TypeScript targets with the `fetch` transport can add TanStack Query (react, vue
 
 From spec to first call: generated files, project setup, calls, errors and types.
 
-- [Rust](https://geirshq.dev/guide/rust)
+- [TypeScript](https://geirshq.dev/guide/typescript)
 - [Python](https://geirshq.dev/guide/python)
 - [Go](https://geirshq.dev/guide/go)
-- [TypeScript](https://geirshq.dev/guide/typescript)
 - [Swift](https://geirshq.dev/guide/swift)
 - [Kotlin](https://geirshq.dev/guide/kotlin)
 - [Java](https://geirshq.dev/guide/java)
+- [Rust](https://geirshq.dev/guide/rust)
 
 ## Docs
 

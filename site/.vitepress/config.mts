@@ -267,13 +267,13 @@ export default defineConfig({
         text: 'Languages',
         items: [
           { text: 'Overview', link: '/docs/languages' },
-          { text: 'Rust', link: '/guide/rust' },
+          { text: 'TypeScript', link: '/guide/typescript' },
           { text: 'Python', link: '/guide/python' },
           { text: 'Go', link: '/guide/go' },
-          { text: 'TypeScript', link: '/guide/typescript' },
           { text: 'Swift', link: '/guide/swift' },
           { text: 'Kotlin', link: '/guide/kotlin' },
           { text: 'Java', link: '/guide/java' },
+          { text: 'Rust', link: '/guide/rust' },
         ],
       },
       {

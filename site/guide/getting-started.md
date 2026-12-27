@@ -55,9 +55,9 @@ it, so you can ship it under any terms
 ### Use the client
 
 To add the generated package to a project and make a first call, follow the
-guide for your language: [Rust](./rust), [Python](./python), [Go](./go),
-[TypeScript](./typescript), [Swift](./swift), [Kotlin](./kotlin)
-or [Java](./java).
+guide for your language: [TypeScript](./typescript), [Python](./python),
+[Go](./go), [Swift](./swift), [Kotlin](./kotlin), [Java](./java)
+or [Rust](./rust).
 
 ## Configure several clients
 
