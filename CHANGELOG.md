@@ -7,6 +7,26 @@ generated API. Generated code records the generator version in its header,
 and `IR_VERSION` ([`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md)) versions the plugin contract.
 Every version is also a [GitHub release](https://github.com/geirs-dev/geirs/releases).
 
+## [0.2.0](https://github.com/geirs-dev/geirs/compare/v0.1.0...v0.2.0) - 2026-12-27
+
+### Breaking changes
+
+- Name packages after the spec title, add a plugin and guides - by @manawasp in [#10](https://github.com/geirs-dev/geirs/pull/10) in [#10](https://github.com/geirs-dev/geirs/pull/10)
+Command-line users without an explicit name get a new
+package name in TypeScript, Python and Go (pet-store becomes
+pet-store-client).
+
+### Features
+
+- **python**: Keep id, type and other safe builtins as field names - by @manawasp in [#19](https://github.com/geirs-dev/geirs/pull/19) in [#19](https://github.com/geirs-dev/geirs/pull/19)
+
+### Bug fixes
+
+- **plugin**: Keep the base letter of accents in default package names - by @manawasp in [#16](https://github.com/geirs-dev/geirs/pull/16) in [#16](https://github.com/geirs-dev/geirs/pull/16)
+- **site**: Take the playground's geirs version from the changelog - by @manawasp in [#18](https://github.com/geirs-dev/geirs/pull/18) in [#18](https://github.com/geirs-dev/geirs/pull/18)
+
+[View changes on GitHub](https://github.com/geirs-dev/geirs/compare/v0.1.0...v0.2.0)
+
 ## [0.1.0](https://github.com/geirs-dev/geirs/releases/tag/v0.1.0) - 2026-12-07
 
 First release.
