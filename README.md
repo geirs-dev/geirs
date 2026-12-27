@@ -121,6 +121,11 @@ writing them by hand.
 
 ## Docs
 
+- Guides, from spec to first call:
+  [Rust](https://geirshq.dev/guide/rust), [Python](https://geirshq.dev/guide/python),
+  [Go](https://geirshq.dev/guide/go), [TypeScript](https://geirshq.dev/guide/typescript),
+  [Swift](https://geirshq.dev/guide/swift), [Kotlin](https://geirshq.dev/guide/kotlin) and
+  [Java](https://geirshq.dev/guide/java).
 - [`docs/config.md`](docs/config.md): every `geirs.toml` key and plugin
   option.
 - [`docs/templates.md`](docs/templates.md): template overrides and custom

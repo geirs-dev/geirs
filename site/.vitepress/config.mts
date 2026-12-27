@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createHighlighter, type BundledLanguage } from 'shiki'
 import type { Plugin } from 'vite'
-import { defineConfig } from 'vitepress'
+import { defineConfig, type HeadConfig } from 'vitepress'
 
 const siteImporter = fileURLToPath(new URL('../index.md', import.meta.url))
 const docsDir = fileURLToPath(new URL('../../docs/', import.meta.url))
@@ -100,8 +100,29 @@ const descriptions: Record<string, string> = {
     'Customize the code geirs generates: eject the default minijinja templates of a language and override the ones you need.',
 }
 
+// Google reads the site name from WebSite, on the home page only.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', name: 'geirs', url: `${origin}/` },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'geirs',
+      url: `${origin}/`,
+      description: 'Generates typed models and API clients from OpenAPI 3.0 and 3.1 specs.',
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'macOS, Linux, Windows',
+      softwareVersion: version,
+      license: ['https://spdx.org/licenses/MIT', 'https://spdx.org/licenses/Apache-2.0'],
+      offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+      sameAs: [repo, 'https://crates.io/crates/geirs'],
+    },
+  ],
+}
+
 export default defineConfig({
   title: 'geirs',
+  titleTemplate: ':title | geirs OpenAPI generator',
   description:
     'OpenAPI 3.0/3.1 client generator: typed models and API clients for Rust, Python, Go, TypeScript, Swift, Kotlin and Java.',
   lang: 'en-US',
@@ -138,9 +159,6 @@ export default defineConfig({
   },
   cleanUrls: true,
   sitemap: { hostname: origin },
-  // docs/templates.md links to the internals pages, which the site omits
-  // but GitHub still serves.
-  ignoreDeadLinks: [/^\.\/(ir|writing-a-plugin)$/],
   vite: {
     publicDir: 'site/public',
     plugins: [
@@ -160,7 +178,8 @@ export default defineConfig({
       },
     ],
   },
-  lastUpdated: false,
+  // The sitemap's <lastmod> comes from git, so the deploy checks out the full history.
+  lastUpdated: true,
   transformPageData(pageData) {
     const { relativePath, frontmatter } = pageData
     if (relativePath === 'changelog.md') frontmatter.layout = 'changelog'
@@ -168,11 +187,35 @@ export default defineConfig({
     frontmatter.head = [...(frontmatter.head ?? []), ['link', { rel: 'canonical', href: `${origin}/${path}` }]]
     if (descriptions[relativePath]) pageData.description = descriptions[relativePath]
   },
+  transformHead({ page, title, description, pageData }) {
+    if (page === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]]
+    const canonical = pageData.frontmatter.head.find(([tag, attrs]: [string, Record<string, string>]) => tag === 'link' && attrs.rel === 'canonical')
+    const image = `${origin}/social-card.png`
+    const og: Record<string, string> = {
+      'og:type': 'website',
+      'og:site_name': 'geirs',
+      'og:title': title,
+      'og:description': description,
+      'og:url': canonical[1].href,
+      'og:image': image,
+      'og:image:width': '1200',
+      'og:image:height': '630',
+      'og:image:alt': 'geirs: OpenAPI to typed clients',
+    }
+    return [
+      ...Object.entries(og).map(([property, content]): HeadConfig => ['meta', { property, content }]),
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+      ...(page === 'index.md'
+        ? [['script', { type: 'application/ld+json' }, JSON.stringify(structuredData)] satisfies HeadConfig]
+        : []),
+    ]
+  },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
     ['meta', { name: 'theme-color', content: '#0c0c0e' }],
   ],
   markdown: {
+    headers: { level: [2, 3] },
     theme: { light: 'github-light', dark: 'github-dark' },
     config(md) {
       // The repository's docs/ are written for GitHub, where a stray
@@ -218,7 +261,19 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'Configuration', link: '/guide/configuration' },
           { text: 'Commands', link: '/guide/commands' },
-          { text: 'Languages', link: '/docs/languages' },
+        ],
+      },
+      {
+        text: 'Languages',
+        items: [
+          { text: 'Overview', link: '/docs/languages' },
+          { text: 'Rust', link: '/guide/rust' },
+          { text: 'Python', link: '/guide/python' },
+          { text: 'Go', link: '/guide/go' },
+          { text: 'TypeScript', link: '/guide/typescript' },
+          { text: 'Swift', link: '/guide/swift' },
+          { text: 'Kotlin', link: '/guide/kotlin' },
+          { text: 'Java', link: '/guide/java' },
         ],
       },
       {

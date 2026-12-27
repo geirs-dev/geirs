@@ -15,9 +15,10 @@ npm run build     # .vitepress/dist
 
 `.github/workflows/site.yml` builds it on every change to `site/` or
 `docs/`, so a broken page fails the PR, and deploys it to GitHub Pages
-(geirshq.dev) on every push to `main`. `SITE_BASE` sets the base path for a
-build served under a sub-path (`SITE_BASE=/geirs/`); the workflow takes it
-from the Pages settings.
+(geirshq.dev) on every push to `main`. It checks out the full history,
+because the sitemap's `<lastmod>` comes from git. `SITE_BASE` sets the base
+path for a build served under a sub-path (`SITE_BASE=/geirs/`); the workflow
+takes it from the Pages settings.
 
 Every page renders inside `Shell.vue` (header with the latest released version,
 linked to the changelog, and footer). The landing page uses `layout: landing`
@@ -35,3 +36,7 @@ is stale; regenerate it with
 `GEIRS_UPDATE_PLAYGROUND=1 cargo test -p geirs --test playground`. The
 `geirs:playground` plugin in `.vitepress/config.mts` highlights it with Shiki
 at build time (`virtual:playground`, one lazy chunk per target).
+
+`transformPageData` and `transformHead` in `config.mts` give every page its
+canonical URL and share tags. `public/social-card.png` is a 1200x630
+screenshot of `social/card.html`; take a new one after editing it.
