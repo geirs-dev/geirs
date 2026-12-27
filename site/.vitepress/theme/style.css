@@ -118,6 +118,7 @@
 
 /* Each level below h2 is smaller, so it reads as a sub-part. */
 .vp-doc h3 {
+  margin-top: 44px;
   font-weight: 500;
   font-size: 17px;
 }
@@ -164,6 +165,21 @@
   margin-top: 24px;
 }
 
+/* Text after a code block that introduces no other block is a note on that code. */
+.vp-doc
+  div[class*='language-']
+  + p:not(.license-note, :has(+ :is(div[class*='language-'], .lang-tabs, ul, ol, table, .table-wrap))) {
+  margin-top: 8px;
+}
+
+.vp-doc div[class*='language-'] + p + p {
+  margin-top: 24px;
+}
+
+.vp-doc h2 + h3 {
+  margin-top: 24px;
+}
+
 /* An hr opens a section on its own; the h2 after it drops its rule. */
 .vp-doc hr {
   margin: 40px 0 0;
@@ -182,10 +198,6 @@
   height: 20px;
   margin-right: 10px;
   vertical-align: -3px;
-}
-
-.vp-doc h3:has(> .lang-icon) {
-  margin-top: 40px;
 }
 
 .vp-doc h3 > .lang-icon {
