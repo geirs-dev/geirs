@@ -215,7 +215,6 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#0c0c0e' }],
   ],
   markdown: {
-    headers: { level: [2, 3] },
     theme: { light: 'github-light', dark: 'github-dark' },
     config(md) {
       // The repository's docs/ are written for GitHub, where a stray
@@ -300,7 +299,6 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: 'github', link: repo }],
     search: { provider: 'local' },
-    outline: { level: [2, 3] },
     editLink: {
       pattern: `${repo}/edit/main/:path`,
       text: 'Edit this page',
