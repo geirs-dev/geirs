@@ -41,7 +41,6 @@ come first, then the plugin layer, then single-language backends.
 - `go` · [Generated Go clients use a single JSON dialect](go-json-v2.md)
 - `java` · [Java models carry generated Jackson tree codecs, not data-binding annotations](java-jackson-tree-codecs.md)
 - `python` · [Python models without pydantic are dataclasses, not `TypedDict`s](python-dataclasses-not-typeddict.md)
-- `python` · [Python fields keep a builtin's name unless the class body needs it](python-field-names.md)
 - `python` · [Generated Python passes ty with its strict rules and `mypy --strict`](python-type-checkers.md)
 
 ## Former numbered files
