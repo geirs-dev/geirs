@@ -116,10 +116,16 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
 }
 
 .panel {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
-.panel :deep(div[class*='language-']) {
-  margin-top: 8px;
+.lang-tabs .panel :deep(div[class*='language-']:first-child) {
+  margin-top: 0;
+}
+
+.lang-tabs .panel :deep(div[class*='language-'] + p) {
+  margin-top: 8px !important;
+  font-size: 14px;
+  color: var(--g-muted);
 }
 </style>

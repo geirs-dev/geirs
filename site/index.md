@@ -60,29 +60,29 @@ geirs is one binary. Build it with Cargo, or install a prebuilt one.
 <GLangTabs kind="install">
 <template #cargo>
 
-Any platform, with Rust 1.97 or later:
-
 ```bash
 cargo install --locked geirs
 ```
 
+Any platform, with Rust 1.97 or later.
+
 </template>
 <template #powershell>
-
-Windows, prebuilt binary:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -c "irm https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.ps1 | iex"
 ```
 
+Windows, prebuilt binary.
+
 </template>
 <template #binary>
-
-macOS and Linux:
 
 ```bash
 curl --proto '=https' --tlsv1.2 -LsSf https://github.com/geirs-dev/geirs/releases/latest/download/geirs-installer.sh | sh
 ```
+
+macOS and Linux.
 
 </template>
 </GLangTabs>
