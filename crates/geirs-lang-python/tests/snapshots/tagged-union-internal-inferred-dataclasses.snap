@@ -82,7 +82,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -145,7 +145,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -227,7 +227,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -239,10 +239,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -256,11 +256,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -550,16 +550,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -617,7 +617,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -1066,16 +1066,13 @@ class ShapeRectangle:
 class ShapeCircleVariant(ShapeCircle):
     """A circle."""
 
-    type_: typing.Literal["circle"] = dataclasses.field(default="circle", init=False)
-    """Always `circle`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["circle"] = dataclasses.field(default="circle", init=False)
+    """Always `circle`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, ShapeCircle.to_json_value(self)
+            "type", self.type, ShapeCircle.to_json_value(self)
         )
 
 
@@ -1083,18 +1080,15 @@ class ShapeCircleVariant(ShapeCircle):
 class ShapeRectangleVariant(ShapeRectangle):
     """The `rectangle` variant of `Shape`."""
 
-    type_: typing.Literal["rectangle"] = dataclasses.field(
+    type: typing.Literal["rectangle"] = dataclasses.field(
         default="rectangle", init=False
     )
-    """Always `rectangle`.
-
-    Sent as `type`.
-    """
+    """Always `rectangle`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, ShapeRectangle.to_json_value(self)
+            "type", self.type, ShapeRectangle.to_json_value(self)
         )
 
 
@@ -1102,11 +1096,8 @@ class ShapeRectangleVariant(ShapeRectangle):
 class ShapePoint:
     """A unit variant (only the tag)."""
 
-    type_: typing.Literal["point"] = dataclasses.field(default="point", init=False)
-    """Always `point`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["point"] = dataclasses.field(default="point", init=False)
+    """Always `point`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1116,7 +1107,7 @@ class ShapePoint:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 @dataclasses.dataclass(slots=True, kw_only=True)
@@ -1126,11 +1117,8 @@ class ShapeUnknown:
     It is kept as received and written back unchanged.
     """
 
-    type_: str
-    """The tag as received.
-
-    Sent as `type`.
-    """
+    type: str
+    """The tag as received."""
 
     properties: dict[str, typing.Any] = dataclasses.field(
         default_factory=_model_runtime.empty_object
@@ -1142,9 +1130,7 @@ class ShapeUnknown:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.expect_object(value, path)
         return cls(
-            type_=_model_runtime.required(
-                data, "type", path, _model_runtime.decode_str
-            ),
+            type=_model_runtime.required(data, "type", path, _model_runtime.decode_str),
             properties=_model_runtime.extras(
                 data, ("type",), path, _model_runtime.decode_any
             ),
@@ -1152,7 +1138,7 @@ class ShapeUnknown:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.json_object({**self.properties, "type": self.type_})
+        return _model_runtime.json_object({**self.properties, "type": self.type})
 
 
 Shape: typing.TypeAlias = (

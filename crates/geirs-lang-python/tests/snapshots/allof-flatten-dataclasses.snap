@@ -82,7 +82,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -145,7 +145,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -227,7 +227,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -239,10 +239,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -256,11 +256,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -550,16 +550,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -617,7 +617,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -895,9 +895,7 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Base:
-    id_: uuid.UUID
-    """Sent as `id`."""
-
+    id: uuid.UUID
     kind: str | None = None
 
     @classmethod
@@ -905,14 +903,14 @@ class Base:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_uuid),
+            id=data.required("id", _model_runtime.decode_uuid),
             kind=data.optional("kind", _model_runtime.decode_str),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"id": self.id_, "kind": _model_runtime.absent_if_none(self.kind)}
+            {"id": self.id, "kind": _model_runtime.absent_if_none(self.kind)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -920,7 +918,7 @@ class Base:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("kind", self.kind, None),
             ),
         )
@@ -933,7 +931,7 @@ class Base:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 import uuid
 
@@ -944,11 +942,9 @@ from .enums import DerivedKind
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Derived:
-    id_: uuid.UUID
-    """Sent as `id`."""
-
+    id: uuid.UUID
     kind: DerivedKind
-    created_at: datetime.datetime | None = None
+    created_at: dt.datetime | None = None
     name: str
 
     @classmethod
@@ -956,7 +952,7 @@ class Derived:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_uuid),
+            id=data.required("id", _model_runtime.decode_uuid),
             kind=data.required("kind", _model_runtime.str_enum(DerivedKind)),
             created_at=data.optional("created_at", _model_runtime.decode_datetime),
             name=data.required("name", _model_runtime.decode_str),
@@ -966,7 +962,7 @@ class Derived:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "kind": self.kind,
                 "created_at": _model_runtime.absent_if_none(self.created_at),
                 "name": self.name,
@@ -978,7 +974,7 @@ class Derived:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("kind", self.kind, None),
                 ("created_at", self.created_at, None),
                 ("name", self.name, None),
@@ -1052,9 +1048,7 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Loose:
-    id_: str | None = None
-    """Sent as `id`."""
-
+    id: str | None = None
     label: str | None = None
 
     @classmethod
@@ -1062,7 +1056,7 @@ class Loose:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_str),
+            id=data.optional("id", _model_runtime.decode_str),
             label=data.optional("label", _model_runtime.decode_str),
         )
 
@@ -1070,7 +1064,7 @@ class Loose:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": _model_runtime.absent_if_none(self.id_),
+                "id": _model_runtime.absent_if_none(self.id),
                 "label": _model_runtime.absent_if_none(self.label),
             }
         )
@@ -1080,7 +1074,7 @@ class Loose:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("label", self.label, None),
             ),
         )
@@ -1100,8 +1094,8 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Server:
-    id_: str | None = None
-    """Assigned by the server. Sent as `id`, read-only (never sent)."""
+    id: str | None = None
+    """Assigned by the server. Read-only (never sent)."""
 
     label: str | None = None
 
@@ -1110,7 +1104,7 @@ class Server:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.optional("id", _model_runtime.decode_str),
+            id=data.optional("id", _model_runtime.decode_str),
             label=data.optional("label", _model_runtime.decode_str),
         )
 
@@ -1125,7 +1119,7 @@ class Server:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("label", self.label, None),
             ),
         )
@@ -1148,9 +1142,7 @@ from pkg import _model_runtime
 class Siblings:
     """3.1: properties next to $ref apply too (same as allOf)."""
 
-    id_: uuid.UUID
-    """Sent as `id`."""
-
+    id: uuid.UUID
     kind: str | None = None
     extra: bool | None = None
 
@@ -1159,7 +1151,7 @@ class Siblings:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_uuid),
+            id=data.required("id", _model_runtime.decode_uuid),
             kind=data.optional("kind", _model_runtime.decode_str),
             extra=data.optional("extra", _model_runtime.decode_bool),
         )
@@ -1168,7 +1160,7 @@ class Siblings:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "kind": _model_runtime.absent_if_none(self.kind),
                 "extra": _model_runtime.absent_if_none(self.extra),
             }
@@ -1179,7 +1171,7 @@ class Siblings:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("kind", self.kind, None),
                 ("extra", self.extra, None),
             ),
@@ -1202,9 +1194,7 @@ from pkg import _model_runtime
 class Tightened:
     """`required` next to a `$ref` flattens to a struct."""
 
-    id_: str
-    """Sent as `id`."""
-
+    id: str
     label: str | None = None
 
     @classmethod
@@ -1212,14 +1202,14 @@ class Tightened:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             label=data.optional("label", _model_runtime.decode_str),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"id": self.id_, "label": _model_runtime.absent_if_none(self.label)}
+            {"id": self.id, "label": _model_runtime.absent_if_none(self.label)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1227,7 +1217,7 @@ class Tightened:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("label", self.label, None),
             ),
         )
@@ -1240,7 +1230,7 @@ class Tightened:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -1248,7 +1238,7 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Timestamps:
-    created_at: datetime.datetime | None = None
+    created_at: dt.datetime | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:

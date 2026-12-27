@@ -85,7 +85,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -148,7 +148,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -230,7 +230,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -242,10 +242,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -259,11 +259,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -553,16 +553,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -620,7 +620,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -1213,9 +1213,7 @@ from .carrier_credential import CarrierCredential, decode_carrier_credential
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Carrier:
-    id_: str
-    """Sent as `id`."""
-
+    id: str
     name: str
     credential: CarrierCredential
     service_levels: list[str]
@@ -1225,7 +1223,7 @@ class Carrier:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             name=data.required("name", _model_runtime.decode_str),
             credential=data.required("credential", decode_carrier_credential),
             service_levels=data.required(
@@ -1237,7 +1235,7 @@ class Carrier:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "credential": self.credential,
                 "service_levels": self.service_levels,
@@ -1249,7 +1247,7 @@ class Carrier:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
                 ("credential", self.credential, None),
                 ("service_levels", self.service_levels, None),
@@ -1394,7 +1392,7 @@ def decode_carrier_credential(value: object, path: str = "$") -> CarrierCredenti
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -1406,7 +1404,7 @@ from .package_spec import PackageSpec, decode_package_spec
 @dataclasses.dataclass(slots=True, kw_only=True)
 class CreateShipmentPayload:
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
     package: PackageSpec
     contents: list[PackageContent]
 
@@ -1766,9 +1764,7 @@ from .import_warning import ImportWarningModel
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class ImportReport:
-    id_: str | None
-    """Sent as `id`."""
-
+    id: str | None
     name: str
 
     shipments: int
@@ -1782,7 +1778,7 @@ class ImportReport:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.nullable(_model_runtime.decode_str)),
+            id=data.required("id", _model_runtime.nullable(_model_runtime.decode_str)),
             name=data.required("name", _model_runtime.decode_str),
             shipments=data.required("shipments", _model_runtime.decode_int),
             source=data.required("source", _model_runtime.str_enum(ManifestFormat)),
@@ -1795,7 +1791,7 @@ class ImportReport:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "shipments": self.shipments,
                 "source": self.source,
@@ -1808,7 +1804,7 @@ class ImportReport:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
                 ("shipments", self.shipments, _model_runtime.Rules(minimum=0)),
                 ("source", self.source, None),
@@ -1834,9 +1830,7 @@ from .enums import ManifestFormat
 @dataclasses.dataclass(slots=True, kw_only=True)
 class ImportShipmentsPayload:
     content: str
-
-    format_: ManifestFormat
-    """Sent as `format`."""
+    format: ManifestFormat
 
     dry_run: bool | None = None
     """Server default `false`."""
@@ -1847,7 +1841,7 @@ class ImportShipmentsPayload:
         data = _model_runtime.Object(value, path)
         return cls(
             content=data.required("content", _model_runtime.decode_str),
-            format_=data.required("format", _model_runtime.str_enum(ManifestFormat)),
+            format=data.required("format", _model_runtime.str_enum(ManifestFormat)),
             dry_run=data.optional("dry_run", _model_runtime.decode_bool),
         )
 
@@ -1856,7 +1850,7 @@ class ImportShipmentsPayload:
         return _model_runtime.json_object(
             {
                 "content": self.content,
-                "format": self.format_,
+                "format": self.format,
                 "dry_run": _model_runtime.absent_if_none(self.dry_run),
             }
         )
@@ -1867,7 +1861,7 @@ class ImportShipmentsPayload:
             path,
             (
                 ("content", self.content, None),
-                ("format", self.format_, None),
+                ("format", self.format, None),
                 ("dry_run", self.dry_run, None),
             ),
         )
@@ -2035,18 +2029,15 @@ class LegOperationLegMerge:
 class LegOperationLegSplitVariant(LegOperationLegSplit):
     """The `leg_split` variant of `LegOperation`."""
 
-    type_: typing.Literal["leg_split"] = dataclasses.field(
+    type: typing.Literal["leg_split"] = dataclasses.field(
         default="leg_split", init=False
     )
-    """Always `leg_split`.
-
-    Sent as `type`.
-    """
+    """Always `leg_split`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, LegOperationLegSplit.to_json_value(self)
+            "type", self.type, LegOperationLegSplit.to_json_value(self)
         )
 
 
@@ -2054,18 +2045,15 @@ class LegOperationLegSplitVariant(LegOperationLegSplit):
 class LegOperationLegMergeVariant(LegOperationLegMerge):
     """The `leg_merge` variant of `LegOperation`."""
 
-    type_: typing.Literal["leg_merge"] = dataclasses.field(
+    type: typing.Literal["leg_merge"] = dataclasses.field(
         default="leg_merge", init=False
     )
-    """Always `leg_merge`.
-
-    Sent as `type`.
-    """
+    """Always `leg_merge`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, LegOperationLegMerge.to_json_value(self)
+            "type", self.type, LegOperationLegMerge.to_json_value(self)
         )
 
 
@@ -2213,7 +2201,7 @@ class NearbyWarehouses:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -2227,7 +2215,7 @@ class OperatorAssignment:
     role: OperatorRole
     warehouse_id: str
     assigned_by: str
-    assigned_at: datetime.datetime
+    assigned_at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -2331,9 +2319,7 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class OperatorRef:
-    id_: str
-    """Sent as `id`."""
-
+    id: str
     name: str
 
     @classmethod
@@ -2341,20 +2327,20 @@ class OperatorRef:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             name=data.required("name", _model_runtime.decode_str),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.json_object({"id": self.id_, "name": self.name})
+        return _model_runtime.json_object({"id": self.id, "name": self.name})
 
     def validate(self, path: str = "$") -> None:
         """Checks the constraints of the API description; raises `_model_runtime.ValidationError`."""
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
             ),
         )
@@ -2379,35 +2365,27 @@ from .stock_item import StockItem
 class PackageContentItem(StockItem):
     """The `item` variant of `PackageContent`."""
 
-    type_: typing.Literal["item"] = dataclasses.field(default="item", init=False)
-    """Always `item`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["item"] = dataclasses.field(default="item", init=False)
+    """Always `item`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return _model_runtime.with_tag(
-            "type", self.type_, StockItem.to_json_value(self)
-        )
+        return _model_runtime.with_tag("type", self.type, StockItem.to_json_value(self))
 
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class PackageContentHazardous(HazardousItem):
     """The `hazardous` variant of `PackageContent`."""
 
-    type_: typing.Literal["hazardous"] = dataclasses.field(
+    type: typing.Literal["hazardous"] = dataclasses.field(
         default="hazardous", init=False
     )
-    """Always `hazardous`.
-
-    Sent as `type`.
-    """
+    """Always `hazardous`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, HazardousItem.to_json_value(self)
+            "type", self.type, HazardousItem.to_json_value(self)
         )
 
 
@@ -2510,16 +2488,13 @@ class PackageSpecPallet:
 class PackageSpecBoxVariant(PackageSpecBox):
     """The `box` variant of `PackageSpec`."""
 
-    type_: typing.Literal["box"] = dataclasses.field(default="box", init=False)
-    """Always `box`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["box"] = dataclasses.field(default="box", init=False)
+    """Always `box`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, PackageSpecBox.to_json_value(self)
+            "type", self.type, PackageSpecBox.to_json_value(self)
         )
 
 
@@ -2527,16 +2502,13 @@ class PackageSpecBoxVariant(PackageSpecBox):
 class PackageSpecPalletVariant(PackageSpecPallet):
     """The `pallet` variant of `PackageSpec`."""
 
-    type_: typing.Literal["pallet"] = dataclasses.field(default="pallet", init=False)
-    """Always `pallet`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["pallet"] = dataclasses.field(default="pallet", init=False)
+    """Always `pallet`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, PackageSpecPallet.to_json_value(self)
+            "type", self.type, PackageSpecPallet.to_json_value(self)
         )
 
 
@@ -2544,13 +2516,8 @@ class PackageSpecPalletVariant(PackageSpecPallet):
 class PackageSpecEnvelope:
     """The `envelope` variant of `PackageSpec`."""
 
-    type_: typing.Literal["envelope"] = dataclasses.field(
-        default="envelope", init=False
-    )
-    """Always `envelope`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["envelope"] = dataclasses.field(default="envelope", init=False)
+    """Always `envelope`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -2560,7 +2527,7 @@ class PackageSpecEnvelope:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 PackageSpec: typing.TypeAlias = (
@@ -2735,7 +2702,7 @@ def decode_route_operation(value: object, path: str = "$") -> RouteOperation:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 import uuid
 
@@ -2749,13 +2716,11 @@ from .package_spec import PackageSpec, decode_package_spec
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Shipment:
-    id_: uuid.UUID
-    """Sent as `id`."""
-
+    id: uuid.UUID
     tracking_code: str
     status: ShipmentStatus
     warehouse_id: str
-    ship_date: datetime.date
+    ship_date: dt.date
 
     weight_grams: int
     """`weight_grams >= 0`."""
@@ -2769,7 +2734,7 @@ class Shipment:
     notes: str | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
-    created_at: datetime.datetime
+    created_at: dt.datetime
 
     metadata: dict[str, typing.Any] | None = None
     """Integration-defined values."""
@@ -2779,7 +2744,7 @@ class Shipment:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_uuid),
+            id=data.required("id", _model_runtime.decode_uuid),
             tracking_code=data.required("tracking_code", _model_runtime.decode_str),
             status=data.required("status", _model_runtime.str_enum(ShipmentStatus)),
             warehouse_id=data.required("warehouse_id", _model_runtime.decode_str),
@@ -2801,7 +2766,7 @@ class Shipment:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "tracking_code": self.tracking_code,
                 "status": self.status,
                 "warehouse_id": self.warehouse_id,
@@ -2821,7 +2786,7 @@ class Shipment:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("tracking_code", self.tracking_code, None),
                 ("status", self.status, None),
                 ("warehouse_id", self.warehouse_id, None),
@@ -3145,18 +3110,13 @@ class StopOperationStopRemove:
 class StopOperationStopAddVariant(StopOperationStopAdd):
     """The `stop_add` variant of `StopOperation`."""
 
-    type_: typing.Literal["stop_add"] = dataclasses.field(
-        default="stop_add", init=False
-    )
-    """Always `stop_add`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["stop_add"] = dataclasses.field(default="stop_add", init=False)
+    """Always `stop_add`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, StopOperationStopAdd.to_json_value(self)
+            "type", self.type, StopOperationStopAdd.to_json_value(self)
         )
 
 
@@ -3164,18 +3124,15 @@ class StopOperationStopAddVariant(StopOperationStopAdd):
 class StopOperationStopRemoveVariant(StopOperationStopRemove):
     """The `stop_remove` variant of `StopOperation`."""
 
-    type_: typing.Literal["stop_remove"] = dataclasses.field(
+    type: typing.Literal["stop_remove"] = dataclasses.field(
         default="stop_remove", init=False
     )
-    """Always `stop_remove`.
-
-    Sent as `type`.
-    """
+    """Always `stop_remove`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, StopOperationStopRemove.to_json_value(self)
+            "type", self.type, StopOperationStopRemove.to_json_value(self)
         )
 
 
@@ -3315,7 +3272,7 @@ def decode_tracker_message(value: object, path: str = "$") -> TrackerMessage:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3327,7 +3284,7 @@ from .geo_point import GeoPoint
 class TrackerMessageShipmentScan:
     shipment_id: str
     location: GeoPoint
-    at: datetime.datetime
+    at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -3364,7 +3321,7 @@ class TrackerMessageShipmentScan:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3377,10 +3334,10 @@ class TrackingInfo:
     code: str
     status: ShipmentStatus
 
-    last_scan_at: datetime.datetime | _model_runtime.Unset | None = _model_runtime.UNSET
+    last_scan_at: dt.datetime | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
-    eta: datetime.date | _model_runtime.Unset | None = _model_runtime.UNSET
+    eta: dt.date | _model_runtime.Unset | None = _model_runtime.UNSET
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
     @classmethod
@@ -3495,7 +3452,7 @@ class UpdateWarehousePayload:
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import typing
 
 from pkg import _model_runtime
@@ -3508,9 +3465,7 @@ from .operator_ref import OperatorRef
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Warehouse:
-    id_: str
-    """Sent as `id`."""
-
+    id: str
     name: str
     description: str
     region: Region
@@ -3529,15 +3484,15 @@ class Warehouse:
     """`UNSET` (the default) leaves it out, `None` sends `null`."""
 
     attributes: Attributes | None = None
-    created_at: datetime.datetime
-    updated_at: datetime.datetime
+    created_at: dt.datetime
+    updated_at: dt.datetime
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_str),
+            id=data.required("id", _model_runtime.decode_str),
             name=data.required("name", _model_runtime.decode_str),
             description=data.required("description", _model_runtime.decode_str),
             region=data.required("region", _model_runtime.str_enum(Region)),
@@ -3559,7 +3514,7 @@ class Warehouse:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "description": self.description,
                 "region": self.region,
@@ -3579,7 +3534,7 @@ class Warehouse:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, None),
+                ("id", self.id, None),
                 ("name", self.name, None),
                 ("description", self.description, None),
                 ("region", self.region, None),
@@ -3761,8 +3716,8 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class Zone:
-    id_: int
-    """Sent as `id`, `id_ >= 0`."""
+    id: int
+    """`id >= 0`."""
 
     name: str
 
@@ -3776,7 +3731,7 @@ class Zone:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
         return cls(
-            id_=data.required("id", _model_runtime.decode_int),
+            id=data.required("id", _model_runtime.decode_int),
             name=data.required("name", _model_runtime.decode_str),
             color=data.required("color", _model_runtime.decode_str),
             postcodes=data.optional(
@@ -3788,7 +3743,7 @@ class Zone:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
             {
-                "id": self.id_,
+                "id": self.id,
                 "name": self.name,
                 "color": self.color,
                 "postcodes": _model_runtime.absent_if_none(self.postcodes),
@@ -3800,7 +3755,7 @@ class Zone:
         _model_runtime.check_fields(
             path,
             (
-                ("id", self.id_, _model_runtime.Rules(minimum=0)),
+                ("id", self.id, _model_runtime.Rules(minimum=0)),
                 ("name", self.name, None),
                 ("color", self.color, _model_runtime.Rules(pattern="^#[0-9A-F]{6}$")),
                 ("postcodes", self.postcodes, None),

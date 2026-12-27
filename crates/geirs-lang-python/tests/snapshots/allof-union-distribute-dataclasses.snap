@@ -82,7 +82,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -145,7 +145,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -227,7 +227,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -239,10 +239,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -256,11 +256,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -550,16 +550,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -617,7 +617,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -952,16 +952,13 @@ class InlineText:
 class InlineTextVariant(InlineText):
     """The `text` variant of `Inline`."""
 
-    type_: typing.Literal["text"] = dataclasses.field(default="text", init=False)
-    """Always `text`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["text"] = dataclasses.field(default="text", init=False)
+    """Always `text`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, InlineText.to_json_value(self)
+            "type", self.type, InlineText.to_json_value(self)
         )
 
 
@@ -969,11 +966,8 @@ class InlineTextVariant(InlineText):
 class InlineBreak:
     """The `break` variant of `Inline`."""
 
-    type_: typing.Literal["break"] = dataclasses.field(default="break", init=False)
-    """Always `break`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["break"] = dataclasses.field(default="break", init=False)
+    """Always `break`."""
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -983,7 +977,7 @@ class InlineBreak:
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
-        return {"type": self.type_}
+        return {"type": self.type}
 
 
 Inline: typing.TypeAlias = InlineTextVariant | InlineBreak
@@ -1080,16 +1074,13 @@ class StyledBreak:
 class StyledTextVariant(StyledText):
     """The `text` variant of `Styled`."""
 
-    type_: typing.Literal["text"] = dataclasses.field(default="text", init=False)
-    """Always `text`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["text"] = dataclasses.field(default="text", init=False)
+    """Always `text`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, StyledText.to_json_value(self)
+            "type", self.type, StyledText.to_json_value(self)
         )
 
 
@@ -1097,16 +1088,13 @@ class StyledTextVariant(StyledText):
 class StyledBreakVariant(StyledBreak):
     """The `break` variant of `Styled`."""
 
-    type_: typing.Literal["break"] = dataclasses.field(default="break", init=False)
-    """Always `break`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["break"] = dataclasses.field(default="break", init=False)
+    """Always `break`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, StyledBreak.to_json_value(self)
+            "type", self.type, StyledBreak.to_json_value(self)
         )
 
 
@@ -1140,26 +1128,25 @@ from pkg import _model_runtime
 
 @dataclasses.dataclass(slots=True, kw_only=True)
 class WithSiblingsA:
-    id_: str | None = None
-    """Sent as `id`."""
+    id: str | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
         """Decodes a JSON value (`json.loads` output); raises `codec.DecodeError`."""
         data = _model_runtime.Object(value, path)
-        return cls(id_=data.optional("id", _model_runtime.decode_str))
+        return cls(id=data.optional("id", _model_runtime.decode_str))
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"id": _model_runtime.absent_if_none(self.id_)}
+            {"id": _model_runtime.absent_if_none(self.id)}
         )
 
     def validate(self, path: str = "$") -> None:
         """Checks the constraints of the API description; raises `_model_runtime.ValidationError`."""
         _model_runtime.check_fields(
             path,
-            (("id", self.id_, None),),
+            (("id", self.id, None),),
         )
 
 
@@ -1167,9 +1154,7 @@ class WithSiblingsA:
 class WithSiblingsB:
     n: int
     m: int | None = None
-
-    id_: str | None = None
-    """Sent as `id`."""
+    id: str | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1178,7 +1163,7 @@ class WithSiblingsB:
         return cls(
             n=data.required("n", _model_runtime.decode_int),
             m=data.optional("m", _model_runtime.decode_int),
-            id_=data.optional("id", _model_runtime.decode_str),
+            id=data.optional("id", _model_runtime.decode_str),
         )
 
     def to_json_value(self) -> dict[str, object]:
@@ -1187,7 +1172,7 @@ class WithSiblingsB:
             {
                 "n": self.n,
                 "m": _model_runtime.absent_if_none(self.m),
-                "id": _model_runtime.absent_if_none(self.id_),
+                "id": _model_runtime.absent_if_none(self.id),
             }
         )
 
@@ -1198,7 +1183,7 @@ class WithSiblingsB:
             (
                 ("n", self.n, None),
                 ("m", self.m, None),
-                ("id", self.id_, None),
+                ("id", self.id, None),
             ),
         )
 
@@ -1207,16 +1192,13 @@ class WithSiblingsB:
 class WithSiblingsAVariant(WithSiblingsA):
     """The `a` variant of `WithSiblings`."""
 
-    type_: typing.Literal["a"] = dataclasses.field(default="a", init=False)
-    """Always `a`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["a"] = dataclasses.field(default="a", init=False)
+    """Always `a`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, WithSiblingsA.to_json_value(self)
+            "type", self.type, WithSiblingsA.to_json_value(self)
         )
 
 
@@ -1224,16 +1206,13 @@ class WithSiblingsAVariant(WithSiblingsA):
 class WithSiblingsBVariant(WithSiblingsB):
     """The `b` variant of `WithSiblings`."""
 
-    type_: typing.Literal["b"] = dataclasses.field(default="b", init=False)
-    """Always `b`.
-
-    Sent as `type`.
-    """
+    type: typing.Literal["b"] = dataclasses.field(default="b", init=False)
+    """Always `b`."""
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.with_tag(
-            "type", self.type_, WithSiblingsB.to_json_value(self)
+            "type", self.type, WithSiblingsB.to_json_value(self)
         )
 
 

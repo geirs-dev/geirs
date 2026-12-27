@@ -82,7 +82,7 @@ from __future__ import annotations
 import base64
 import binascii
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 import functools
 import json
@@ -145,7 +145,7 @@ _ARTICLES = {
     "object": "an object",
 }
 
-_UTC = datetime.timezone(datetime.timedelta())
+_UTC = dt.timezone(dt.timedelta())
 
 _IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -227,7 +227,7 @@ _DATE_TIME = re.compile(
 )
 
 
-def decode_datetime(value: object, path: str) -> datetime.datetime:
+def decode_datetime(value: object, path: str) -> dt.datetime:
     """An RFC 3339 date-time with an offset, which is kept (digits past microseconds are dropped)."""
     text = decode_str(value, path)
     found = _DATE_TIME.match(text)
@@ -239,10 +239,10 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
     if zulu:
         tz = _UTC
     else:
-        offset = datetime.timedelta(hours=int(off_h), minutes=int(off_m))
-        tz = datetime.timezone(-offset if sign == "-" else offset)
+        offset = dt.timedelta(hours=int(off_h), minutes=int(off_m))
+        tz = dt.timezone(-offset if sign == "-" else offset)
     try:
-        return datetime.datetime(
+        return dt.datetime(
             int(year),
             int(month),
             int(day),
@@ -256,11 +256,11 @@ def decode_datetime(value: object, path: str) -> datetime.datetime:
         raise mismatch(path, "a valid date-time", value) from None
 
 
-def decode_date(value: object, path: str) -> datetime.date:
+def decode_date(value: object, path: str) -> dt.date:
     """An RFC 3339 full date (`2024-01-02`)."""
     text = decode_str(value, path)
     try:
-        return datetime.date.fromisoformat(text)
+        return dt.date.fromisoformat(text)
     except ValueError:
         raise mismatch(path, "a date (YYYY-MM-DD)", value) from None
 
@@ -603,16 +603,16 @@ def to_json(value: object) -> object:
 
 
 def _text_of(value: object) -> str:
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
-    if isinstance(value, datetime.date):
+    if isinstance(value, dt.date):
         return value.isoformat()
     if isinstance(value, bytes):
         return base64.b64encode(value).decode()
     return str(value)
 
 
-def format_datetime(value: datetime.datetime) -> str:
+def format_datetime(value: dt.datetime) -> str:
     """The RFC 3339 text of a date-time (`Z` for UTC)."""
     text = value.isoformat()
     return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
@@ -670,7 +670,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return to_text(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         return format_datetime(value)
     return str(value)
 
@@ -1319,9 +1319,7 @@ from pkg import _model_runtime
 @dataclasses.dataclass(slots=True, kw_only=True)
 class SmallTree:
     v: int
-
-    next_: Tree | None = None
-    """Sent as `next`."""
+    next: Tree | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1329,13 +1327,13 @@ class SmallTree:
         data = _model_runtime.Object(value, path)
         return cls(
             v=data.required("v", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tree),
+            next=data.optional("next", decode_tree),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {"v": self.v, "next": _model_runtime.absent_if_none(self.next_)}
+            {"v": self.v, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1344,7 +1342,7 @@ class SmallTree:
             path,
             (
                 ("v", self.v, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 
@@ -1353,9 +1351,7 @@ class SmallTree:
 class BigTree:
     v: int
     w: int
-
-    next_: Tree | None = None
-    """Sent as `next`."""
+    next: Tree | None = None
 
     @classmethod
     def from_json_value(cls, value: object, path: str = "$") -> typing.Self:
@@ -1364,17 +1360,13 @@ class BigTree:
         return cls(
             v=data.required("v", _model_runtime.decode_int),
             w=data.required("w", _model_runtime.decode_int),
-            next_=data.optional("next", decode_tree),
+            next=data.optional("next", decode_tree),
         )
 
     def to_json_value(self) -> dict[str, object]:
         """The JSON value (`json.dumps` input)."""
         return _model_runtime.json_object(
-            {
-                "v": self.v,
-                "w": self.w,
-                "next": _model_runtime.absent_if_none(self.next_),
-            }
+            {"v": self.v, "w": self.w, "next": _model_runtime.absent_if_none(self.next)}
         )
 
     def validate(self, path: str = "$") -> None:
@@ -1384,7 +1376,7 @@ class BigTree:
             (
                 ("v", self.v, None),
                 ("w", self.w, None),
-                ("next", self.next_, None),
+                ("next", self.next, None),
             ),
         )
 

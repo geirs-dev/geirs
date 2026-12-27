@@ -74,7 +74,7 @@ runtime-evaluated-decorators = ["dataclasses.dataclass"]
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import enum
 from collections.abc import Mapping
 from typing import cast
@@ -116,7 +116,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -319,21 +319,21 @@ class ShapeRectangle(pydantic.BaseModel):
 class ShapeCircleVariant(ShapeCircle):
     """A circle."""
 
-    type_: typing.Literal["circle"] = pydantic.Field("circle", alias="type")
+    type: typing.Literal["circle"] = "circle"
     """Always `circle`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class ShapeRectangleVariant(ShapeRectangle):
     """The `rectangle` variant of `Shape`."""
 
-    type_: typing.Literal["rectangle"] = pydantic.Field("rectangle", alias="type")
+    type: typing.Literal["rectangle"] = "rectangle"
     """Always `rectangle`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class ShapePoint(pydantic.BaseModel):
@@ -346,11 +346,11 @@ class ShapePoint(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: typing.Literal["point"] = pydantic.Field("point", alias="type")
+    type: typing.Literal["point"] = "point"
     """Always `point`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class ShapeUnknown(pydantic.BaseModel):
@@ -366,7 +366,7 @@ class ShapeUnknown(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: str = pydantic.Field(alias="type")
+    type: str
     """The tag as received."""
 
 
@@ -377,7 +377,7 @@ Shape: typing.TypeAlias = typing.Annotated[
     | typing.Annotated[ShapeUnknown, pydantic.Tag(_model_runtime.UNKNOWN_TAG)],
     pydantic.Discriminator(
         _model_runtime.TagDiscriminator(
-            "type", "type_", frozenset({"circle", "point", "rectangle"})
+            "type", "type", frozenset({"circle", "point", "rectangle"})
         )
     ),
 ]

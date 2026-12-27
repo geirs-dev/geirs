@@ -74,7 +74,7 @@ runtime-evaluated-decorators = ["dataclasses.dataclass"]
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import enum
 
 
@@ -88,7 +88,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -153,7 +153,7 @@ class Doc(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 Doc.model_rebuild()

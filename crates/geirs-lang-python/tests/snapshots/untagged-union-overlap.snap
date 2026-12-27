@@ -75,7 +75,7 @@ runtime-evaluated-decorators = ["dataclasses.dataclass"]
 from __future__ import annotations
 
 import dataclasses
-import datetime
+import datetime as dt
 import enum
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, TypeAlias, cast, get_args
@@ -207,7 +207,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -586,7 +586,7 @@ class SmallTree(pydantic.BaseModel):
     )
 
     v: int
-    next_: Tree | None = pydantic.Field(default=None, alias="next")
+    next: Tree | None = None
 
 
 class BigTree(pydantic.BaseModel):
@@ -599,7 +599,7 @@ class BigTree(pydantic.BaseModel):
 
     v: int
     w: int
-    next_: Tree | None = pydantic.Field(default=None, alias="next")
+    next: Tree | None = None
 
 
 Tree: typing.TypeAlias = typing.Annotated[

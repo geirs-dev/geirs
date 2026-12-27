@@ -74,7 +74,7 @@ runtime-evaluated-decorators = ["dataclasses.dataclass"]
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import enum
 
 
@@ -88,7 +88,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -183,8 +183,8 @@ class Mention(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
-    type_: MentionType = pydantic.Field(alias="type")
+    id: str
+    type: MentionType
 
 
 Mention.model_rebuild()
@@ -211,31 +211,31 @@ class MentionPayload(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str = pydantic.Field(alias="id")
+    id: str
 
 
 class RichTextObjectMention(MentionPayload):
     """The `mention` variant of `RichTextObject`."""
 
-    type_: typing.Literal["mention"] = pydantic.Field("mention", alias="type")
+    type: typing.Literal["mention"] = "mention"
     """Always `mention`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class RichTextObjectText(Text):
     """The `text` variant of `RichTextObject`."""
 
-    type_: typing.Literal["text"] = pydantic.Field("text", alias="type")
+    type: typing.Literal["text"] = "text"
     """Always `text`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 RichTextObject: typing.TypeAlias = typing.Annotated[
-    RichTextObjectMention | RichTextObjectText, pydantic.Field(discriminator="type_")
+    RichTextObjectMention | RichTextObjectText, pydantic.Field(discriminator="type")
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 

@@ -74,7 +74,7 @@ runtime-evaluated-decorators = ["dataclasses.dataclass"]
 
 from __future__ import annotations
 
-import datetime
+import datetime as dt
 import enum
 
 
@@ -88,7 +88,7 @@ def to_text(value: object) -> str:
         return "true" if value else "false"
     if isinstance(value, enum.Enum):
         return str(value.value)
-    if isinstance(value, datetime.datetime):
+    if isinstance(value, dt.datetime):
         text = value.isoformat()
         return text[: -len("+00:00")] + "Z" if text.endswith("+00:00") else text
     return str(value)
@@ -196,11 +196,11 @@ class InlineText(pydantic.BaseModel):
 class InlineTextVariant(InlineText):
     """The `text` variant of `Inline`."""
 
-    type_: typing.Literal["text"] = pydantic.Field("text", alias="type")
+    type: typing.Literal["text"] = "text"
     """Always `text`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class InlineBreak(pydantic.BaseModel):
@@ -213,15 +213,15 @@ class InlineBreak(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    type_: typing.Literal["break"] = pydantic.Field("break", alias="type")
+    type: typing.Literal["break"] = "break"
     """Always `break`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 Inline: typing.TypeAlias = typing.Annotated[
-    InlineTextVariant | InlineBreak, pydantic.Field(discriminator="type_")
+    InlineTextVariant | InlineBreak, pydantic.Field(discriminator="type")
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -269,25 +269,25 @@ class StyledBreak(pydantic.BaseModel):
 class StyledTextVariant(StyledText):
     """The `text` variant of `Styled`."""
 
-    type_: typing.Literal["text"] = pydantic.Field("text", alias="type")
+    type: typing.Literal["text"] = "text"
     """Always `text`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class StyledBreakVariant(StyledBreak):
     """The `break` variant of `Styled`."""
 
-    type_: typing.Literal["break"] = pydantic.Field("break", alias="type")
+    type: typing.Literal["break"] = "break"
     """Always `break`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 Styled: typing.TypeAlias = typing.Annotated[
-    StyledTextVariant | StyledBreakVariant, pydantic.Field(discriminator="type_")
+    StyledTextVariant | StyledBreakVariant, pydantic.Field(discriminator="type")
 ]
 """Tagged by the `type` property, next to the variant's fields."""
 
@@ -317,7 +317,7 @@ class WithSiblingsA(pydantic.BaseModel):
         revalidate_instances="always",
     )
 
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 class WithSiblingsB(pydantic.BaseModel):
@@ -330,31 +330,31 @@ class WithSiblingsB(pydantic.BaseModel):
 
     n: int
     m: int | None = None
-    id_: str | None = pydantic.Field(default=None, alias="id")
+    id: str | None = None
 
 
 class WithSiblingsAVariant(WithSiblingsA):
     """The `a` variant of `WithSiblings`."""
 
-    type_: typing.Literal["a"] = pydantic.Field("a", alias="type")
+    type: typing.Literal["a"] = "a"
     """Always `a`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 class WithSiblingsBVariant(WithSiblingsB):
     """The `b` variant of `WithSiblings`."""
 
-    type_: typing.Literal["b"] = pydantic.Field("b", alias="type")
+    type: typing.Literal["b"] = "b"
     """Always `b`."""
 
     def model_post_init(self, _context: object, /) -> None:
-        self.model_fields_set.add("type_")  # the tag is never left out
+        self.model_fields_set.add("type")  # the tag is never left out
 
 
 WithSiblings: typing.TypeAlias = typing.Annotated[
-    WithSiblingsAVariant | WithSiblingsBVariant, pydantic.Field(discriminator="type_")
+    WithSiblingsAVariant | WithSiblingsBVariant, pydantic.Field(discriminator="type")
 ]
 """Properties next to a oneOf behave like allOf [props, oneOf].
 

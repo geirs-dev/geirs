@@ -167,10 +167,7 @@ fn nullable_matrix_fields() {
 fn reserved_words_get_a_suffix_and_an_alias() {
     let g = run(&fixture("reserved-words"), &python(""));
     let m = models(&g);
-    assert!(
-        m.contains("type_: str | None = pydantic.Field(default=None, alias=\"type\")"),
-        "{m}"
-    );
+    assert!(m.contains("    type: str | None = None\n"), "{m}");
     assert!(
         m.contains("import_: str | None = pydantic.Field(default=None, alias=\"import\")"),
         "{m}"
@@ -188,13 +185,11 @@ fn unions_have_variant_models_and_aliases() {
     // A variant is a subclass of the payload with the tag as a Literal.
     assert!(m.contains("class ShapeCircleVariant(ShapeCircle):"), "{m}");
     assert!(
-        m.contains(
-            "type_: typing.Literal[\"circle\"] = pydantic.Field(\"circle\", alias=\"type\")"
-        ),
+        m.contains("    type: typing.Literal[\"circle\"] = \"circle\"\n"),
         "{m}"
     );
     // The tag always counts as set.
-    assert!(m.contains("self.model_fields_set.add(\"type_\")"), "{m}");
+    assert!(m.contains("self.model_fields_set.add(\"type\")"), "{m}");
     // Open: callable discriminator and an Unknown model that keeps extras.
     assert!(m.contains("_model_runtime.TagDiscriminator("), "{m}");
     assert!(m.contains("class ShapeUnknown(pydantic.BaseModel):"), "{m}");
@@ -274,7 +269,7 @@ fn imports_that_only_string_aliases_name_are_used_at_run_time() {
     for (module, scope) in [
         ("tree", "(Summary, _model_runtime)"),
         ("colors", "(Shade,)"),
-        ("dates", "(datetime,)"),
+        ("dates", "(dt,)"),
         ("times", "(pydantic,)"),
         ("bounded", "(_model_runtime, pydantic)"),
     ] {

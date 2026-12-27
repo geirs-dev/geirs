@@ -6,7 +6,8 @@
 //! | fields, params, functions, modules: `snake_case` | `block id` → `block_id` |
 //! | types, variants: `PascalCase` | `block object` → `BlockObject` |
 //! | enum members: `UPPER_SNAKE_CASE` ([`enum_member`]) | `in progress` → `IN_PROGRESS` |
-//! | keyword, soft keyword, builtin, imported module name or `BaseModel` attribute (fields) | `type` → `type_`, `from` → `from_`, `id` → `id_`, `copy` → `copy_` |
+//! | fields: keyword, builtin the class body uses, imported module name or `BaseModel` attribute | `from` → `from_`, `list` → `list_`, `copy` → `copy_`, but `id` and `type` stay |
+//! | params, functions, modules: the same, and every other builtin or soft keyword (ruff `A001`, `A002`) | `id` → `id_`, `type` → `type_` |
 //! | type name that is a keyword, constant or builtin exception | `None` → `NoneModel`, `Warning` → `WarningModel` (a `_` suffix would break CapWords) |
 //! | first word starts with a digit | prefix `v` / `V`: `1st` → `v1st` / `V1st` / `V1ST` |
 //!
@@ -27,9 +28,7 @@ pub const KEYWORDS: &[&str] = &[
 /// Soft keywords (`keyword.softkwlist`) and `_`.
 pub const SOFT_KEYWORDS: &[&str] = &["_", "case", "match", "type"];
 
-/// Lower-case builtins. A field with one of these names would shadow it
-/// inside the class body, where annotations such as `list[int]` are
-/// resolved.
+/// Lower-case builtins: a parameter, function or module must not shadow one.
 pub const BUILTINS: &[&str] = &[
     "abs",
     "aiter",
@@ -107,11 +106,35 @@ pub const BUILTINS: &[&str] = &[
     "zip",
 ];
 
-/// Modules the generated code imports and refers to by their plain name.
+/// The builtins that annotations and decorators use. A class body resolves
+/// them, so after a field named `list`, `tags: list[int]` means the field.
+pub const CLASS_BODY_BUILTINS: &[&str] = &[
+    "bool",
+    "bytearray",
+    "bytes",
+    "classmethod",
+    "complex",
+    "dict",
+    "float",
+    "frozenset",
+    "int",
+    "list",
+    "memoryview",
+    "object",
+    "property",
+    "set",
+    "staticmethod",
+    "str",
+    "tuple",
+];
+
+/// Modules the generated code refers to by name. A type from
+/// `[targets.types]` may still import `datetime` without the alias.
 pub const MODULES: &[&str] = &[
     "annotations",
     "dataclasses",
     "datetime",
+    "dt",
     "enum",
     "pydantic",
     "typing",
@@ -251,11 +274,16 @@ fn digit_prefixed(name: &Name, prefix: &str) -> Name {
     }
 }
 
-/// `true` for an identifier a field, parameter or function must not use.
+/// `true` for an identifier a parameter, function or module must not use.
 pub fn is_reserved(ident: &str) -> bool {
+    is_reserved_field(ident) || SOFT_KEYWORDS.contains(&ident) || BUILTINS.contains(&ident)
+}
+
+/// `true` for an identifier a field must not use.
+pub fn is_reserved_field(ident: &str) -> bool {
     KEYWORDS.contains(&ident)
-        || SOFT_KEYWORDS.contains(&ident)
-        || BUILTINS.contains(&ident)
+        || ident == "_"
+        || CLASS_BODY_BUILTINS.contains(&ident)
         || MODULES.contains(&ident)
         || BASE_MODEL_ATTRS.contains(&ident)
         || AMBIGUOUS_VALUES.contains(&ident)
@@ -268,10 +296,21 @@ const AMBIGUOUS_VALUES: &[&str] = &["l"];
 /// Class names pycodestyle calls ambiguous (ruff `E742`).
 const AMBIGUOUS_TYPES: &[&str] = &["I", "O"];
 
-/// A value identifier: `snake_case`, reserved words get a trailing `_`.
+/// A parameter, function or module: `snake_case`, reserved words get a
+/// trailing `_`.
 pub fn value_name(name: &Name) -> String {
+    escaped(name, is_reserved)
+}
+
+/// A field: like [`value_name`], but a builtin that a class body does not use
+/// stays as it is (`id`, `type`).
+pub fn field_name(name: &Name) -> String {
+    escaped(name, is_reserved_field)
+}
+
+fn escaped(name: &Name, reserved: fn(&str) -> bool) -> String {
     let s = digit_prefixed(name, "v").snake();
-    if is_reserved(&s) { format!("{s}_") } else { s }
+    if reserved(&s) { format!("{s}_") } else { s }
 }
 
 /// A type identifier: `PascalCase`.
@@ -302,7 +341,7 @@ impl Naming for PythonNaming {
     }
 
     fn field_name(&self, name: &Name) -> String {
-        value_name(name)
+        field_name(name)
     }
 
     fn variant_name(&self, name: &Name) -> String {
@@ -353,7 +392,7 @@ mod tests {
     #[test]
     fn table() {
         let p = PythonNaming;
-        // (input, field, type, enum member)
+        // (input, value, type, enum member)
         let cases = [
             ("type", "type_", "Type", "TYPE"),
             ("id", "id_", "Id", "ID"),
@@ -379,8 +418,8 @@ mod tests {
             ("I", "i", "IModel", "I"),
             ("o", "o", "OModel", "O"),
         ];
-        for (input, field, ty, member) in cases {
-            assert_eq!(p.field_name(&n(input)), field, "field {input}");
+        for (input, value, ty, member) in cases {
+            assert_eq!(p.param_name(&n(input)), value, "param {input}");
             assert_eq!(p.type_name(&n(input)), ty, "type {input}");
             assert_eq!(enum_member(&n(input)), member, "member {input}");
         }
@@ -388,6 +427,20 @@ mod tests {
         assert_eq!(variant_part(&n("None")), "None");
         assert_eq!(p.string_literal("a\"b\n\\"), "\"a\\\"b\\n\\\\\"");
         assert_eq!(p.string_literal("\u{1}é"), "\"\\u0001é\"");
+    }
+
+    #[test]
+    fn fields_keep_the_builtins_a_class_body_does_not_use() {
+        let p = PythonNaming;
+        for word in ["id", "type", "match", "format", "hash", "input", "max"] {
+            assert_eq!(p.field_name(&n(word)), word);
+            assert_eq!(p.param_name(&n(word)), format!("{word}_"));
+        }
+        for word in [
+            "list", "str", "from", "class", "copy", "schema", "datetime", "l",
+        ] {
+            assert_eq!(p.field_name(&n(word)), format!("{word}_"));
+        }
     }
 
     #[test]
@@ -400,8 +453,10 @@ mod tests {
             .chain(BASE_MODEL_ATTRS)
         {
             let name = Name::for_value(*w);
-            let field = value_name(&name);
-            assert!(!is_reserved(&field), "{w} -> {field}");
+            let value = value_name(&name);
+            assert!(!is_reserved(&value), "{w} -> {value}");
+            let field = field_name(&name);
+            assert!(!is_reserved_field(&field), "{w} -> {field}");
         }
     }
 }
