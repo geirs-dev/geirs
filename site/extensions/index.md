@@ -1,3 +1,7 @@
+---
+description: "Extensions add files to a generated client, such as TanStack Query or Pinia Colada helpers. How to turn them on and set their options."
+---
+
 # Extensions
 
 Extensions add files to a target's output on top of its models and client. To

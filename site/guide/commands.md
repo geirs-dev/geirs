@@ -1,3 +1,7 @@
+---
+description: "Every geirs command and its flags: init, generate, check, lint, plugins, templates eject, ir and config schema."
+---
+
 # Commands
 
 To list the commands, run `geirs --help`. To see the flags of one command,

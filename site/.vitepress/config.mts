@@ -87,6 +87,18 @@ function playground(): Plugin {
 
 const base = process.env.SITE_BASE ?? '/'
 const repo = 'https://github.com/geirs-dev/geirs'
+const origin = 'https://geirshq.dev'
+
+// GitHub shows frontmatter as a table, so the repository's own files carry none.
+const descriptions: Record<string, string> = {
+  'changelog.md': 'What changed in each version of geirs, the OpenAPI client generator, newest first.',
+  'docs/config.md':
+    'Reference for every geirs.toml key, with its type and default: the spec, filters, renames, targets and plugin options.',
+  'docs/languages.md':
+    'The languages, model backends and transports geirs generates API clients for, and the OpenAPI features each one supports.',
+  'docs/templates.md':
+    'Customize the code geirs generates: eject the default minijinja templates of a language and override the ones you need.',
+}
 
 export default defineConfig({
   title: 'geirs',
@@ -125,7 +137,7 @@ export default defineConfig({
     'site/playground.md': 'playground.md',
   },
   cleanUrls: true,
-  sitemap: { hostname: 'https://geirshq.dev' },
+  sitemap: { hostname: origin },
   // docs/templates.md links to the internals pages, which the site omits
   // but GitHub still serves.
   ignoreDeadLinks: [/^\.\/(ir|writing-a-plugin)$/],
@@ -149,9 +161,12 @@ export default defineConfig({
     ],
   },
   lastUpdated: false,
-  // CHANGELOG.md carries no frontmatter of its own: it stays a plain repository file.
   transformPageData(pageData) {
-    if (pageData.relativePath === 'changelog.md') pageData.frontmatter.layout = 'changelog'
+    const { relativePath, frontmatter } = pageData
+    if (relativePath === 'changelog.md') frontmatter.layout = 'changelog'
+    const path = relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')
+    frontmatter.head = [...(frontmatter.head ?? []), ['link', { rel: 'canonical', href: `${origin}/${path}` }]]
+    if (descriptions[relativePath]) pageData.description = descriptions[relativePath]
   },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],

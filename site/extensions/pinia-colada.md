@@ -1,3 +1,7 @@
+---
+description: "Generate Pinia Colada helpers for a TypeScript client from an OpenAPI spec with the geirs pinia-colada extension."
+---
+
 # Pinia Colada
 
 The `pinia-colada` extension writes helpers for

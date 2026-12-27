@@ -6,6 +6,7 @@ aside: false
 footer: false
 title: geirs
 titleTemplate: OpenAPI client generator
+description: Generate typed models and API clients from an OpenAPI 3.0 or 3.1 spec, in Rust, Python, Go, TypeScript, Swift, Kotlin or Java. Plain source code, no runtime to install.
 ---
 
 <div class="hero">

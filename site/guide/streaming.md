@@ -1,3 +1,7 @@
+---
+description: "How geirs clients read streaming responses, such as Server-Sent Events and JSON lines, item by item as they arrive."
+---
+
 # Streaming responses
 
 Some APIs answer with a stream instead of a single body: LLM (large language

@@ -1,3 +1,7 @@
+---
+description: "Install geirs and generate a typed API client from an OpenAPI 3.0 or 3.1 spec, from a single command or a geirs.toml file."
+---
+
 # Getting started
 
 geirs turns an OpenAPI 3.0 or 3.1 spec into typed models and API clients.

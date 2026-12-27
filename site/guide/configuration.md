@@ -1,3 +1,7 @@
+---
+description: "Configure geirs in one geirs.toml file, with completion and checks in your editor from its JSON Schema."
+---
+
 # Configuration
 
 You configure geirs in one `geirs.toml` file. To keep the file out of sight,
