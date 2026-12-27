@@ -5,8 +5,11 @@ description: "Install geirs and generate a typed API client from an OpenAPI 3.0 
 # Getting started
 
 geirs turns an OpenAPI 3.0 or 3.1 spec into typed models and API clients.
-To generate a client, run `geirs generate`. To generate several clients, or to
-regenerate them when the spec changes, describe them in a `geirs.toml` file.
+Each client you generate is a *target*, made of three choices:
+
+- a **language**, such as Python
+- a **model backend**: the library for the types, such as pydantic
+- a **transport**: the HTTP library, such as httpx2, or `none` for types only.
 
 ## Install geirs
 
@@ -46,8 +49,8 @@ macOS and Linux.
 
 ### Quick start
 
-To generate one client from a spec, pass the spec, a language and an output
-directory:
+To generate one client, pass the spec, a language and an output directory.
+geirs picks the default model backend and transport:
 
 ```bash
 geirs generate openapi.json -l rust -o clients/rust
@@ -55,9 +58,9 @@ geirs generate openapi.json -l rust -o clients/rust
 
 ### From configuration
 
-To regenerate clients when the spec changes, create a `geirs.toml` with
-`geirs init`. It asks for the spec and the languages. For each language, it
-asks for the backends, the options and the output directory:
+To generate several clients, or to regenerate them when the spec changes,
+describe them in a `geirs.toml` file. `geirs init` asks a few questions and
+writes it:
 
 ```bash
 geirs init
@@ -80,10 +83,10 @@ guide for your language: [TypeScript](./typescript), [Python](./python),
 [Go](./go), [Swift](./swift), [Kotlin](./kotlin), [Java](./java)
 or [Rust](./rust).
 
-## Configure several clients
+## Edit `geirs.toml`
 
-Put `geirs.toml` next to your spec, with one `[[targets]]` entry for each
-client:
+You can also write the file by hand. Put it next to your spec, with one
+`[[targets]]` entry for each client:
 
 ```toml
 input = "openapi.json"
@@ -105,11 +108,12 @@ out       = "clients/python"
 package = "acme_client"
 ```
 
-Paths are relative to `geirs.toml`. geirs writes a `.geirs-manifest.json`
-file in each output directory to track its files. On the next run, it deletes
-the files it wrote earlier and no longer writes, and keeps the files you
-added. The same
-inputs always give the same output, byte for byte.
+Paths are relative to `geirs.toml`.
+
+Each output directory gets a `.geirs-manifest.json` file, which lists the files
+geirs wrote. On the next run, geirs deletes the listed files it no longer
+writes, and keeps the files you added. The same inputs always give the same
+output, byte for byte.
 
 To set up filters, renames, type overrides and language options, see
 [Configuration](./configuration). For every language and backend, see

@@ -4,12 +4,12 @@ description: "Configure geirs in one geirs.toml file, with completion and checks
 
 # Configuration
 
-You configure geirs in one `geirs.toml` file. To keep the file out of sight,
-name it `.geirs.toml`. geirs finds either name. If a directory has both, geirs
-reads `geirs.toml`. geirs rejects unknown keys in every table except
-`[targets.options]`, which each plugin checks itself. The
-[`geirs.toml` reference](/docs/config) lists every key with its type and
+You configure geirs in one `geirs.toml` file. This page explains each table.
+The [`geirs.toml` reference](/docs/config) lists every key with its type and
 default.
+
+You can also name the file `.geirs.toml`, to keep it out of sight. If a
+directory has both, geirs reads `geirs.toml`. An unknown key is an error.
 
 <details class="custom-block tip collapsible-tip">
 <summary><svg class="tip-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"/></svg>Editor completion</summary>
@@ -71,7 +71,7 @@ options = { package = "acme_models" }
 | `options` | The language's and backends' options ([Language options](#language-options)) |
 | `types` | Type overrides for this target |
 | `names` | Renames for this target only, applied after the top-level `[names]` |
-| `streaming` | What to do with streaming responses when the transport can't stream them: `"warn"` (default), `"skip"` or `"error"` ([Streaming responses](./streaming#set-streaming-for-transports-that-can-t-stream)) |
+| `streaming` | What to do with streaming responses when the transport can't stream them: `"warn"` (default), `"skip"` or `"error"` ([Streaming responses](./streaming)) |
 | `extensions` | Extensions to run for this target, one `[targets.extensions.<id>]` table each ([Extensions](/extensions/)) |
 
 For the model and transport IDs of each language, and what each one
@@ -88,24 +88,31 @@ unsigned_from_minimum = false
 
 | Key | What it does |
 |---|---|
-| `unsigned_from_minimum` | Read an integer with `minimum: 0` (or more) as unsigned. utoipa marks Rust unsigned types this way. Set it to `false` when your spec uses `minimum: 0` for signed values: then only the formats `uint8` to `uint64` make an integer unsigned. Default: `true` |
+| `unsigned_from_minimum` | `true` (default): an integer with `minimum: 0` or more is unsigned. `false`: only the formats `uint8` to `uint64` are. Use `false` when your spec sets `minimum: 0` on signed values |
 
 ## `[filter]`
 
-Choose which operations and types every target keeps. An empty list keeps
-everything.
+Choose which operations and types every target keeps.
 
 ```toml
 [filter]
 include_tags = ["public"]
-exclude_tags = ["internal"]
-include_paths = ["/documents/**"]   # `*` within a segment, `**` across segments
-include_operations = ["list_pets"]  # keep only these operations, by `operationId`
-exclude_operations = ["debug_dump"]
-standalone = "drop"                 # schemas no operation reaches: "keep", "drop" or a list
-keep_types = ["Webhook"]            # kept even when nothing reaches them
-deprecated_operations = "drop"      # or "keep"
+include_paths = ["/documents/**"]
+standalone = "drop"
+deprecated_operations = "keep"
 ```
+
+By default, geirs **leaves deprecated operations out** of every client and
+keeps everything else.
+
+| Key | Meaning |
+|---|---|
+| `include_tags`, `exclude_tags` | Keep only, or drop, the operations with these tags |
+| `include_operations`, `exclude_operations` | Keep only, or drop, these operations, by `operationId` |
+| `include_paths` | Keep only the operations on these paths. `*` matches within a segment, `**` across segments |
+| `deprecated_operations` | Operations marked `deprecated: true`: `"drop"` (default) or `"keep"`. geirs always keeps an operation named in `include_operations` |
+| `standalone` | Schemas that no operation uses: `"keep"` (default), `"drop"`, or the list of those to keep |
+| `keep_types` | Types to keep even when nothing uses them |
 
 ## `[names]`
 
@@ -130,37 +137,12 @@ name from the spec.
 "operation:list_pets" = "pets"
 ```
 
-A top-level `[names]` table applies to every target. A `[targets.names]`
-table applies to one target, after the top-level renames. geirs reports an
-error when two names end up equal (`E-NAME-COLLISION`) or when a key names
-nothing (`E-RENAME-UNKNOWN`).
+To rename for one target only, use a `[targets.names]` table. It applies after
+the top-level renames. geirs reports an error when two names end up equal
+(`E-NAME-COLLISION`) or when a key names nothing (`E-RENAME-UNKNOWN`).
 
-You can also rename in the spec itself. Add `x-geirs-name` to a schema, a
-property, a `oneOf` member, a `prefixItems` entry (a tuple position), an
-operation or a parameter. A `[names]` entry takes priority over
-`x-geirs-name`.
-
-### Keep an `allOf` base as a plain struct
-
-geirs turns a component with a `discriminator` and no `oneOf` into a union of
-the schemas that extend it with `allOf`. To keep the base an ordinary struct,
-add `x-geirs-inherit: false` to it. geirs then ignores the `discriminator`
-and treats the schemas that extend it as plain structs.
-
-The schemas that extend the base stay structs you can build and send on
-their own. Their tag property (`petType`) is fixed to the value the union
-gives them, so you don't pass it: `Cat(name: "Tom")` sends
-`"petType": "cat"`. The same holds for any component listed in a
-`oneOf` with a `discriminator`. If two unions give a component different
-tag values, the property stays an ordinary field.
-
-```yaml
-Shape:
-  type: object
-  x-geirs-inherit: false
-  properties: {kind: {type: string}}
-  discriminator: {propertyName: kind}
-```
+You can also rename in the spec itself, with
+[`x-geirs-name`](#settings-in-the-spec).
 
 ## `[targets.types]`
 
@@ -192,12 +174,50 @@ Your type must read and write the same JSON as the schema it replaces.
 Pydantic validates it. The `dataclasses` backend decodes it with `T(value)`
 and encodes it with `str(value)` or the value's `to_json_value()`.
 
+## Settings in the spec
+
+You can also add these keys to the spec:
+
+| Key | Add it to | Effect |
+|---|---|---|
+| `x-geirs-name` | a schema, property, `oneOf` member, `prefixItems` entry (a tuple position), operation or parameter | Renames it. A `[names]` entry wins over it |
+| `x-geirs-open: true` | an enum or a `oneOf` | Keeps the values the spec does not list, instead of failing to decode |
+| `x-geirs-inherit: false` | a schema with a `discriminator` that others extend with `allOf` | Keeps it a plain struct |
+
+### Schemas that extend a base with `allOf`
+
+When a schema has a `discriminator` and no `oneOf`, geirs turns it into a union
+of the schemas that extend it with `allOf`. The members of the union stay
+structs that you can build and send on their own:
+
+- geirs fixes their tag property, so you don't pass it. For example,
+  `Cat(name: "Tom")` sends `"petType": "cat"`.
+- If two unions give a struct different tags, the tag stays an ordinary field.
+
+The same applies to the schemas listed in a `oneOf` with a `discriminator`.
+
+To keep the base an ordinary struct, add `x-geirs-inherit: false`. geirs then
+ignores the `discriminator`, and the schemas that extend the base are plain
+structs too:
+
+```yaml
+Shape:
+  type: object
+  x-geirs-inherit: false
+  properties: {kind: {type: string}}
+  discriminator: {propertyName: kind}
+```
+
 ## Language options
 
 `[targets.options]` holds the options of the target's language, model
 backend and transport. To list the options your installed version supports, run
 `geirs plugins <language>`. For each option's values and default, see the
 [reference](/docs/config#targets-options).
+
+geirs formats the Rust, Python, Go and TypeScript code with the formatter named
+below. If it is not on your `PATH`, geirs warns and leaves the code
+unformatted.
 
 ### Rust
 

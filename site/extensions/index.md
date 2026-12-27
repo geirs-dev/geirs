@@ -53,39 +53,49 @@ hooks.
 
 ### Keys and errors
 
-A query key is the cache key the query library uses. For a query, it is
-`[functionName, baseUrl, args]`, with `args` copied into plain JSON: a `Date`
-becomes its ISO string, a `bigint` becomes its decimal string, and
-`undefined` properties are dropped. As a result, `listPetsQueryKey(client)`
-equals `listPetsQueryKey(client, {})`, and invalidating `["listPets"]`
-matches every call of the operation. A mutation's key is
-`[functionName, baseUrl]`.
+A key identifies an entry in the library's cache:
 
-Errors are typed `QueryError<ErrorBody>`. That is an `ApiError` (with the
-operation's decoded error body), a `DecodeError` or a `RequestError`. The
-query function passes the library's `signal` to the request, so canceling a
-query aborts it.
+| Helper | Key |
+|---|---|
+| query | `[functionName, baseUrl, args]` |
+| infinite query | the query key without the page parameter, then `"infinite"` |
+| mutation | `[functionName, baseUrl]` |
+
+To invalidate every call of an operation, use its name: `["listPets"]`.
+
+`args` is plain JSON. A `Date` becomes its ISO string, a `bigint` becomes its
+decimal string, and `undefined` properties are dropped. So
+`listPetsQueryKey(client)` equals `listPetsQueryKey(client, {})`.
+
+Errors have the type `QueryError<ErrorBody>`: an `ApiError` with the decoded
+error body, a `DecodeError` or a `RequestError`. Canceling a query aborts its
+request.
 
 ### Pagination
 
-A query operation gets infinite helpers when it has a page parameter.
-geirs finds that parameter automatically, or you declare it.
+A query operation gets infinite helpers when it has a page parameter. geirs
+finds that parameter by its name, or you declare it.
 
-- **Automatically** (`pagination = "auto"`, the default):
-  - geirs looks for a string, integer or number query parameter named
-    `cursor`, `pageCursor`, `pageToken`, `after`, `startingAfter`,
-    `continuationToken`, `offset`, `page` or `start`. It uses the first
-    match. It always accepts `cursor`, `pageCursor`, `pageToken`,
-    `startingAfter` and `continuationToken`. `after`, `offset`, `page` and
-    `start` are ordinary words, so geirs accepts them only when the success
-    body has a next field (below) or the operation also takes a page size:
-    `limit`, `pageSize`, `perPage`, `size`, `count`, `maxResults` or
-    `first`.
-  - The next page comes from the success body, when that body is one JSON
-    object with a property named `nextCursor`, `nextPageToken`, `nextPage` or
-    `nextOffset`. Otherwise you pass `getNextPageParam` yourself.
-- **Declared**, for anything else. A declared entry wins over automatic
-  detection, and it also applies with `pagination = "off"`:
+#### By name
+
+This is the default (`pagination = "auto"`). geirs looks for a string, integer
+or number query parameter, and uses the first match:
+
+| Parameter name | Accepted |
+|---|---|
+| `cursor`, `pageCursor`, `pageToken`, `startingAfter`, `continuationToken` | always |
+| `after`, `offset`, `page`, `start` | when the response has a next field, or the operation takes a page size |
+
+- **Next field:** `nextCursor`, `nextPageToken`, `nextPage` or `nextOffset`, in
+  a success body that is one JSON object. geirs reads the next page from it.
+  Without one, you pass `getNextPageParam` yourself.
+- **Page size:** a parameter named `limit`, `pageSize`, `perPage`, `size`,
+  `count`, `maxResults` or `first`.
+
+#### Declared
+
+For any other name, declare the operation. A declared entry wins over the
+names, and it also applies with `pagination = "off"`:
 
 ```toml
 [targets.extensions.tanstack-query]   # or pinia-colada
@@ -100,6 +110,5 @@ next = "meta.next_cursor"          # optional: property path in the success body
 Generation fails when an entry does not match anything: an unknown operation,
 parameter or path, or an operation that is not a query.
 
-The infinite key is the operation's key without the page parameter, followed
-by `"infinite"`. geirs does not support pagination from a response header or
-a request body field, or previous-page parameters.
+geirs does not support pagination from a response header or a request body
+field, or previous-page parameters.

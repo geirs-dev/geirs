@@ -194,9 +194,9 @@ func owner(pet petstore.Pet) {
 }
 ```
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. `IsKnown()` then reports on an enum value, and an unknown union tag
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. `IsKnown()` then reports on an enum value, and an unknown union tag
 decodes to `OwnerUnknown`, with `Tag` and the raw JSON.
 
 The pet store has no dates. A `date-time` is a `time.Time`. A `date` is the

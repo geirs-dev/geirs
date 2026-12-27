@@ -187,9 +187,9 @@ static void describe(Pet pet) {
 
 On Java 21, you can use a `switch` with patterns instead.
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. An open enum is then a sealed interface with an `Unknown` record, and
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. An open enum is then a sealed interface with an `Unknown` record, and
 an open union gets `Owner.Unknown`, with the tag and the raw JSON.
 
 The pet store has no dates. A `date-time` is a `java.time.OffsetDateTime` and a

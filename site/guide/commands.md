@@ -9,7 +9,7 @@ run `geirs <command> --help` or `geirs help <command>`.
 
 | Command | What it does |
 |---|---|
-| `geirs init [<spec>] [-l <language>[,<language>…]] [-o <dir>] [-c <file>] [--force] [-y]` | Writes a `geirs.toml` with one target per language. On a terminal outside CI, it asks for anything you leave out ([below](#geirs-init)) |
+| `geirs init [<spec>] [flags]` | Asks what to generate and writes a `geirs.toml` ([below](#geirs-init)) |
 | `geirs generate [-c geirs.toml] [-t <target>] [--url <url>] [--deny-warnings]` | Generates every target in `geirs.toml`, or the targets `-t` names. Deletes files it no longer writes and keeps yours |
 | `geirs generate <spec> -l <language> -o <dir>` | Generates one client without a `geirs.toml` |
 | `geirs check [-c geirs.toml] [-t <target>] [--url <url>]` | Exits with status 1 when a target's committed output is out of date. Writes nothing; use it in CI |
@@ -22,36 +22,46 @@ run `geirs <command> --help` or `geirs help <command>`.
 
 ## `geirs init`
 
-On a terminal with no CI variable set (such as `CI` or `GITHUB_ACTIONS`),
-`geirs init` asks these questions one by one:
+`geirs init` writes `geirs.toml` in the current directory. It asks for:
 
-1. the spec: a file named `openapi.*` or `swagger.*` found here or one
-   directory down, or another path. If the path does not exist yet, you can
-   confirm it anyway. geirs then takes a default name for the required
-   options from the path (`specs/billing/openapi.yaml` → `billing`). geirs
-   generates nothing until the file exists;
-2. the languages, any number of them: one `[[targets]]` entry each;
-3. for each language: the model backend (when it has several), the HTTP
-   client (or `none` for models only), the extensions that support it
-   (TypeScript: `tanstack-query`, `pinia-colada`), its required options
-   (checked as you type) and the output directory;
-4. whether to keep only some of the spec's tags (`[filter] include_tags`);
-5. a summary, then whether to write the file and to run `geirs generate`.
+1. **The spec:** a file named `openapi.*` or `swagger.*` here or one directory
+   down, or another path.
+2. **The languages:** each one becomes a `[[targets]]` entry.
+3. **For each language:** the model backend when there are several, the HTTP
+   client (or `none` for models only), the extensions, the name of the package
+   (TypeScript, Python and Go) and the output directory.
+4. **The tags to keep**, when you want only a part of the spec.
+5. **A last confirmation**, to write the file and to run `geirs generate`.
 
-A flag answers its question. `-l` skips the languages question, `-o` skips
-the output directory question, and `--option key=value` skips the question
-for that option. `--models`, `--transport`, `--out` and `--option` work only
-with a single language. The output directory is `clients` for one language
-and `clients/<language>` for several. Two targets can't share a directory or
-nest one in the other. Ctrl-C or Esc stops without writing anything.
+Ctrl-C or Esc stops without writing anything.
 
-`geirs init` writes `geirs.toml` in the current directory. `-c <file>` writes
-it elsewhere. If the file already exists, `geirs init` fails unless you pass
-`--force`, which overwrites it.
+If the spec does not exist yet, you can confirm its path anyway. geirs then
+names the package after the path (`specs/billing/openapi.yaml` gives
+`billing`), and generates nothing until the file exists.
 
-With `-y`, in CI, or without a terminal, `geirs init` asks nothing. You must
-pass `-l`. Each language gets its first backends and default options, and
-geirs generates nothing.
+### Flags
+
+A flag answers its question, so geirs doesn't ask it:
+
+| Flag | Effect |
+|---|---|
+| `-l <language>[,<language>…]` | Sets the languages |
+| `-o <dir>` | Sets the output directory. The default is `clients` for one language, and `clients/<language>` for several |
+| `--models <id>`, `--transport <id>` | Set the backends |
+| `--option <key>=<value>` | Sets a language option |
+| `-c <file>` | Writes the configuration to another file |
+| `--force` | Overwrites the file if it exists. Without it, `geirs init` asks first, or fails when it can't ask |
+| `-y` | Asks nothing |
+
+`-o`, `--models`, `--transport` and `--option` work only with a single
+language. Two targets can't share an output directory, or put one inside the
+other.
+
+### Without questions
+
+With `-y`, in CI, or without a terminal, `geirs init` asks nothing and generates
+nothing. You must pass `-l`. Each language gets its first backends and default
+options:
 
 ```bash
 geirs init openapi.yaml -y -l typescript,python
@@ -59,10 +69,17 @@ geirs init openapi.yaml -y -l typescript,python
 
 ## Select targets with -t
 
-The `-t` flag of `generate` and `check` accepts a language (`rust`),
-`language/models[/transport]`, an `out` directory as written in `geirs.toml`,
-or a 0-based index (the first target is 0). Repeat `-t` to select several
-targets. Without `-c`, geirs uses the nearest `geirs.toml` or `.geirs.toml` in the
+To run `generate` or `check` on some targets only, pass `-t`. Repeat it to
+select several:
+
+| `-t` value | Example |
+|---|---|
+| a language | `rust` |
+| a language and its backends | `python/pydantic2` or `python/pydantic2/httpx2` |
+| an `out` directory, as written in `geirs.toml` | `clients/rust` |
+| a position, counted from 0 | `0` |
+
+Without `-c`, geirs uses the nearest `geirs.toml` or `.geirs.toml`, in the
 current directory or a parent.
 
 ## Exit codes

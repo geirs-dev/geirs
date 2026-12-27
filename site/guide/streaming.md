@@ -5,160 +5,190 @@ description: "How geirs clients read streaming responses, such as Server-Sent Ev
 # Streaming responses
 
 Some APIs answer with a stream instead of a single body: LLM (large language
-model) completions, change feeds, log tails. For these responses, geirs generates a client method
-that hands you each item as it arrives, instead of returning the whole body
-when the connection closes.
+model) completions, change feeds, log tails. For these responses, geirs
+generates a method that hands you each item as it arrives.
 
-## Supported stream types
+## Read a stream
 
-geirs reads these content types as streams when they appear on a **2xx**
-response:
+Call the method, then loop over the result. Here, `streamMessages` returns
+events whose data is a `Message`:
 
-| Content type | Read as |
+<GLangTabs>
+<template #typescript>
+
+```ts
+const stream = await api.streamMessages();
+for await (const event of stream) {
+  console.log(event.data.text);
+}
+```
+
+`EventStream<T>` is an async iterable, and `close()` stops it early. An item that doesn't decode throws `StreamDecodeError`.
+
+</template>
+<template #python>
+
+```python
+with client.stream_messages() as stream:
+    for event in stream:
+        print(event.data.text)
+```
+
+With `AsyncClient`, use `async with` and `async for`. To stop early without `with`, call `close()` or `aclose()`. An item that doesn't decode raises `StreamDecodeError`.
+
+</template>
+<template #go>
+
+```go
+stream, err := client.StreamMessages(ctx, nil)
+if err != nil {
+	return err
+}
+defer stream.Close()
+for stream.Next() {
+	fmt.Println(stream.Current().Data.Text)
+}
+return stream.Err()
+```
+
+`Next()` returns `false` at the end or on an error, and `Err()` tells them apart. `Close()` stops early.
+
+</template>
+<template #swift>
+
+```swift
+let stream = try await client.streamMessages()
+for try await event in stream {
+    print(event.data.text)
+}
+```
+
+`EventStream<T>` is an `AsyncSequence` to iterate only once. Canceling the `Task` or dropping the stream cancels the request. An item that doesn't decode throws `DecodeError`.
+
+</template>
+<template #kotlin>
+
+```kotlin
+client.streamMessages().collect { event ->
+    println(event.data.text)
+}
+```
+
+`EventStream<T>` is a `Flow<SseEvent<T>>` that runs on the IO dispatcher. Collect it only once.
+
+</template>
+<template #java>
+
+```java
+try (EventStream<Message> stream = client.streamMessages()) {
+    for (SseEvent<Message> event : stream) {
+        System.out.println(event.data().text());
+    }
+}
+```
+
+`EventStream<T>` is `Iterable` and `AutoCloseable`. The async methods return a `CompletableFuture` of it.
+
+</template>
+<template #rust>
+
+```rust
+let mut stream = client.stream_messages(StreamMessagesParams::default()).await?;
+while let Some(event) = stream.next().await {
+    println!("{}", event?.data.text);
+}
+```
+
+`EventStream<T>` is a `futures` `Stream`, so import `futures::StreamExt` for `next()`. Each item is a `Result<_, StreamError>`. Dropping the stream closes the connection.
+
+</template>
+</GLangTabs>
+
+What an item is depends on the content type of the response:
+
+| Content type | Each item |
 |---|---|
-| `text/event-stream` | Server-Sent Events (SSE) |
-| `application/x-ndjson`, `application/ndjson`, `application/jsonl`, `application/x-jsonlines`, `application/json-seq`, `*/*+json-seq` | JSON lines: one JSON value per line |
+| `text/event-stream` (Server-Sent Events, SSE) | An event with `event`, `data`, `id` and `retry` (in milliseconds). `data` is a string, a model, or a union when the events have names |
+| `application/x-ndjson`, `application/ndjson`, `application/jsonl`, `application/x-jsonlines`, `application/json-seq`, `*/*+json-seq` (JSON lines) | The decoded JSON value of one line. The type is `JsonLines<T>` instead of `EventStream<T>` |
 
-On other statuses and in request bodies, geirs treats these types like any
-other content type.
+Errors can come at two moments:
 
-## Describing stream items
+- **Before the stream:** an error status raises an error from the method
+  itself, as for any other operation.
+- **During the stream:** the loop raises an error when an item doesn't decode
+  or a read fails.
 
-geirs takes the item type from `itemSchema` on the media type. Only
-OpenAPI 3.2 defines `itemSchema`, but geirs accepts it in 3.0 and 3.1 specs
-too. geirs does not accept 3.2 specs.
+geirs reads these content types as streams only on a **2xx** response. On
+other statuses and in request bodies, it treats them like any other type.
 
-Most specs describe items with `schema` alone. geirs then reads `schema` as
-follows, and reports each case with `I-STREAM-ITEM-SCHEMA`:
+### Status, headers and last event ID
 
-- **JSON lines:** for an `array` schema, its `items` describe one item. Any
-  other schema describes one item. Without a schema, an item is any JSON
-  value.
-- **SSE:** an object with only `event`, `data`, `id` and `retry` properties
-  describes an event. A `oneOf` or `anyOf` of such objects, each with a
-  constant `event`, describes a set of **named events**. geirs generates a
-  union for it that also accepts unknown events, as `Unknown`. Any
-  other schema describes the `data` field. Without a schema, `data` is text.
+Every stream gives you the status and the raw headers of the response. An SSE
+stream also gives you the last event ID seen and the latest `retry` value:
 
-geirs decodes an event's `data` as JSON when its schema is an object, an
-array or a `$ref`, or has `contentSchema` or a JSON `contentMediaType`. A
-`string` schema, or no schema, keeps the raw text.
+| Language | Status and headers | Last event ID and retry |
+|---|---|---|
+| TypeScript | `status`, `headers` | `lastEventId`, `retry` |
+| Python | `status_code`, `headers` | `last_event_id`, `retry` (`None` for none) |
+| Go | `StatusCode()`, `Header()` | `LastEventID()` (`""` for none), `Retry()` (`0` for none) |
+| Swift | `statusCode`, `headers` | `lastEventID`, `retry` (`nil` for none) |
+| Kotlin | `status`, `headers` | `lastEventId`, `retry` (`null` for none) |
+| Java | `statusCode()`, `headers()` | `lastEventId()`, `retry()` (empty for none) |
+| Rust | `status()`, `headers()` | `last_event_id()`, `retry()` (`None` for none) |
 
-## Getting JSON or a stream from one operation
+geirs does not generate types for the headers your spec declares. The
+method's documentation lists their names.
 
-Some operations offer JSON **and** a stream in their single 2xx response.
-LLM APIs often do this: they return `application/json` or
-`text/event-stream` depending on a `stream: true` field in the request body.
-For these operations, geirs generates two methods that take the same
-arguments:
+## Get JSON or a stream from one operation
+
+Some operations offer JSON **and** a stream in the same 2xx response. LLM APIs
+often do this, with a `stream: true` field in the request body. geirs then
+generates two methods that take the same arguments:
 
 - `<op>` returns the JSON.
-- `<op>_stream` returns the stream and sends `Accept` with the streaming
-  type. Each language cases the name in its own way: `completeStream`,
-  `CompleteStream`.
+- `<op>_stream` returns the stream. Each language cases the name in its own
+  way: `completeStream`, `CompleteStream`.
 
 geirs does **not** set `stream: true`. If the API needs it, put it in the
 request body of the `_stream` call.
 
 With several request content types, the `_stream` suffix comes last
-(`login_json_stream`). If the name clashes with another operation, that
-operation keeps its name and geirs numbers the stream method.
-`I-STREAM-ALTERNATIVE` reports each of these responses.
+(`login_json_stream`). If another operation already has the name, geirs numbers
+the stream method.
 
-## Reading a stream in each language
-
-Each client sends `Accept` with the streaming type. An error status raises
-an error before the method returns the stream. After that, the stream raises
-an error when an item doesn't decode or a read fails.
-
-SSE items are `SseEvent<T>`, with `event`, `data`, `id` and `retry` (in
-milliseconds). `T` is a string for text data, the model for JSON data, and
-the generated union for named events. JSON lines yield `T` directly.
-
-Every stream exposes the response `status` and its raw headers. Header names
-are case-insensitive. geirs does not generate types for the headers your
-spec declares. The method's documentation lists their names. SSE streams also expose:
-
-- `last_event_id`: the last event ID seen, or none until one arrives. It
-  updates at each event boundary, even for an event without data.
-- `retry`: the latest valid `retry:` value.
-
-| Language | Return type | Status / headers | Last event ID / retry |
-|---|---|---|---|
-| Rust | `EventStream<T>` / `JsonLines<T>`: a `futures` `Stream` of `Result<_, StreamError>`; dropping it closes the connection | `status()`, `headers()` | `last_event_id() -> Option<&str>`, `retry() -> Option<Duration>` |
-| Python | `EventStream[T]` / `JsonLines[T]` (sync) and `AsyncEventStream[T]` / `AsyncJsonLines[T]` (async); `for` / `async for`, `with` or `close()` / `aclose()` to stop early; decode errors raise `StreamDecodeError` | `status_code`, `headers` | `last_event_id: str \| None`, `retry: int \| None` (ms) |
-| Go | `*EventStream[T]` / `*JsonLines[T]` with `Next() bool`, `Current()`, `Err() error`, `Close() error` | `StatusCode()`, `Header()` | `LastEventID()` (`""` for none), `Retry()` (`0` for none) |
-| TypeScript | `EventStream<T>` / `JsonLines<T>`: async iterables with `close()`; decode errors throw `StreamDecodeError` | `status`, `headers` (`Headers`) | `lastEventId`, `retry` |
-| Kotlin | `EventStream<T>` (a `Flow<SseEvent<T>>`) / `JsonLines<T>` (a `Flow<T>`); cold, collect it once on the IO dispatcher | `status`, `headers` (`okhttp3.Headers`) | `lastEventId: String?`, `retry: Long?` |
-| Java | `EventStream<T>` / `JsonLines<T>`: `Iterable` and `AutoCloseable` (use try-with-resources); the async methods return a `CompletableFuture` of it | `statusCode()`, `headers()` | `lastEventId() -> Optional<String>`, `retry() -> OptionalLong` |
-| Swift | `EventStream<T>` / `JsonLines<T>`: an `AsyncSequence` to iterate once with `for try await`; canceling the `Task` or dropping the stream cancels the request; decode errors throw `DecodeError` | `statusCode`, `headers` (`HTTPHeaders`) | `lastEventID: String?`, `retry: Int?` (ms) |
-
-On Linux, a Swift stream runs on a `URLSession` made from your session's
-configuration, because `FoundationNetworking` has no per-task delegates.
-Your session's own delegate, such as one that answers authentication
-challenges, does not see that request.
-
-## Set `streaming` for transports that can't stream
-
-A transport is the HTTP library a client uses. Every built-in transport
-streams. For a transport that can't, geirs doesn't generate the operations
-whose only response is a stream, and logs `W-STREAM-UNSUPPORTED` for each
-one.
-
-The `streaming` target option controls this for any transport that can't
-stream:
-
-```toml
-[[targets]]
-language = "python"
-models = "pydantic2"
-out = "gen/python"
-streaming = "skip"   # "warn" (default) | "skip" | "error"
-```
-
-- `warn` (default): skip those operations and log a warning for each one.
-- `skip`: skip them without a warning.
-- `error`: fail with `E-CAPABILITY-MISSING`.
-
-In every mode, an operation that offers both JSON and a stream keeps its JSON
-method.
-
-## Resuming a dropped stream
+## Resume a dropped stream
 
 The clients do **not** reconnect. When the server closes a stream cleanly,
 the iteration ends. When the connection drops, the stream raises the
 transport's error.
 
-Your application decides whether a retry is safe (many streams are POSTs),
-whether it can send the body again, and how long to wait. To resume an SSE
-stream, wait for the `retry` time. Then send the last event ID in the
-`Last-Event-ID` request header, using the per-request header option. The
-server must support resuming.
+To resume an SSE stream, if the server supports it:
+
+1. Decide whether a retry is safe. Many streams are POST requests.
+2. Wait for the `retry` time.
+3. Call the method again with the last event ID in the `Last-Event-ID` header.
 
 The loops below keep the last ID across attempts. You supply `dispatch`,
 `body`, a retry limit and a backoff.
 
 <GLangTabs>
-<template #rust>
+<template #typescript>
 
-```rust
-let mut last: Option<String> = None;
-loop {
-    let mut opts = RequestOptions::new();
-    if let Some(id) = &last {
-        opts = opts.header("Last-Event-ID", id);
-    }
-    let mut stream = client.with_options(opts).complete_stream(Some(&body)).await?;
-    while let Some(item) = stream.next().await {
-        match item {
-            Ok(event) => dispatch(event),
-            Err(StreamError::Transport(_)) => break, // dropped: resume
-            Err(e) => return Err(e.into()),
-        }
-    }
-    if let Some(id) = stream.last_event_id() { last = Some(id.to_owned()); }
-    // a clean end after the final event: stop when your protocol says so
-    tokio::time::sleep(stream.retry().unwrap_or(Duration::from_secs(1))).await;
+```ts
+let last: string | undefined;
+for (;;) {
+  const stream = await client.completeStream(
+    { body },
+    last ? { headers: { "Last-Event-ID": last } } : undefined,
+  );
+  try {
+    for await (const event of stream) dispatch(event);
+    break; // ended cleanly
+  } catch (e) {
+    if (e instanceof StreamDecodeError) throw e; // a decode error is not a drop
+    last = stream.lastEventId ?? last; // dropped: resume
+    await new Promise((r) => setTimeout(r, stream.retry ?? 1000));
+  }
 }
 ```
 
@@ -213,23 +243,24 @@ for {
 ```
 
 </template>
-<template #typescript>
+<template #swift>
 
-```ts
-let last: string | undefined;
-for (;;) {
-  const stream = await client.completeStream(
-    { body },
-    last ? { headers: { "Last-Event-ID": last } } : undefined,
-  );
-  try {
-    for await (const event of stream) dispatch(event);
-    break; // ended cleanly
-  } catch (e) {
-    if (e instanceof StreamDecodeError) throw e; // a decode error is not a drop
-    last = stream.lastEventId ?? last; // dropped: resume
-    await new Promise((r) => setTimeout(r, stream.retry ?? 1000));
-  }
+```swift
+var last: String?
+while true {
+    let headers = last.map { ["Last-Event-ID": $0] } ?? [:]
+    let stream = try await client.completeStream(body: body, options: RequestOptions(headers: headers))
+    do {
+        for try await event in stream {
+            dispatch(event)
+        }
+        break // ended cleanly
+    } catch let error as DecodeError {
+        throw error // a decode error is not a drop
+    } catch { // the URLError of a dropped connection: resume
+        last = stream.lastEventID ?? last
+        try await Task.sleep(for: .milliseconds(stream.retry ?? 1000))
+    }
 }
 ```
 
@@ -272,29 +303,57 @@ while (true) {
 ```
 
 </template>
-<template #swift>
+<template #rust>
 
-```swift
-var last: String?
-while true {
-    let headers = last.map { ["Last-Event-ID": $0] } ?? [:]
-    let stream = try await client.completeStream(body: body, options: RequestOptions(headers: headers))
-    do {
-        for try await event in stream {
-            dispatch(event)
-        }
-        break // ended cleanly
-    } catch let error as DecodeError {
-        throw error // a decode error is not a drop
-    } catch { // the URLError of a dropped connection: resume
-        last = stream.lastEventID ?? last
-        try await Task.sleep(for: .milliseconds(stream.retry ?? 1000))
+```rust
+let mut last: Option<String> = None;
+loop {
+    let mut opts = RequestOptions::new();
+    if let Some(id) = &last {
+        opts = opts.header("Last-Event-ID", id);
     }
+    let mut stream = client.with_options(opts).complete_stream(Some(&body)).await?;
+    while let Some(item) = stream.next().await {
+        match item {
+            Ok(event) => dispatch(event),
+            Err(StreamError::Transport(_)) => break, // dropped: resume
+            Err(e) => return Err(e.into()),
+        }
+    }
+    if let Some(id) = stream.last_event_id() { last = Some(id.to_owned()); }
+    // a clean end after the final event: stop when your protocol says so
+    tokio::time::sleep(stream.retry().unwrap_or(Duration::from_secs(1))).await;
 }
 ```
 
 </template>
 </GLangTabs>
+
+## Describe the items in your spec
+
+Set `itemSchema` on the media type to give the type of one item. OpenAPI 3.2
+introduced `itemSchema`, but geirs accepts it in 3.0 and 3.1 specs. geirs does
+not accept 3.2 specs.
+
+Without `itemSchema`, geirs reads `schema`, and reports how with
+`I-STREAM-ITEM-SCHEMA`:
+
+| Stream | `schema` | geirs reads it as |
+|---|---|---|
+| JSON lines | an `array` | its `items` describe one item |
+| JSON lines | any other schema | one item |
+| JSON lines | none | any JSON value |
+| SSE | an object with only `event`, `data`, `id` and `retry` | one event |
+| SSE | a `oneOf` or `anyOf` of such objects, each with a constant `event` | named events: a union, with `Unknown` for the other names |
+| SSE | any other schema | the `data` field |
+| SSE | none | text in `data` |
+
+geirs decodes `data` as JSON when its schema:
+
+- is an object, an array or a `$ref`
+- or has `contentSchema` or a JSON `contentMediaType`.
+
+A `string` schema, or no schema, keeps the raw text.
 
 ## Diagnostics
 
@@ -310,8 +369,8 @@ To see these diagnostics without generating anything, run `geirs lint`.
 
 - A streaming 2xx must be the operation's only 2xx response. A JSON
   alternative inside the same response is fine.
-- The clients don't reconnect. See [Resuming a dropped
-  stream](#resuming-a-dropped-stream).
+- The clients don't reconnect. See [Resume a dropped
+  stream](#resume-a-dropped-stream).
 - geirs doesn't support multi-line `application/json-seq` records: each
   record must fit on one line.
 - geirs doesn't support streaming request bodies.
@@ -321,3 +380,8 @@ To see these diagnostics without generating anything, run `geirs lint`.
   the server closes the connection in the middle of a chunked body.
 - A named event declared without `data` must still send a `data:` line,
   even an empty one, because SSE never dispatches a block without one.
+- On Linux, a Swift stream runs on its own `URLSession`, made from your
+  session's configuration. Your session's delegate, such as one that answers
+  authentication challenges, does not see the request.
+- Every built-in transport streams. The [`streaming` target
+  option](/docs/config#targets) only matters for a transport that can't.

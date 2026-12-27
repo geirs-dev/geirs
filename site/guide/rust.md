@@ -183,9 +183,9 @@ fn owner(pet: &Pet) {
 }
 ```
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. The enum then has `Unknown(String)`, and the union has
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. The enum then has `Unknown(String)`, and the union has
 `Unknown(serde_json::Value)`.
 
 The pet store has no dates. By default, `date-time` is

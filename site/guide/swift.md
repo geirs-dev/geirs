@@ -187,9 +187,9 @@ func describe(_ pet: Pet) {
 }
 ```
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. The enum then has `.unknown(String)`, and the union has
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. The enum then has `.unknown(String)`, and the union has
 `.unknown(tag:raw:)`.
 
 The pet store has no dates. A `date-time` is the generated `DateTime`, which

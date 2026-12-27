@@ -190,9 +190,9 @@ def owner(pet: models.Pet) -> None:
             print("no owner")
 ```
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. An unknown enum value then has the name `UNKNOWN`, and an unknown
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. An unknown enum value then has the name `UNKNOWN`, and an unknown
 union tag decodes to `models.OwnerUnknown`.
 
 The pet store has no dates. By default, `date-time` is a timezone-aware

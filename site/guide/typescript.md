@@ -186,9 +186,9 @@ function owner(pet: Pet): string {
 }
 ```
 
-Both are closed: a value the spec does not list fails to decode. Add
-`x-geirs-open: true` to an enum or a `oneOf` in the spec to keep unknown
-values. An open enum also accepts any string, and `isKnownPetStatus` tells
+Decoding fails when the API sends an enum value or a union member that the
+spec does not list. To keep unknown values instead, add `x-geirs-open: true`
+to the enum or the `oneOf` in the spec. An open enum also accepts any string, and `isKnownPetStatus` tells
 them apart. An open union adds a `{ $unknown }` member, with `kind` undefined.
 
 The pet store has no dates. A `date-time` is a `string` by default, or a `Date`
