@@ -15,6 +15,8 @@ function attachBar(table: HTMLTableElement): HTMLElement {
   const bar = document.createElement('div')
   bar.className = 'table-scroll'
   bar.setAttribute('aria-hidden', 'true')
+  // Browsers make a bare scroll container focusable, and this one duplicates the table's.
+  bar.tabIndex = -1
   bar.append(document.createElement('div'))
   wrap.append(bar)
   // Assigning an equal scrollLeft fires no scroll event, so this cannot loop.
@@ -64,6 +66,15 @@ function mergeGroups(table: HTMLTableElement) {
 const infoIcon =
   '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg>'
 
+let closing: number | undefined
+let shown: HTMLElement | undefined
+const keep = () => window.clearTimeout(closing)
+// The delay lets the pointer cross from the icon to its tooltip.
+const hideSoon = () => {
+  keep()
+  closing = window.setTimeout(() => shown && hide(shown), 150)
+}
+
 function tooltip(): HTMLElement {
   let tip = document.getElementById('cell-tip')
   if (!tip) {
@@ -71,23 +82,35 @@ function tooltip(): HTMLElement {
     tip.id = 'cell-tip'
     tip.className = 'cell-tip'
     tip.setAttribute('role', 'tooltip')
+    tip.addEventListener('mouseenter', keep)
+    tip.addEventListener('mouseleave', hideSoon)
+    window.addEventListener('keydown', (e) => e.key === 'Escape' && shown && hide(shown))
+    // Fixed on the window, so it drifts on scroll; a focused icon keeps it, as focusing may scroll.
+    const follow = () => shown && (shown === document.activeElement ? place(shown) : hide(shown))
+    window.addEventListener('scroll', follow, { passive: true })
     document.body.append(tip)
   }
   return tip
 }
 
 function show(button: HTMLElement) {
+  keep()
+  if (shown) hide(shown)
+  shown = button
   const tip = tooltip()
   tip.innerHTML = button.dataset.note ?? ''
   tip.classList.add('open')
+  place(button)
+  button.setAttribute('aria-describedby', tip.id)
+}
+
+function place(button: HTMLElement) {
+  const tip = tooltip()
   const r = button.getBoundingClientRect()
   const half = tip.offsetWidth / 2
   const x = Math.min(Math.max(r.left + r.width / 2, half + 8), window.innerWidth - half - 8)
   tip.style.left = `${x}px`
   tip.style.top = `${r.top - 10}px`
-  button.setAttribute('aria-describedby', tip.id)
-  // Fixed on the window, so it would drift from the icon on scroll.
-  window.addEventListener('scroll', () => hide(button), { once: true, passive: true })
 }
 
 function hide(button: HTMLElement) {
@@ -118,7 +141,8 @@ function attachNotes(table: HTMLTableElement) {
     button.dataset.note = `<span class="cell-tip-name">${name}</span><span>${note}</span>`
     button.innerHTML = infoIcon
     for (const on of ['mouseenter', 'focus']) button.addEventListener(on, () => show(button))
-    for (const off of ['mouseleave', 'blur']) button.addEventListener(off, () => hide(button))
+    button.addEventListener('mouseleave', hideSoon)
+    button.addEventListener('blur', () => hide(button))
     cell.append(button)
   }
   list.remove()
@@ -128,6 +152,8 @@ function markWideTables() {
   for (const table of document.querySelectorAll<HTMLTableElement>('.vp-doc table')) {
     const wide = table.scrollWidth > table.clientWidth + 1
     table.classList.toggle('wide', wide)
+    if (wide) table.tabIndex = 0
+    else table.removeAttribute('tabindex')
     const bar = wide ? attachBar(table) : bars.get(table)
     if (!bar) continue
     bar.hidden = !wide
@@ -136,8 +162,16 @@ function markWideTables() {
   }
 }
 
+// An empty corner cell is not a header.
+function demoteEmptyHeaders(table: HTMLTableElement) {
+  for (const th of table.tHead?.querySelectorAll('th') ?? []) {
+    if (!th.textContent?.trim()) th.replaceWith(document.createElement('td'))
+  }
+}
+
 export function enhanceTables() {
   for (const table of document.querySelectorAll<HTMLTableElement>('.vp-doc table')) {
+    demoteEmptyHeaders(table)
     mergeGroups(table)
     attachNotes(table)
   }

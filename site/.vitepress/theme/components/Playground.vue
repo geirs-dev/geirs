@@ -90,6 +90,13 @@ const panes = ref<HTMLDivElement>()
 const widths = ref<{ spec: number; files: number } | null>(null)
 const dragging = ref(false)
 
+const size = ref({ total: 0, spec: 0, files: 0 })
+async function syncSize() {
+  await nextTick()
+  size.value = measure() ?? size.value
+}
+watch(widths, syncSize)
+
 const columns = computed(() =>
   widths.value ? `${widths.value.spec}px ${widths.value.files}px minmax(0, 1fr)` : undefined,
 )
@@ -120,8 +127,11 @@ function resize(divider: 'spec' | 'files', delta: number) {
   const m = measure()
   if (!m) return
   const base = widths.value ?? { spec: m.spec, files: m.files }
-  const next = divider === 'spec' ? { spec: base.spec + delta, files: base.files - delta } : { spec: base.spec, files: base.files + delta }
-  if (divider === 'spec' && next.files < MIN.files) next.files = MIN.files
+  const shift = Math.max(delta, MIN.spec - base.spec)
+  const next =
+    divider === 'spec'
+      ? { spec: base.spec + shift, files: Math.max(MIN.files, base.files - shift) }
+      : { spec: base.spec, files: base.files + delta }
   widths.value = clamp(next, m.total)
 }
 
@@ -163,6 +173,19 @@ function reset() {
 function refit() {
   const m = measure()
   if (m && widths.value) widths.value = clamp(widths.value, m.total)
+  syncSize()
+}
+
+const range = (divider: 'spec' | 'files') => ({
+  'aria-valuenow': size.value[divider],
+  'aria-valuemin': MIN[divider],
+  'aria-valuemax': Math.max(size.value[divider], size.value.total - MIN.output - (divider === 'spec' ? MIN.files : size.value.spec)),
+  'aria-valuetext': `${size.value[divider]} pixels`,
+})
+
+function step(divider: 'spec' | 'files', delta: number) {
+  resize(divider, delta)
+  save()
 }
 
 onBeforeUnmount(() => window.removeEventListener('resize', refit))
@@ -218,17 +241,21 @@ onMounted(async () => {
         <div class="body code" v-html="spec.html" />
       </section>
 
-      <div
-        class="divider"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize the spec pane"
-        tabindex="0"
-        :style="{ left: widths ? `${widths.spec}px` : 'calc(100% * 5 / 16)' }"
-        @pointerdown.prevent="startDrag('spec', $event)"
-        @keydown="nudge('spec', $event)"
-        @dblclick="reset"
-      />
+      <div class="divider" :style="{ left: widths ? `${widths.spec}px` : 'calc(100% * 5 / 16)' }">
+        <div
+          class="handle"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize the spec pane"
+          tabindex="0"
+          v-bind="range('spec')"
+          @pointerdown.prevent="startDrag('spec', $event)"
+          @keydown="nudge('spec', $event)"
+          @dblclick="reset"
+        />
+        <button type="button" class="step less" aria-label="Narrow the spec pane" @click="step('spec', -64)">‹</button>
+        <button type="button" class="step more" aria-label="Widen the spec pane" @click="step('spec', 64)">›</button>
+      </div>
 
       <section class="pane files" aria-label="Generated files">
         <div class="bar">
@@ -240,17 +267,21 @@ onMounted(async () => {
         </div>
       </section>
 
-      <div
-        class="divider"
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Resize the file tree"
-        tabindex="0"
-        :style="{ left: widths ? `${widths.spec + widths.files}px` : 'calc(100% * 8 / 16)' }"
-        @pointerdown.prevent="startDrag('files', $event)"
-        @keydown="nudge('files', $event)"
-        @dblclick="reset"
-      />
+      <div class="divider" :style="{ left: widths ? `${widths.spec + widths.files}px` : 'calc(100% * 8 / 16)' }">
+        <div
+          class="handle"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize the file tree"
+          tabindex="0"
+          v-bind="range('files')"
+          @pointerdown.prevent="startDrag('files', $event)"
+          @keydown="nudge('files', $event)"
+          @dblclick="reset"
+        />
+        <button type="button" class="step less" aria-label="Narrow the file tree" @click="step('files', -64)">‹</button>
+        <button type="button" class="step more" aria-label="Widen the file tree" @click="step('files', 64)">›</button>
+      </div>
 
       <section class="pane output" aria-label="Generated code">
         <div class="bar">
@@ -322,11 +353,15 @@ onMounted(async () => {
   z-index: 2;
   width: 9px;
   margin-left: -4px;
+}
+
+.handle {
+  height: 100%;
   cursor: col-resize;
   touch-action: none;
 }
 
-.divider::after {
+.handle::after {
   content: '';
   position: absolute;
   top: 0;
@@ -337,14 +372,42 @@ onMounted(async () => {
   transition: background 120ms;
 }
 
-.divider:hover::after,
-.divider:focus-visible::after,
-.dragging .divider::after {
+.handle:hover::after,
+.handle:focus-visible::after,
+.dragging .handle::after {
   background: var(--g-accent);
 }
 
-.divider:focus-visible {
+.handle:focus-visible {
   outline: none;
+}
+
+.step {
+  position: absolute;
+  top: calc(50% - 12px);
+  width: 24px;
+  height: 24px;
+  color: var(--g-text);
+  background: var(--g-bg);
+  border: 1px solid var(--g-accent);
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.less {
+  right: 100%;
+}
+
+.more {
+  left: 100%;
+}
+
+.divider:hover .step,
+.divider:focus-within .step {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .dragging {
@@ -420,7 +483,6 @@ onMounted(async () => {
   margin-right: 16px;
   text-align: right;
   color: var(--g-muted);
-  opacity: 0.6;
   user-select: none;
 }
 
@@ -430,6 +492,15 @@ onMounted(async () => {
 
 .dark .code :deep(.shiki span) {
   color: var(--shiki-dark);
+}
+
+/* Two GitHub theme colours fall under 4.5:1; only !important beats Shiki's inline properties. */
+.code :deep(.shiki span[style*='--shiki-light:#E36209']) {
+  --shiki-light: #b35000 !important;
+}
+
+.code :deep(.shiki span[style*='--shiki-dark:#6A737D']) {
+  --shiki-dark: #818e99 !important;
 }
 
 @media (max-width: 900px) {

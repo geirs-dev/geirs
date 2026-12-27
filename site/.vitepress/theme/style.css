@@ -71,6 +71,20 @@
   --vp-c-bg-elv: #161618;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.landing select:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
+}
+
 /* Docs pages: monospace headings and navigation, square corners. */
 .vp-doc h1,
 .vp-doc h2,
@@ -410,6 +424,7 @@ html:not(.dark) .landing .when-dark {
   background-color: var(--g-bg);
 }
 
+.vp-doc table thead td,
 .vp-doc table.wide thead tr > :first-child {
   background-color: var(--vp-c-bg-soft);
 }
@@ -437,7 +452,8 @@ html:not(.dark) .landing .when-dark {
 
 .vp-doc .cell-info {
   display: inline-flex;
-  margin-left: 6px;
+  padding: 5px;
+  margin: -5px -5px -5px 1px;
   vertical-align: middle;
   color: var(--g-muted);
   cursor: help;
@@ -473,8 +489,15 @@ html:not(.dark) .landing .when-dark {
 }
 
 .cell-tip.open {
+  pointer-events: auto;
   opacity: 1;
   transform: translate(-50%, -100%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell-tip {
+    transition: opacity 120ms;
+  }
 }
 
 .cell-tip-name {
@@ -527,4 +550,11 @@ html:not(.dark) .landing .when-dark {
 
 .vp-doc .collapsible-tip[open] summary::after {
   transform: rotate(45deg);
+}
+
+/* The narrow changelog's sticky version picker would cover a focused link. */
+@media (max-width: 860px) {
+  html:has(.changelog) {
+    scroll-padding-top: 88px;
+  }
 }

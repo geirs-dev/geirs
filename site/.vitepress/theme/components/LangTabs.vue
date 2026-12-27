@@ -55,19 +55,13 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
 
 <template>
   <div class="lang-tabs">
-    <div class="segmented" role="radiogroup" :aria-labelledby="id">
-      <span :id="id" class="sr-only">{{ caption }}</span>
-      <button
-        v-for="l in langs"
-        :key="l"
-        type="button"
-        role="radio"
-        :aria-checked="l === current"
-        @click="pick(l)"
-      >
+    <fieldset class="segmented">
+      <legend class="sr-only">{{ caption }}</legend>
+      <label v-for="l in langs" :key="l">
+        <input type="radio" class="sr-only" :name="id" :value="l" :checked="l === current" @change="pick(l)" />
         <LangIcon :name="l" :size="14" />{{ labels[l] ?? l }}
-      </button>
-    </div>
+      </label>
+    </fieldset>
     <div v-for="l in langs" v-show="l === current" :key="l" class="panel">
       <slot :name="l" />
     </div>
@@ -82,11 +76,14 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--g-border);
   border-radius: 2px;
 }
 
-.segmented button {
+.segmented label {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -94,40 +91,30 @@ onBeforeUnmount(() => window.removeEventListener(pickedEvent, follow))
   font-family: var(--g-mono);
   font-size: 13px;
   color: var(--g-text-2);
-  background: transparent;
   border-right: 1px solid var(--g-border);
   cursor: pointer;
 }
 
-.segmented button:last-of-type {
+.segmented label:last-of-type {
   border-right: 0;
 }
 
-.segmented button:hover {
+.segmented label:hover {
   color: var(--g-text);
   background: var(--g-surface);
 }
 
-.segmented button[aria-checked='true'] {
+.segmented label:has(:checked) {
   color: var(--g-bg);
   background: var(--g-text);
 }
 
-.segmented button:focus-visible {
+.segmented label:has(:focus-visible) {
   outline: 2px solid var(--g-accent);
   outline-offset: -2px;
 }
 
 .panel :deep(div[class*='language-']) {
   margin-top: 8px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
 }
 </style>

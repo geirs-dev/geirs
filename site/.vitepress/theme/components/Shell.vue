@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useData, useRoute, withBase } from 'vitepress'
 import { VPNavBarSearch } from 'vitepress/theme'
 
 defineProps<{ wide?: boolean }>()
@@ -43,11 +43,62 @@ const isExternal = (link: string) => link.startsWith('http')
 const href = (link: string) => (isExternal(link) ? link : withBase(link))
 const target = (link: string) => (isExternal(link) ? '_blank' : undefined)
 
+const route = useRoute()
+const clean = (p: string) => p.replace(/(\.html|\/)$/, '')
+const current = (link: string) => (!isExternal(link) && clean(route.path) === clean(withBase(link)) ? 'page' : undefined)
+const groups = computed(() => (theme.value.sidebar ?? []) as { text: string; items: Link[] }[])
+
+const mounted = ref(false)
+const main = ref<HTMLElement>()
+function skip() {
+  main.value?.focus()
+  main.value?.scrollIntoView()
+}
+
 const menuOpen = ref(false)
+const burger = ref<HTMLButtonElement>()
+watch(() => route.path, () => (menuOpen.value = false))
+
+// The dropdown opens on hover and focus, so Escape has to hide it without moving either.
+const dropdowns = ref<HTMLElement[]>([])
+const dismissed = ref(false)
+function onEscape(e: KeyboardEvent) {
+  if (e.key !== 'Escape') return
+  if (menuOpen.value) {
+    menuOpen.value = false
+    burger.value?.focus()
+  }
+  for (const d of dropdowns.value) {
+    const focused = d.contains(document.activeElement)
+    if (!focused && !d.matches(':hover')) continue
+    if (focused) d.querySelector('a')?.focus()
+    dismissed.value = true
+  }
+}
+function leave(e: FocusEvent) {
+  if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) dismissed.value = false
+}
+
+const announcement = ref('')
+// VitePress's global copy handler only marks the button `.copied`.
+function announceCopy(e: MouseEvent) {
+  const button = (e.target as HTMLElement).closest('button.copy')
+  if (!button) return
+  announcement.value = ''
+  setTimeout(() => (announcement.value = button.classList.contains('copied') ? 'Copied' : ''), 150)
+}
+
+onMounted(() => {
+  mounted.value = true
+  window.addEventListener('keydown', onEscape)
+})
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 </script>
 
 <template>
-  <div class="landing">
+  <div class="landing" @click="announceCopy">
+    <a class="skip" href="#content" @click.prevent="skip">Skip to content</a>
+    <div class="sr-only" role="status">{{ announcement }}</div>
     <div class="frame" :class="{ wide }">
       <header class="site-header">
         <div class="left">
@@ -59,21 +110,35 @@ const menuOpen = ref(false)
           </a>
           <nav class="menu" aria-label="Main">
             <template v-for="m in menus" :key="m.text">
-              <div v-if="m.items" class="dropdown">
-                <a class="menu-link" :href="href(m.link!)" aria-haspopup="true">
+              <div
+                v-if="m.items"
+                ref="dropdowns"
+                class="dropdown"
+                :class="{ dismissed }"
+                @mouseleave="dismissed = false"
+                @focusout="leave"
+              >
+                <a class="menu-link" :href="href(m.link!)">
                   {{ m.text }}
                   <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                     <path fill="currentColor" d="M3.47 5.97a.75.75 0 0 1 1.06 0L8 9.44l3.47-3.47a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 0 1 0-1.06Z" />
                   </svg>
                 </a>
                 <div class="panel">
-                  <a v-for="item in m.items" :key="item.link" :href="href(item.link)">
+                  <a v-for="item in m.items" :key="item.link" :href="href(item.link)" :aria-current="current(item.link)">
                     <span class="panel-title">{{ item.text }}</span>
                     <span class="panel-note">{{ item.note }}</span>
                   </a>
                 </div>
               </div>
-              <a v-else class="menu-link" :href="href(m.link!)" :target="target(m.link!)" rel="noreferrer">
+              <a
+                v-else
+                class="menu-link"
+                :href="href(m.link!)"
+                :target="target(m.link!)"
+                :aria-current="current(m.link!)"
+                rel="noreferrer"
+              >
                 {{ m.text }}<span v-if="isExternal(m.link!)" class="ext" aria-hidden="true">↗</span>
               </a>
             </template>
@@ -82,7 +147,13 @@ const menuOpen = ref(false)
         <div class="icons">
           <a v-if="version" class="version" :href="withBase('/changelog')" :title="`Changelog for v${version}`">v{{ version }}</a>
           <div class="search"><VPNavBarSearch /></div>
-          <button type="button" class="icon" aria-label="Toggle the color theme" @click="isDark = !isDark">
+          <button
+            type="button"
+            class="icon"
+            aria-label="Dark theme"
+            :aria-pressed="mounted && isDark"
+            @click="isDark = !isDark"
+          >
             <svg class="when-light" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
               <path fill="currentColor" d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z" />
             </svg>
@@ -90,14 +161,16 @@ const menuOpen = ref(false)
               <path fill="currentColor" d="M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-1.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm5.657-8.157a.75.75 0 0 1 0 1.061l-1.061 1.06a.749.749 0 0 1-1.275-.326.749.749 0 0 1 .215-.734l1.06-1.06a.75.75 0 0 1 1.06 0Zm-9.193 9.193a.75.75 0 0 1 0 1.06l-1.06 1.061a.75.75 0 1 1-1.061-1.06l1.06-1.061a.75.75 0 0 1 1.061 0ZM8 0a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V.75A.75.75 0 0 1 8 0ZM3 8a.75.75 0 0 1-.75.75H.75a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 3 8Zm13 0a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 16 8Zm-8 5a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 8 13Zm3.536-1.464a.75.75 0 0 1 1.06 0l1.061 1.06a.75.75 0 0 1-1.06 1.061l-1.061-1.06a.75.75 0 0 1 0-1.061ZM2.343 2.343a.75.75 0 0 1 1.061 0l1.06 1.061a.751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018l-1.06-1.06a.75.75 0 0 1 0-1.06Z" />
             </svg>
           </button>
-          <a class="icon" :href="repo" target="_blank" rel="noreferrer" aria-label="GitHub">
+          <a class="icon" :href="repo" target="_blank" rel="noreferrer" aria-label="GitHub (opens in a new tab)">
             <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
               <path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z" />
             </svg>
           </a>
           <button
+            ref="burger"
             type="button"
             class="icon burger"
+            aria-controls="mobile-menu"
             :aria-expanded="menuOpen"
             aria-label="Menu"
             @click="menuOpen = !menuOpen"
@@ -107,20 +180,28 @@ const menuOpen = ref(false)
         </div>
       </header>
 
-      <!-- Mobile menu. -->
-      <nav v-if="menuOpen" class="mobile-menu" aria-label="Main">
-        <template v-for="m in menus" :key="m.text">
-          <template v-if="m.items">
-            <div class="mobile-heading">{{ m.text }}</div>
-            <a v-for="item in m.items" :key="item.link" :href="href(item.link)">{{ item.text }}</a>
-          </template>
-          <a v-else :href="href(m.link!)" :target="target(m.link!)" rel="noreferrer"
-            >{{ m.text }}<template v-if="isExternal(m.link!)"> ↗</template></a
+      <!-- Mobile menu: it carries the whole sidebar, which narrow pages hide. -->
+      <nav v-show="menuOpen" id="mobile-menu" class="mobile-menu" aria-label="Main">
+        <template v-for="g in groups" :key="g.text">
+          <div class="mobile-heading">{{ g.text }}</div>
+          <a
+            v-for="item in g.items"
+            :key="item.link"
+            :href="href(item.link)"
+            :aria-current="current(item.link)"
+            @click="menuOpen = false"
+            >{{ item.text }}</a
+          >
+        </template>
+        <div class="mobile-heading">More</div>
+        <template v-for="m in menus.filter((x) => !x.items)" :key="m.text">
+          <a :href="href(m.link!)" :target="target(m.link!)" :aria-current="current(m.link!)" rel="noreferrer"
+            >{{ m.text }}<span v-if="isExternal(m.link!)" aria-hidden="true"> ↗</span></a
           >
         </template>
       </nav>
 
-      <main class="main" :class="{ wide }">
+      <main id="content" ref="main" class="main" :class="{ wide }" tabindex="-1">
         <slot />
       </main>
     </div>
@@ -135,7 +216,7 @@ const menuOpen = ref(false)
           <div v-for="col in footer" :key="col.heading" class="footer-col">
             <div class="footer-heading">{{ col.heading }}</div>
             <div v-for="(item, i) in col.items" :key="item.link" class="tree-row">
-              <span class="tree-branch">{{ i === col.items.length - 1 ? '└──' : '├──' }}</span>
+              <span class="tree-branch" aria-hidden="true">{{ i === col.items.length - 1 ? '└──' : '├──' }}</span>
               <a :href="href(item.link)" :target="target(item.link)" rel="noreferrer">{{ item.text }}</a>
             </div>
           </div>
@@ -290,6 +371,10 @@ const menuOpen = ref(false)
   display: block;
 }
 
+.dropdown.dismissed .panel {
+  display: none;
+}
+
 .panel a {
   display: flex;
   flex-direction: column;
@@ -317,12 +402,14 @@ const menuOpen = ref(false)
 .icons {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 .icon {
   display: grid;
   place-items: center;
+  min-width: 24px;
+  min-height: 24px;
   color: var(--g-muted);
 }
 
@@ -341,8 +428,8 @@ const menuOpen = ref(false)
   place-items: center;
   margin: 0;
   padding: 0;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   background: transparent;
   border: 0;
   color: var(--g-muted);
@@ -412,6 +499,10 @@ const menuOpen = ref(false)
   border-bottom: 1px solid var(--g-rule);
 }
 
+.mobile-menu a[aria-current] {
+  font-weight: 600;
+}
+
 .mobile-heading {
   margin-top: 16px;
   font-family: var(--g-mono);
@@ -423,6 +514,36 @@ const menuOpen = ref(false)
 
 .main {
   padding: 72px 48px 0;
+}
+
+.main:focus {
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  z-index: 100;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--g-bg);
+  background: var(--g-text);
+  border-radius: 2px;
+}
+
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+}
+
+@media (min-width: 861px) {
+  .mobile-menu {
+    display: none !important;
+  }
 }
 
 .main.wide {

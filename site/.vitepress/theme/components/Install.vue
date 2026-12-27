@@ -18,7 +18,7 @@ async function copy() {
 <template>
   <div class="install">
     <code><span class="prompt">$</span> {{ command }}</code>
-    <button type="button" :class="{ copied }" :aria-label="copied ? 'Copied' : 'Copy the command'" @click="copy">
+    <button type="button" :class="{ copied }" aria-label="Copy the command" @click="copy">
       <svg v-if="copied" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
         <path d="M3.5 8.5l3 3 6-7" />
       </svg>
@@ -27,11 +27,13 @@ async function copy() {
         <path d="M10.5 3.5v-.5A1 1 0 0 0 9.5 2h-6A1 1 0 0 0 2.5 3v6a1 1 0 0 0 1 1h.5" />
       </svg>
     </button>
+    <span class="sr-only" role="status">{{ copied ? 'Copied' : '' }}</span>
   </div>
 </template>
 
 <style scoped>
 .install {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 16px;

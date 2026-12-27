@@ -14,65 +14,44 @@ const label = (id: string) => props.labels[id] ?? id
 
 <template>
   <div class="controls">
-    <div class="group">
-      <span id="pg-lang" class="caption">Language</span>
-      <div class="segmented" role="radiogroup" aria-labelledby="pg-lang">
-        <button
-          v-for="l in languages"
-          :key="l.id"
-          type="button"
-          role="radio"
-          :aria-checked="l.id === lang"
-          :title="l.description"
-          @click="lang = l.id"
-        >
+    <fieldset class="group">
+      <legend class="caption">Language</legend>
+      <div class="segmented">
+        <label v-for="l in languages" :key="l.id" :title="l.description">
+          <input v-model="lang" type="radio" class="sr-only" name="pg-lang" :value="l.id" />
           <LangIcon :name="l.id" :size="14" />{{ label(l.id) }}
-        </button>
+        </label>
       </div>
-      <select v-model="lang" class="select" aria-labelledby="pg-lang">
+      <select v-model="lang" class="select" aria-label="Language">
         <option v-for="l in languages" :key="l.id" :value="l.id">{{ label(l.id) }}</option>
       </select>
-    </div>
+    </fieldset>
 
-    <div class="group">
-      <span id="pg-models" class="caption">Models</span>
-      <div class="segmented" role="radiogroup" aria-labelledby="pg-models">
-        <button
-          v-for="m in current?.models"
-          :key="m.id"
-          type="button"
-          role="radio"
-          :aria-checked="m.id === models"
-          :title="m.description"
-          @click="models = m.id"
-        >
+    <fieldset class="group">
+      <legend class="caption">Models</legend>
+      <div class="segmented">
+        <label v-for="m in current?.models" :key="m.id" :title="m.description">
+          <input v-model="models" type="radio" class="sr-only" name="pg-models" :value="m.id" />
           {{ m.id }}
-        </button>
+        </label>
       </div>
-      <select v-model="models" class="select" aria-labelledby="pg-models">
+      <select v-model="models" class="select" aria-label="Models">
         <option v-for="m in current?.models" :key="m.id" :value="m.id">{{ m.id }}</option>
       </select>
-    </div>
+    </fieldset>
 
-    <div class="group">
-      <span id="pg-transport" class="caption">Transport</span>
-      <div class="segmented" role="radiogroup" aria-labelledby="pg-transport">
-        <button
-          v-for="t in current?.transports"
-          :key="t.id"
-          type="button"
-          role="radio"
-          :aria-checked="t.id === transport"
-          :title="t.description"
-          @click="transport = t.id"
-        >
+    <fieldset class="group">
+      <legend class="caption">Transport</legend>
+      <div class="segmented">
+        <label v-for="t in current?.transports" :key="t.id" :title="t.description">
+          <input v-model="transport" type="radio" class="sr-only" name="pg-transport" :value="t.id" />
           {{ t.id }}
-        </button>
+        </label>
       </div>
-      <select v-model="transport" class="select" aria-labelledby="pg-transport">
+      <select v-model="transport" class="select" aria-label="Transport">
         <option v-for="t in current?.transports" :key="t.id" :value="t.id">{{ t.id }}</option>
       </select>
-    </div>
+    </fieldset>
   </div>
 </template>
 
@@ -84,13 +63,15 @@ const label = (id: string) => props.labels[id] ?? id
 }
 
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .caption {
+  margin-bottom: 8px;
+  padding: 0;
   font-family: var(--g-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
@@ -105,7 +86,8 @@ const label = (id: string) => props.labels[id] ?? id
   border-radius: 2px;
 }
 
-.segmented button {
+.segmented label {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -118,21 +100,21 @@ const label = (id: string) => props.labels[id] ?? id
   cursor: pointer;
 }
 
-.segmented button:last-child {
+.segmented label:last-child {
   border-right: 0;
 }
 
-.segmented button:hover {
+.segmented label:hover {
   color: var(--g-text);
   background: var(--g-surface);
 }
 
-.segmented button[aria-checked='true'] {
+.segmented label:has(:checked) {
   color: var(--g-bg);
   background: var(--g-text);
 }
 
-.segmented button:focus-visible {
+.segmented label:has(:focus-visible) {
   outline: 2px solid var(--g-accent);
   outline-offset: -2px;
 }

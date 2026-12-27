@@ -27,7 +27,7 @@ const edit = computed(() => {
 <template>
   <Shell>
     <div class="docs" :class="{ 'no-sidebar': !hasSidebar, 'no-toc': !outline.length }">
-      <aside v-if="hasSidebar" class="side" aria-label="Sidebar">
+      <nav v-if="hasSidebar" class="side" aria-label="Documentation">
         <div v-for="g in groups" :key="g.text" class="side-group">
           <div class="side-heading">{{ g.text }}</div>
           <a
@@ -35,18 +35,19 @@ const edit = computed(() => {
             :key="i.link"
             :href="withBase(i.link)"
             :class="{ active: isActive(i.link) }"
+            :aria-current="isActive(i.link) ? 'page' : undefined"
             >{{ i.text }}</a
           >
         </div>
-      </aside>
+      </nav>
       <article class="doc">
         <Content class="vp-doc" />
         <a v-if="edit" class="edit" :href="edit.href" target="_blank" rel="noreferrer">{{ edit.text }}</a>
       </article>
-      <aside v-if="outline.length" class="toc" aria-label="On this page">
+      <nav v-if="outline.length" class="toc" aria-label="On this page">
         <div class="side-heading">On this page</div>
         <a v-for="h in outline" :key="h.link" :href="h.link" :class="'l' + h.level">{{ h.title }}</a>
-      </aside>
+      </nav>
     </div>
   </Shell>
 </template>

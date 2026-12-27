@@ -37,6 +37,15 @@ function jump(link: string) {
   el.scrollIntoView({ block: 'start' })
 }
 
+// A link moves the reader, so focus follows; the select keeps it, or arrowing through it would break.
+function follow(link: string) {
+  jump(link)
+  const el = document.getElementById(link.slice(1))
+  if (!el) return
+  el.tabIndex = -1
+  el.focus({ preventScroll: true })
+}
+
 onMounted(async () => {
   await nextTick()
   collect()
@@ -50,7 +59,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', track))
 <template>
   <Shell>
     <div class="changelog">
-      <aside class="versions" aria-label="Versions">
+      <nav class="versions" aria-label="Versions">
         <div class="heading">Versions</div>
         <a
           v-for="v in versions"
@@ -58,12 +67,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', track))
           :href="v.link"
           :class="{ active: v.id === active }"
           :aria-current="v.id === active ? 'location' : undefined"
-          @click.prevent="jump(v.link)"
+          @click.prevent="follow(v.link)"
         >
           <span>{{ v.label }}</span>
           <span v-if="v.latest" class="tag">latest</span>
         </a>
-      </aside>
+      </nav>
 
       <label class="jump">
         <span class="heading">Jump to version</span>

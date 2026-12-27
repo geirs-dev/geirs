@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
 const props = defineProps<{ paths: string[] }>()
 const selected = defineModel<string>({ required: true })
@@ -49,16 +49,54 @@ function toggle(dir: string) {
   if (!next.delete(dir)) next.add(dir)
   collapsed.value = next
 }
+
+// One tab stop for the tree; the arrow keys move within it.
+const tree = ref<HTMLUListElement>()
+const active = ref('')
+const keyOf = (row: Row) => row.dir ?? row.file!
+const stop = computed(() => {
+  const keys = rows.value.map(keyOf)
+  return [active.value, selected.value].find((k) => keys.includes(k)) ?? keys[0]
+})
+
+async function move(index: number) {
+  const row = rows.value[index]
+  if (!row) return
+  active.value = keyOf(row)
+  await nextTick()
+  tree.value?.querySelectorAll('button')[index]?.focus()
+}
+
+function onKey(event: KeyboardEvent, i: number) {
+  const row = rows.value[i]
+  const open = row.dir !== undefined && !collapsed.value.has(row.dir)
+  if (event.key === 'ArrowDown') move(i + 1)
+  else if (event.key === 'ArrowUp') move(i - 1)
+  else if (event.key === 'Home') move(0)
+  else if (event.key === 'End') move(rows.value.length - 1)
+  else if (event.key === 'ArrowRight') {
+    if (open) move(i + 1)
+    else if (row.dir) toggle(row.dir)
+  } else if (event.key === 'ArrowLeft') {
+    if (open) toggle(row.dir!)
+    else move(rows.value.slice(0, i).findLastIndex((r) => r.depth < row.depth))
+  } else return
+  event.preventDefault()
+}
 </script>
 
 <template>
-  <ul class="tree" role="tree" aria-label="Generated files">
-    <li v-for="row in rows" :key="row.dir ?? row.file" role="none">
+  <ul ref="tree" class="tree" role="tree" aria-label="Generated files">
+    <li v-for="(row, i) in rows" :key="row.dir ?? row.file" role="none">
       <button
         v-if="row.dir"
         type="button"
         class="row dir"
         role="treeitem"
+        :aria-level="row.depth + 1"
+        :tabindex="keyOf(row) === stop ? 0 : -1"
+        @focus="active = keyOf(row)"
+        @keydown="onKey($event, i)"
         :aria-expanded="!collapsed.has(row.dir)"
         :style="{ paddingLeft: `${12 + row.depth * 14}px` }"
         @click="toggle(row.dir)"
@@ -70,6 +108,10 @@ function toggle(dir: string) {
         type="button"
         class="row file"
         role="treeitem"
+        :aria-level="row.depth + 1"
+        :tabindex="keyOf(row) === stop ? 0 : -1"
+        @focus="active = keyOf(row)"
+        @keydown="onKey($event, i)"
         :aria-selected="row.file === selected"
         :style="{ paddingLeft: `${26 + row.depth * 14}px` }"
         @click="selected = row.file!"
