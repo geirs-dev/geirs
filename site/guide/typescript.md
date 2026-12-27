@@ -17,11 +17,13 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`package` is required: it is the npm package name.
-
 ```bash
-geirs generate openapi.yaml -l typescript -o clients/typescript --option package=petstore
+geirs generate openapi.yaml -l typescript -o clients/typescript
 ```
+
+The package is named after the title of the spec, `Pet Store`, plus `client`:
+you import `pet-store-client`. To choose another name, add
+`--option package=<name>`.
 
 geirs formats the output with Biome when `biome` is on your `PATH`, and warns
 when it is not.
@@ -39,8 +41,8 @@ transport = "fetch"
 out       = "clients/typescript"
 
 [targets.options]
-package  = "petstore"
-datetime = "string"        # or "date"
+package  = "pet-store-client"   # the default, from the spec title
+datetime = "string"             # or "date"
 ```
 
 `target`, `version` and `schema_names` are also options. See
@@ -84,8 +86,8 @@ to your workspaces instead.
 object of its parameters and body:
 
 ```ts
-import { PetStatus } from "petstore";
-import { createApiClient } from "petstore/client";
+import { PetStatus } from "pet-store-client";
+import { createApiClient } from "pet-store-client/client";
 
 const api = createApiClient({
   baseUrl: "https://api.example.com",
@@ -104,8 +106,8 @@ console.log(`created pet ${pet.id}`);
 ones you call, so your bundle holds nothing else:
 
 ```ts
-import { createClient } from "petstore";
-import { getPet } from "petstore/operations/getPet";
+import { createClient } from "pet-store-client";
+import { getPet } from "pet-store-client/operations/getPet";
 
 const client = createClient({ baseUrl: "https://api.example.com" });
 const found = await getPet(client, { petId: 1 });
@@ -136,8 +138,8 @@ A status that is not a success throws `ApiError`. For a documented status,
 `body` is the decoded error. `getPet` documents a 404 with the `Error` schema:
 
 ```ts
-import { ApiError, DecodeError } from "petstore";
-import type { GetPetErrorBody } from "petstore/operations/getPet";
+import { ApiError, DecodeError } from "pet-store-client";
+import type { GetPetErrorBody } from "pet-store-client/operations/getPet";
 
 try {
   await api.getPet({ petId: 999 });
@@ -166,7 +168,7 @@ try {
 name. `Owner` is a union you narrow on `kind`:
 
 ```ts
-import type { Pet } from "petstore";
+import type { Pet } from "pet-store-client";
 
 function owner(pet: Pet): string {
   switch (pet.owner?.kind) {
@@ -201,7 +203,7 @@ With `zod` or `valibot`, the schema has the name of its type, and the package
 root exports it:
 
 ```ts
-import { Pet } from "petstore";
+import { Pet } from "pet-store-client";
 
 const input: unknown = { id: 1, name: "Rex", status: "available", nickname: null };
 const result = Pet.safeParse(input); // Zod; with Valibot: v.safeParse(Pet, input)

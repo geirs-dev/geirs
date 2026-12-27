@@ -42,6 +42,24 @@ pub fn registry() -> Registry {
     }
 }
 
+/// The naming option `geirs init` writes out for `language`, with its default
+/// for a spec titled `title`. `None` for a language whose name `init` leaves
+/// to the plugin.
+pub fn naming_option(language: &str, title: &str) -> Option<(&'static str, String)> {
+    match language {
+        "go" => Some(("module", geirs_lang_go::project::default_module(title))),
+        "python" => Some((
+            "package",
+            geirs_lang_python::project::default_package(title),
+        )),
+        "typescript" => Some((
+            "package",
+            geirs_lang_typescript::project::default_package(title),
+        )),
+        _ => None,
+    }
+}
+
 /// `geirs plugins --json`: the support matrix source (stage 11 renders it).
 #[derive(Debug, Clone, Serialize)]
 pub struct PluginsReport {

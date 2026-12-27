@@ -35,6 +35,7 @@ pub mod json_kinds;
 pub mod layout;
 mod options;
 mod output;
+mod package_name;
 mod pipeline;
 mod templates;
 mod type_overrides;
@@ -57,6 +58,7 @@ pub use output::{
     CheckReport, CommentStyle, FileDrift, MANIFEST_FILE, Manifest, Output, WriteReport,
     check_output, header_lines, read_manifest, write_output,
 };
+pub use package_name::{api_name, client_name};
 pub use pipeline::{
     GenerateError, Generated, Registry, Selection, generate, select, select_extensions,
 };

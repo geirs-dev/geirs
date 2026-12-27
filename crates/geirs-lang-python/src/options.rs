@@ -5,15 +5,16 @@ use geirs_plugin::{EmitCtx, Result};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-/// Options of `language = "python"`. Only `package` is required.
+/// Options of `language = "python"`. Every key is optional.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(default)]
 pub struct PythonOptions {
-    /// Importable name of the generated package (`src/<package>/`). Required.
-    /// The distribution name in `pyproject.toml` is the same name with `_`
-    /// replaced by `-`.
-    #[schemars(required, regex(pattern = r"^[A-Za-z_][A-Za-z0-9_]*$"))]
-    pub package: String,
+    /// Importable name of the generated package (`src/<package>/`). Default:
+    /// the spec title in snake case plus `_client` (`Acme API` becomes
+    /// `acme_api_client`). The distribution name in `pyproject.toml` is the
+    /// same name with `_` replaced by `-`.
+    #[schemars(regex(pattern = r"^[A-Za-z_][A-Za-z0-9_]*$"))]
+    pub package: Option<String>,
     /// Version written to `pyproject.toml`. Publishing is up to you.
     #[schemars(regex(pattern = r"^\d+\.\d+\.\d+([-+.].*)?$"))]
     pub version: String,
@@ -32,7 +33,7 @@ pub struct PythonOptions {
 impl Default for PythonOptions {
     fn default() -> Self {
         Self {
-            package: String::new(),
+            package: None,
             version: "0.1.0".into(),
             python: PythonVersion::V311,
             datetime: DateTimeLib::Datetime,

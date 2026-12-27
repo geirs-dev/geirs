@@ -55,7 +55,7 @@ language = "python"
 models = "pydantic2"
 transport = "httpx2"
 out = "clients/python"
-options = { package = "pets_client" }
+options = { package = "pets_client" } # default: the spec title plus `client`
 ```
 
 ```bash

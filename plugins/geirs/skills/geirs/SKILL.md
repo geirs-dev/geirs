@@ -29,7 +29,7 @@ From a checkout of geirs-dev/geirs: `cargo install --locked --path crates/geirs`
 ## Quickstart
 
 ```bash
-geirs init -y -l python --option package=pets_client   # writes geirs.toml (no prompts with -y; out = "clients")
+geirs init -y -l python         # writes geirs.toml (no prompts with -y; out = "clients")
 geirs init -y -l typescript,python   # one target per language (out = "clients/<language>")
 geirs generate                  # every [[targets]] entry of the nearest geirs.toml
 geirs generate -c path/geirs.toml -t python   # one target: index, `out`, language or lang/models[/transport]
@@ -58,15 +58,15 @@ package = "pets_client"
 
 ## Targets
 
-| Language | Models | Transports | Required option |
+| Language | Models | Transports | Name option (default for "Pet Store") |
 |---|---|---|---|
-| `rust` | `serde` | `reqwest` | — |
-| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` |
-| `go` | `encoding-json-v2` | `nethttp` | `module` |
-| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` |
-| `swift` | `codable` | `urlsession` | — |
-| `kotlin` | `kotlinx-serialization` | `okhttp` | — |
-| `java` | `jackson` | `httpclient` | — |
+| `rust` | `serde` | `reqwest` | `crate` (`pet-store-client`) |
+| `python` | `pydantic2`, `dataclasses` | `httpx2` (sync and async), `aiohttp` | `package` (`pet_store_client`) |
+| `go` | `encoding-json-v2` | `nethttp` | `module` (`pet-store-client`) |
+| `typescript` | `plain`, `zod`, `valibot` | `fetch` | `package` (`pet-store-client`) |
+| `swift` | `codable` | `urlsession` | `package` (`PetStoreClient`) |
+| `kotlin` | `kotlinx-serialization` | `okhttp` | `package` (`petstore.client`) |
+| `java` | `jackson` | `httpclient` | `package` (`petstore.client`) |
 
 `transport = "none"` generates models only. `geirs plugins` is the
 authoritative list. The [configuration reference](https://geirshq.dev/docs/config)
@@ -102,10 +102,11 @@ documents every key and option, and
 - **`minimum: 0` makes an integer unsigned** (`u32` in Rust), as utoipa
   marks Rust unsigned types. If the API means a signed value, set
   `[normalize] unsigned_from_minimum = false` in `geirs.toml`.
-- **Required options** are `package` for Python and TypeScript, and `module`
-  for Go. A `geirs.toml` target without them fails. The no-config form
-  (`geirs generate <spec> -l …`) only guesses one from the spec title, so
-  pass `--option` explicitly.
+- **The package name is optional.** It defaults to the spec title plus
+  `client`. Set the name option when the user wants another name, or when the
+  title may change: a new title renames the package. For Go, the default
+  `module` builds only through a `replace` directive. Set the repository path
+  if others `go get` the module.
 - **Python targets need Python 3.11 or later.** Python 3.10 reached its
   end of life in October 2026, and `python = "3.10"` is rejected.
 - **Manifest.** `out` holds a `.geirs-manifest.json`. geirs deletes files it

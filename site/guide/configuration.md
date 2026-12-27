@@ -219,7 +219,7 @@ A Python 3.11+ package (`pyproject.toml` with hatchling, src layout,
 
 ```toml
 [targets.options]
-package = "acme_client"    # required: the importable name
+package = "acme_client"    # default: the spec title in snake_case plus `_client`
 python  = "3.11"           # the minimum version: 3.11 to 3.13
 ```
 
@@ -231,7 +231,7 @@ A Go module (`go.mod`, models in the root package), formatted with gofmt.
 
 ```toml
 [targets.options]
-module   = "github.com/acme/acme-go"   # required: the import path
+module   = "github.com/acme/acme-go"   # default: the spec title plus `-client`; `go get` needs a real path
 nullable = "pointer"                   # or "generic"
 ```
 
@@ -244,7 +244,7 @@ An ESM (ES module) npm package with tree-shakeable modules, a strict
 
 ```toml
 [targets.options]
-package = "@acme/client"   # required: the npm package name
+package = "@acme/client"   # default: the spec title in kebab-case plus `-client`
 target  = "ES2022"         # the tsconfig target and lib
 ```
 

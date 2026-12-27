@@ -4,15 +4,16 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use crate::naming::package_ident;
-
-/// Options of `language = "go"`.
+/// Options of `language = "go"`. Every key is optional.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct GoOptions {
-    /// The module path in `go.mod` (`github.com/acme/acme-go`). Required.
-    /// Go has no publish step, so the import path identifies the package.
+    /// The module path in `go.mod` (`github.com/acme/acme-go`). Default: the
+    /// spec title in kebab case plus `-client` (`Acme API` becomes
+    /// `acme-api-client`). The default builds through a `replace` directive.
+    /// `go get` needs the path of the repository that holds the module.
+    #[serde(default)]
     #[schemars(regex(pattern = r"^[A-Za-z0-9][A-Za-z0-9._~/-]*$"))]
-    pub module: String,
+    pub module: Option<String>,
     /// The package name. Default: the last element of `module`, without a
     /// trailing `/vN`, in lowercase and without separators.
     #[serde(default)]
@@ -43,31 +44,12 @@ fn default_go() -> String {
 impl Default for GoOptions {
     fn default() -> Self {
         Self {
-            module: String::new(),
+            module: None,
             package: None,
             go: default_go(),
             nullable: NullableStrategy::Pointer,
             uuid: UuidLib::String,
         }
-    }
-}
-
-impl GoOptions {
-    /// The package name: option `package`, else derived from `module`.
-    pub fn package_name(&self) -> String {
-        if let Some(p) = &self.package {
-            return p.clone();
-        }
-        let mut segments: Vec<&str> = self.module.split('/').filter(|s| !s.is_empty()).collect();
-        // `example.com/x/foo/v2` is package `foo`.
-        if segments.len() > 1
-            && segments.last().is_some_and(|s| {
-                s.len() > 1 && s.starts_with('v') && s[1..].chars().all(|c| c.is_ascii_digit())
-            })
-        {
-            segments.pop();
-        }
-        package_ident(segments.last().copied().unwrap_or("client"))
     }
 }
 
@@ -89,30 +71,4 @@ pub enum UuidLib {
     String,
     /// `uuid.UUID` from `github.com/google/uuid`.
     Google,
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn with_module(m: &str) -> GoOptions {
-        GoOptions {
-            module: m.to_owned(),
-            ..GoOptions::default()
-        }
-    }
-
-    #[test]
-    fn package_defaults() {
-        assert_eq!(
-            with_module("github.com/acmehq/acme-go").package_name(),
-            "acmego"
-        );
-        assert_eq!(with_module("example.com/foo/v2").package_name(), "foo");
-        assert_eq!(with_module("example.com/v").package_name(), "v");
-        assert_eq!(with_module("client").package_name(), "client");
-        let mut o = with_module("example.com/x");
-        o.package = Some("api".into());
-        assert_eq!(o.package_name(), "api");
-    }
 }

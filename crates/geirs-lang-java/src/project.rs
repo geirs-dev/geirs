@@ -6,8 +6,7 @@
 //! kebab case plus `-client`) and `version`. Dependencies are those the
 //! backends required (`groupId:artifactId` → version).
 
-use geirs_core::Name;
-use geirs_plugin::{EmitCtx, Output, Result};
+use geirs_plugin::{EmitCtx, Output, Result, api_name, client_name};
 use serde::Serialize;
 
 use crate::options::{BuildMode, JavaOptions};
@@ -33,12 +32,8 @@ struct PomView {
 /// The Java package: option `package`, else `<title words>.client`.
 pub fn package_name(cx: &EmitCtx, options: &JavaOptions) -> String {
     options.package.clone().unwrap_or_else(|| {
-        let n = Name::new(cx.ir.info.title.as_str());
-        if n.words.is_empty() {
-            "api.client".to_owned()
-        } else {
-            format!("{}.client", cx.naming().module_name(&n))
-        }
+        let name = api_name(&cx.ir.info.title);
+        format!("{}.client", cx.naming().module_name(&name))
     })
 }
 
@@ -57,14 +52,10 @@ pub fn source_file(cx: &EmitCtx, options: &JavaOptions, class: &str) -> String {
 
 /// The Maven `artifactId`: option `artifact`, else `<title>-client`.
 pub fn artifact_name(cx: &EmitCtx, options: &JavaOptions) -> String {
-    options.artifact.clone().unwrap_or_else(|| {
-        let n = Name::new(cx.ir.info.title.as_str());
-        if n.words.is_empty() {
-            "api-client".to_owned()
-        } else {
-            format!("{}-client", n.kebab())
-        }
-    })
+    options
+        .artifact
+        .clone()
+        .unwrap_or_else(|| client_name(&cx.ir.info.title).kebab())
 }
 
 /// XML text content (`&`, `<`, `>` escaped).

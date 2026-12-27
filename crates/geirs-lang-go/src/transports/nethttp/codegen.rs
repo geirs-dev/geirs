@@ -177,7 +177,7 @@ pub(super) fn emit(cx: &EmitCtx, out: &mut Output) -> Result<()> {
     let options: GoOptions = cx.options()?;
     let mut client = ClientView {
         n: plan.fixed.clone(),
-        package: options.package_name(),
+        package: crate::project::package_name(cx, &options),
         imports: Vec::new(),
         client_doc: g.client_doc(),
         file_upload: declare_file_upload(&plan, out),
@@ -189,7 +189,7 @@ pub(super) fn emit(cx: &EmitCtx, out: &mut Output) -> Result<()> {
     };
     let mut runtime = RuntimeView {
         n: plan.fixed.clone(),
-        package: options.package_name(),
+        package: crate::project::package_name(cx, &options),
         imports: Vec::new(),
         schemes: g.scheme_rows(),
         multipart: g.uses_body(true),

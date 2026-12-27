@@ -17,11 +17,13 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`module` is required: it is the import path of the generated module.
-
 ```bash
-geirs generate openapi.yaml -l go -o clients/go --option module=example.com/petstore
+geirs generate openapi.yaml -l go -o clients/go
 ```
+
+The module is named after the title of the spec, `Pet Store`, plus `client`: its
+path is `pet-store-client`, and its package is `petstoreclient`. To choose
+another path, add `--option module=<path>`.
 
 To regenerate it when the spec changes, describe the target in `geirs.toml`
 and run `geirs generate`:
@@ -36,8 +38,8 @@ transport = "nethttp"
 out       = "clients/go"
 
 [targets.options]
-module   = "example.com/petstore"
-nullable = "pointer"               # or "generic"
+module   = "pet-store-client"   # the default, from the spec title
+nullable = "pointer"            # or "generic"
 ```
 
 `package`, `go` and `uuid` are also options. See
@@ -62,12 +64,12 @@ geirs owns these files. Do not edit them: the next run overwrites them.
 Require the module, and point it at the directory with a `replace` directive:
 
 ```bash
-go mod edit -require=example.com/petstore@v0.0.0 \
-  -replace=example.com/petstore=./clients/go
+go mod edit -require=pet-store-client@v0.0.0 \
+  -replace=pet-store-client=./clients/go
 ```
 
-If you push the generated code to its own repository, use that path as
-`module` and `go get` it as usual.
+`go get` needs a real import path. If you push the generated code to its own
+repository, set `module` to that path, and `go get` it as usual.
 
 ## Make a call
 
@@ -85,7 +87,7 @@ import (
 	"net/http"
 	"time"
 
-	petstore "example.com/petstore"
+	petstore "pet-store-client"
 )
 
 func main() {
@@ -202,8 +204,7 @@ Go has one model backend, `encoding-json-v2`, and one transport, `nethttp`. For
 the types without a client, set `transport = "none"`:
 
 ```bash
-geirs generate openapi.yaml -l go --transport none -o clients/go-models \
-  --option module=example.com/petstore
+geirs generate openapi.yaml -l go --transport none -o clients/go-models
 ```
 
 ## Next steps

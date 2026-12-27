@@ -31,6 +31,7 @@ come first, then the plugin layer, then single-language backends.
 - `plugin` · [Generated helpers live in a model runtime and a transport runtime file](plugin-transport-runtime-file.md)
 - `plugin` · [Generated expressions retain model references until rendering](plugin-structured-type-expressions.md)
 - `plugin` · [Share request planning where transports make the same choices](plugin-shared-request-plan.md)
+- `plugin` · [The default package name is the spec title plus `client`](plugin-default-package-names.md)
 - `plugin` · [Generated model imports stay stable as files split](plugin-models-split-per-unit.md)
 - `plugin` · [Backends publish the names they declare](plugin-declared-names-as-data.md)
 - `plugin` · [Fixtures pin untagged decoding with authored round-trip cases](plugin-authored-decode-cases.md)

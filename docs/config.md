@@ -77,11 +77,11 @@ its transport. Backends without options aren't listed.
 
 ## Go options
 
-Options of `language = "go"`.
+Options of `language = "go"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `module` | string | **required** | The module path in `go.mod` (`github.com/acme/acme-go`). Required. Go has no publish step, so the import path identifies the package.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._~/-]*$`. |
+| `module` | string | — | The module path in `go.mod` (`github.com/acme/acme-go`). Default: the spec title in kebab case plus `-client` (`Acme API` becomes `acme-api-client`). The default builds through a `replace` directive. `go get` needs the path of the repository that holds the module.<br><br>Pattern: `^[A-Za-z0-9][A-Za-z0-9._~/-]*$`. |
 | `package` | string | — | The package name. Default: the last element of `module`, without a trailing `/vN`, in lowercase and without separators.<br><br>Pattern: `^[a-z][a-z0-9_]*$`. |
 | `go` | string | `"1.27"` | The `go` directive in `go.mod`. The minimum is 1.27, because the generated code uses `encoding/json/v2`. Default: `1.27`.<br><br>Pattern: `^1\.(2[7-9]\|[3-9][0-9])(\.[0-9]+)?$`. |
 | `nullable` | `"pointer"` \| `"generic"` | `"pointer"` | How an optional and nullable field tells "absent" from `null`. `pointer` uses `*T` with `omitzero`. Absent and `null` both become `nil`. `generic` uses `Nullable[T]`, which keeps absent, `null` and a value apart. Default: `pointer`.<br><br>`"pointer"`: `*T` with `omitzero`. Absent and `null` both become `nil`.<br><br>`"generic"`: `Nullable[T]`. Absent, `null` and a value stay apart. |
@@ -153,11 +153,11 @@ Options of `transport = "okhttp"`.
 
 ## Python options
 
-Options of `language = "python"`. Only `package` is required.
+Options of `language = "python"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | **required** | Importable name of the generated package (`src/<package>/`). Required. The distribution name in `pyproject.toml` is the same name with `_` replaced by `-`.<br><br>Pattern: `^[A-Za-z_][A-Za-z0-9_]*$`. |
+| `package` | string | — | Importable name of the generated package (`src/<package>/`). Default: the spec title in snake case plus `_client` (`Acme API` becomes `acme_api_client`). The distribution name in `pyproject.toml` is the same name with `_` replaced by `-`.<br><br>Pattern: `^[A-Za-z_][A-Za-z0-9_]*$`. |
 | `version` | string | `"0.1.0"` | Version written to `pyproject.toml`. Publishing is up to you.<br><br>Pattern: `^\d+\.\d+\.\d+([-+.].*)?$`. |
 | `python` | `"3.11"` \| `"3.12"` \| `"3.13"` | `"3.11"` | Minimum Python version of the generated package. Python 3.10 reached its end of life in October 2026, so the oldest is `3.11`. |
 | `datetime` | `"datetime"` \| `"string"` | `"datetime"` | Type of `format: date-time` strings. `datetime` is a timezone-aware `datetime.datetime`. It keeps the offset a value was sent with and rejects values without one. `string` is `str`. `format: date` maps to `datetime.date` or `str` the same way. |
@@ -214,11 +214,11 @@ Options of `language = "swift"`. Every key is optional.
 
 ## TypeScript options
 
-Options of `language = "typescript"`.
+Options of `language = "typescript"`. Every key is optional.
 
 | Key | Type | Default | Description |
 |---|---|---|---|
-| `package` | string | **required** | The npm package name (`acme-client`, `@acme/acme-client`). Required. Importers use this name.<br><br>Pattern: `^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$`. |
+| `package` | string | — | The npm package name (`acme-client`, `@acme/acme-client`), which importers use. Default: the spec title in kebab case plus `-client` (`Acme API` becomes `acme-api-client`).<br><br>Pattern: `^(@[a-z0-9][a-z0-9._~-]*/)?[a-z0-9][a-z0-9._~-]*$`. |
 | `version` | string | `"0.1.0"` | Package version written to `package.json`. Publishing is up to you.<br><br>Pattern: `^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$`. |
 | `module` | `"esm"` | `"esm"` | Module format. `esm` is the only one (`"type": "module"`).<br><br>`"esm"`: ES modules only. |
 | `target` | `"ES2020"` \| `"ES2021"` \| `"ES2022"` \| `"ES2023"` \| `"ES2024"` \| `"ESNext"` | `"ES2022"` | The `target` and `lib` of `tsconfig.json`. |

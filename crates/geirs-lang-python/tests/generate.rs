@@ -114,10 +114,9 @@ fn layout_and_project_files() {
 }
 
 #[test]
-fn the_package_option_is_required_and_checked() {
+fn options_are_checked() {
     let ir = fixture("enums");
     for options in [
-        "",
         "package = \"not-an-ident\"",
         "package = \"p\"\npython = \"3.9\"",
     ] {

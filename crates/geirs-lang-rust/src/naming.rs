@@ -62,7 +62,7 @@ pub const SHADOWING_TYPES: &[&str] = &[
 #[derive(Debug, Clone, Copy, Default)]
 pub struct RustNaming;
 
-fn digit_prefixed(name: &Name) -> Name {
+pub(crate) fn digit_prefixed(name: &Name) -> Name {
     let starts_with_digit = name
         .words
         .first()

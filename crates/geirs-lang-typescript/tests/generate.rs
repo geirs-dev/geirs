@@ -109,7 +109,6 @@ fn options_are_validated() {
             other => panic!("expected an options error for `{options}`, got {other:?}"),
         }
     };
-    assert!(fail("").contains("package"), "package is required");
     assert!(fail("package = \"Bad Name\"").contains("package"));
     assert!(fail("package = \"x\"\nmodule = \"cjs\"").contains("module"));
     assert!(fail("package = \"x\"\ntarget = \"ES5\"").contains("target"));

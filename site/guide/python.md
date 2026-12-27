@@ -17,11 +17,13 @@ as `openapi.yaml`.
 
 ## Generate the client
 
-`package` is required: it is the name you import.
-
 ```bash
-geirs generate openapi.yaml -l python -o clients/python --option package=petstore
+geirs generate openapi.yaml -l python -o clients/python
 ```
+
+The package is named after the title of the spec, `Pet Store`, plus `client`:
+you import `pet_store_client`. To choose another name, add
+`--option package=<name>`.
 
 To regenerate it when the spec changes, describe the target in `geirs.toml`
 and run `geirs generate`:
@@ -36,8 +38,8 @@ transport = "httpx2"
 out       = "clients/python"
 
 [targets.options]
-package = "petstore"
-python  = "3.11"       # the minimum version: 3.11 to 3.13
+package = "pet_store_client"   # the default, from the spec title
+python  = "3.11"               # the minimum version: 3.11 to 3.13
 ```
 
 `datetime`, `uuid`, `sync`, `async` and `version` are also options. See
@@ -48,7 +50,7 @@ python  = "3.11"       # the minimum version: 3.11 to 3.13
 ```text
 clients/python/
 ├── pyproject.toml
-└── src/petstore/
+└── src/pet_store_client/
     ├── client.py          # Client, AsyncClient and errors
     ├── models/            # one module per schema, enums in enums.py
     ├── _model_runtime.py
@@ -81,8 +83,8 @@ operation is a method. Query parameters are keyword arguments, and a request
 body is a model:
 
 ```python
-from petstore import models
-from petstore.client import Client
+from pet_store_client import models
+from pet_store_client.client import Client
 
 with Client(
     "https://api.example.com",
@@ -103,7 +105,7 @@ The `id` field is `id_` in Python, and still `id` in the JSON.
 ```python
 import asyncio
 
-from petstore.client import AsyncClient
+from pet_store_client.client import AsyncClient
 
 
 async def main() -> None:
@@ -141,8 +143,8 @@ An undocumented status raises `UnexpectedStatusError`, a subclass of
 ```python
 import httpx2
 
-from petstore import models
-from petstore.client import ApiError, DecodeError, UnexpectedStatusError
+from pet_store_client import models
+from pet_store_client.client import ApiError, DecodeError, UnexpectedStatusError
 
 try:
     client.get_pet(999)
@@ -205,7 +207,7 @@ to keep strings.
 
 ```bash
 geirs generate openapi.yaml -l python --models dataclasses --transport aiohttp \
-  -o clients/python --option package=petstore
+  -o clients/python
 ```
 
 With `dataclasses`, an absent optional and nullable field holds an `UNSET`

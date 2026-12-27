@@ -50,7 +50,7 @@ Minimal `geirs.toml`, next to the spec (one `[[targets]]` entry per client):
     models = "pydantic2"
     transport = "httpx2"
     out = "clients/python"
-    options = { package = "pets_client" }
+    options = { package = "pets_client" }   # optional: the default is the spec title plus `client`
 
 ## Supported targets
 
