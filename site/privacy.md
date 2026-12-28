@@ -60,7 +60,8 @@ These services process data, such as your IP address, under their own policies:
 
 If you send an email, we receive your address and your message. We use them
 only to answer you, and we delete them when they are no longer needed. OVHcloud
-hosts the mailbox.
+forwards the message to the maintainer's mailbox, which is hosted by Google
+(Gmail).
 
 ## Your rights
 
