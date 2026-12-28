@@ -25,6 +25,8 @@
         "category": "Developer Tools",
         "websiteURL": "https://geirshq.dev",
         "supportURL": "https://github.com/geirs-dev/geirs/issues",
+        "privacyPolicyURL": "https://geirshq.dev/privacy",
+        "termsOfServiceURL": "https://geirshq.dev/terms",
         "defaultPrompt": [
           "Generate a typed Python client from openapi.yaml with geirs.",
           "Add a TypeScript client with zod models to our geirs.toml.",

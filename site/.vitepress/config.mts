@@ -158,6 +158,8 @@ export default defineConfig({
     'site/guide/:page': 'guide/:page',
     'site/extensions/:page': 'extensions/:page',
     'site/playground.md': 'playground.md',
+    'site/privacy.md': 'privacy.md',
+    'site/terms.md': 'terms.md',
   },
   cleanUrls: true,
   sitemap: { hostname: origin },
