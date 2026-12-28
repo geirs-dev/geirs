@@ -64,4 +64,4 @@ versions are in the
 
 For questions about geirs or these terms,
 [open an issue](https://github.com/geirs-dev/geirs/issues). For anything
-private, write to [privacy@geirshq.dev](mailto:privacy@geirshq.dev).
+private, write to [contact@geirshq.dev](mailto:contact@geirshq.dev).
