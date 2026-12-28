@@ -43,6 +43,13 @@ const footer = computed<{ heading: string; items: Link[] }[]>(() => [
       { text: 'License', link: `${repo}/blob/main/README.md#license` },
     ],
   },
+  {
+    heading: 'Legal',
+    items: [
+      { text: 'Privacy', link: '/privacy' },
+      { text: 'Terms', link: '/terms' },
+    ],
+  },
 ])
 
 const isExternal = (link: string) => link.startsWith('http')
@@ -573,7 +580,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
 .footer-cols {
   display: grid;
-  grid-template-columns: 2fr repeat(3, 1fr);
+  grid-template-columns: 2fr repeat(4, 1fr);
   gap: 32px;
 }
 

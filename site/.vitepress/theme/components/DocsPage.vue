@@ -17,7 +17,7 @@ const isActive = (link: string) => clean(route.path) === clean(withBase(link))
 
 const edit = computed(() => {
   const e = theme.value.editLink as DefaultTheme.EditLink | undefined
-  return e ? { href: e.pattern.replace(':path', page.value.relativePath), text: e.text ?? 'Edit this page' } : null
+  return e ? { href: e.pattern.replace(':path', page.value.filePath), text: e.text ?? 'Edit this page' } : null
 })
 </script>
 
