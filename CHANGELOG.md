@@ -7,6 +7,17 @@ generated API. Generated code records the generator version in its header,
 and `IR_VERSION` ([`docs/ir.md`](https://github.com/geirs-dev/geirs/blob/main/docs/ir.md)) versions the plugin contract.
 Every version is also a [GitHub release](https://github.com/geirs-dev/geirs/releases).
 
+## [0.2.1](https://github.com/geirs-dev/geirs/compare/v0.2.0...v0.2.1) - 2026-12-28
+
+### Bug fixes
+
+- **deps**: Update `serde_json` to 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659, by @manawasp in [#22](https://github.com/geirs-dev/geirs/pull/22)
+- **deps**: Update `serde` to 1.0.230. `cargo install geirs` no longer warns about yanked packages, by @manawasp in [#22](https://github.com/geirs-dev/geirs/pull/22)
+
+Generated code is the same as in 0.2.0.
+
+[View changes on GitHub](https://github.com/geirs-dev/geirs/compare/v0.2.0...v0.2.1)
+
 ## [0.2.0](https://github.com/geirs-dev/geirs/compare/v0.1.0...v0.2.0) - 2026-12-27
 
 ### Breaking changes
